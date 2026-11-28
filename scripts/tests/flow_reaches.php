@@ -4,7 +4,7 @@
    php scripts/tests/flow_reaches.php --live   zusätzlich Emme, Aare, Reuss, Limmat von der BAFU-Datenplattform (Zusammenfassung)
    Die Funktionen werden aus web/api/flow.php gelesen, nicht kopiert. */
 $src = file_get_contents(__DIR__ . '/../../web/api/flow.php');
-$want = ['flowObjOf', 'flowReaches', 'flowSlope', 'flowSlopeAB', 'flowKm', 'flowNum', 'FLOW_KINDS', 'FLOW_OBJ_M', 'FLOW_STAU', 'FLOW_TOS_M', 'FLOW_SCHW_GAP', 'FLOW_SCHW_PAD', 'FLOW_MIN_M', 'BAFU_GQ'];
+$want = ['flowObjOf', 'flowReaches', 'flowSlope', 'flowSlopeAB', 'flowKm', 'flowNum', 'FLOW_KINDS', 'FLOW_OBJ_M', 'FLOW_STAU', 'FLOW_STAU_D', 'flowStauLen', 'FLOW_TOS_M', 'FLOW_SCHW_GAP', 'FLOW_SCHW_PAD', 'FLOW_MIN_M', 'BAFU_GQ'];
 // oberste Ebene zerlegen: «function name …{…}» und «const NAME = …;» (mehrere je Zeile möglich)
 $t = token_get_all($src); $n = count($t); $code = '';
 for ($i = 0, $d = 0; $i < $n; $i++) { $x = $t[$i]; $s = is_array($x) ? $x[1] : $x;
@@ -36,7 +36,7 @@ ok($o[0][2] == 3.0, 'neuste Vermessung gilt');
 // 2. Abschnitte: Längenprofil mit Gefälle 1 ‰, Breite 30 m, von km 20 bis km 0
 $lp = []; for ($g = 0; $g <= 20000; $g += 200) $lp[] = [$g, 30.0, 400 + $g * 0.001];
 $obj = []; for ($g = 18000; $g >= 12000; $g -= 500) $obj[] = [$g, 'Schwelle', 1.0]; // Schwellenstrecke km 18–12
-$obj[] = [8000, 'Wehr', 3.0]; // Wehr km 8, Stau 3 m / 1 ‰ = 3 km
+$obj[] = [8000, 'Wehr', 5.0, 413.5]; // Wehr km 8, Krone 413.5: Sohle erreicht 413.5 − 2.5 = 411 bei km 11
 $r = flowReaches(20000, 0, $lp, $obj, []); $k = array_map(fn($x) => $x['kind'], $r);
 foreach ($r as $x) echo "     {$x['kind']}\t{$x['name']}\n";
 ok($k[0] === 'frei' && $k[1] === 'schwellen' && $r[1]['a'] === 18150 && $r[1]['b'] === 11850, 'Schwellen ergeben eine Schwellenstrecke (km 18.15–11.85), keinen Stau');
@@ -52,9 +52,16 @@ $tos = array_values(array_filter($r, fn($x) => $x['a'] === 8000)); ok($tos && $t
 // Station hat Vorrang
 $r = flowReaches(20000, 0, $lp, $obj, ['2001' => 9000]); $s = array_values(array_filter($r, fn($x) => $x['st'] === '2001'));
 ok(count($s) === 1 && $s[0]['a'] === 9450 && $s[0]['b'] === 8550 && $s[0]['kind'] === 'stau', 'Station im Stau: eigener Abschnitt ±450 m, Art Stau');
+// Stauraum wie oberhalb Zufikon: Sohle 5 km flach (Stau), danach 1 ‰; Krone 4.5 m über der flachen Sohle
+$lz = []; for ($g = 0; $g <= 20000; $g += 200) $lz[] = [$g, 60.0, $g <= 5000 ? 375.0 + ($g % 400 ? 0.4 : -0.4) : 375 + ($g - 5000) * 0.001];
+ok(flowStauLen($lz, 0, 10.0, 379.5) === 7000, 'Stau bis die Sohle Krone − 2.5 m erreicht (7 km), nicht Höhe ÷ flaches Gefälle (15 km)');
+ok(flowStauLen([], 0, 4.0, 380.0) === 1000 && flowStauLen([], 0, null, null) === 1000, 'ohne Längenprofil 1 km');
+$r = flowReaches(20000, 0, $lz, [[0, 'Wehr', 10.0, 379.5]], []); ok($r[count($r) - 2]['kind'] === 'frei' && $r[count($r) - 2]['b'] === 7000, 'oberhalb des Staus nach Gefälle frei');
 // flach ohne Bauwerke = Stau nach Gefälle, steil = Schwellen
 $lf = []; for ($g = 0; $g <= 5000; $g += 200) $lf[] = [$g, 30.0, 400 + $g * 0.0003];
 ok(flowReaches(5000, 0, $lf, [], [])[0]['kind'] === 'stau', 'flach (0.3 ‰) ohne Bauwerke = Stau');
+$ls = []; for ($g = 0; $g <= 5000; $g += 200) $ls[] = [$g, 30.0, 400 + $g * 0.003];
+ok(flowReaches(5000, 0, $ls, [], [])[0]['kind'] === 'frei', 'steil (3 ‰) ohne Bauwerke = frei, nicht Schwellen');
 
 if (in_array('--live', $argv, true)) {
   $q = function ($s) { $c = curl_init(BAFU_GQ); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 90, CURLOPT_POST => 1, CURLOPT_POSTFIELDS => json_encode(['query' => $s]), CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_USERAGENT => 'SwiftwaterRescue/0.1']); return json_decode(curl_exec($c), true); };

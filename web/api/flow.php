@@ -153,7 +153,8 @@ function flowObj($gwl, $g0, $g1) {
   $r = bafuGq('{water{river_profile{special_objects(where:{gwlNo:{_eq:' . gqs($gwl) . '},gewissAddress:{_gte:' . (int)$g0 . ',_lt:' . (int)$g1 . '}},limit:10000){gewissAddress pointRole height surveyDate}}}}', 40);
   $l = $r['water']['river_profile']['special_objects'] ?? null; return is_array($l) ? flowObjOf($l) : []; }
 // Die Art bestimmen nur die Oberkanten (OK_Wehr, OK_Blockrampe, OK_Schwelle…); «UK_Schwelle_Wehr_Blockrampe» (Unterkante) gibt es bei jedem Querbauwerk
-// und zählt nur zur Höhe. Punkte im Abstand von höchstens FLOW_OBJ_M gehören zum selben Bauwerk; Höhe = tiefste Oberkante − tiefste Unterkante (je neuste Vermessung).
+// und zählt nur zur Höhe. Punkte im Abstand von höchstens FLOW_OBJ_M gehören zum selben Bauwerk; Krone = tiefste Oberkante (m ü. M.),
+// Höhe = Krone − tiefste Unterkante (je neuste Vermessung). Ergebnis [[g, Art, Höhe|null, Krone|null]].
 const FLOW_OBJ_M = 50;
 function flowObjOf($l) { $p = [];
   foreach ($l as $x) { $pr = strtolower((string)($x['pointRole'] ?? '')); if (!is_numeric($x['gewissAddress'] ?? null)) continue;
@@ -165,7 +166,7 @@ function flowObjOf($l) { $p = [];
   $low = function ($ps) { $d = ''; foreach ($ps as $x) if ($x[2] !== null && $x[3] > $d) $d = $x[3]; $h = null; foreach ($ps as $x) if ($x[2] !== null && $x[3] === $d) $h = $h === null ? $x[2] : min($h, $x[2]); return $h; };
   $o = []; foreach ($grp as $g) { $k = max(array_map(fn($x) => $x[1], $g)); $ok = $low(array_filter($g, fn($x) => $x[1] > 0)); $uk = $low(array_filter($g, fn($x) => $x[1] < 0));
     $h = $ok !== null && $uk !== null && $ok - $uk > 0 && $ok - $uk <= 40 ? round($ok - $uk, 2) : null;
-    $gs = array_map(fn($x) => $x[0], $g); $o[] = [(int)round((min($gs) + max($gs)) / 2), [1 => 'Schwelle', 2 => 'Blockrampe', 3 => 'Wehr'][max(1, $k)], $h]; }
+    $gs = array_map(fn($x) => $x[0], $g); $o[] = [(int)round((min($gs) + max($gs)) / 2), [1 => 'Schwelle', 2 => 'Blockrampe', 3 => 'Wehr'][max(1, $k)], $h, $ok]; }
   usort($o, fn($a, $b) => $b[0] <=> $a[0]); return $o; }
 function flowSlope($lp, $g) { $a = null; $b = null; foreach ($lp as $x) { if ($x[0] >= $g - 1000 && (!$a || $x[0] < $a[0])) $a = $x; if ($x[0] <= $g + 1000 && (!$b || $x[0] > $b[0])) $b = $x; }
   return $a && $b && $b[0] - $a[0] > 200 ? max(0.00005, ($b[2] - $a[2]) / ($b[0] - $a[0])) : null; }
@@ -440,19 +441,29 @@ function flowPropose($gwl, $gA, $gB, $sts, $grp) {
       'slope' => $r['slope'], 'fac' => $r['st'] !== null ? 1.0 : FLOW_KINDS[$r['kind']][2], 'station' => $r['st'] ?? $near, 'src' => 'prop']; }
   return $o; }
 // Abschnitte ohne Netzzugriff (Issue #281, Test scripts/tests/flow_reaches.php): [{a, b, kind, name, st, width, slope}] von oben nach unten.
-// Vorrang: Station > Stau oberhalb eines Wehrs über die Staulänge Höhe ÷ Gefälle (FLOW_STAU: min., ohne Höhe, max.) > Schwellenstrecke
-// (Schwellen und Blockrampen höchstens FLOW_SCHW_GAP auseinander, dazu FLOW_TOS_M unterhalb eines Wehrs); dazwischen je km nach Gefälle und mittlerer Breite.
-const FLOW_STAU = [300, 1000, 15000]; const FLOW_TOS_M = 200; const FLOW_SCHW_GAP = 1000; const FLOW_SCHW_PAD = 150; const FLOW_MIN_M = 100;
-function flowSlopeAB($lp, $lo, $hi) { $a = null; $b = null; foreach ($lp as $x) if ($x[0] >= $lo && $x[0] <= $hi) { if (!$a) $a = $x; $b = $x; }
-  return $a && $b && $b[0] - $a[0] > 500 ? max(0.00005, ($b[2] - $a[2]) / ($b[0] - $a[0])) : null; }
+// Vorrang: Station > Stau oberhalb eines Wehrs (flowStauLen) > Schwellenstrecke (Schwellen und Blockrampen höchstens FLOW_SCHW_GAP auseinander,
+// dazu FLOW_TOS_M unterhalb eines Wehrs); dazwischen je km nach Gefälle (Regression über ±1 km, flach = Stau) und mittlerer Breite (schmal = Engstelle).
+const FLOW_STAU = [300, 1000, 15000]; const FLOW_STAU_D = 2.5; const FLOW_TOS_M = 200; const FLOW_SCHW_GAP = 1500; const FLOW_SCHW_PAD = 150; const FLOW_MIN_M = 100;
+// Gefälle als Regression der mittleren Sohle zwischen lo und hi (mind. 3 Punkte über 500 m; Sohlen schwanken je Profil stark), null = zu wenig Daten
+function flowSlopeAB($lp, $lo, $hi) { $p = array_values(array_filter($lp, fn($x) => $x[0] >= $lo && $x[0] <= $hi)); $n = count($p);
+  if ($n < 3 || $p[$n - 1][0] - $p[0][0] < 500) return null; $sx = $sy = $sxx = $sxy = 0.0;
+  foreach ($p as $x) { $sx += $x[0]; $sy += $x[2]; $sxx += $x[0] * $x[0]; $sxy += $x[0] * $x[2]; }
+  $d = $n * $sxx - $sx * $sx; return $d > 0 ? max(0.00005, ($n * $sxy - $sx * $sy) / $d) : null; }
+// Staulänge oberhalb eines Wehrs bei g: bis die Sohle (Median aus drei Profilen) höher liegt als Krone − FLOW_STAU_D, also das Wasser nicht mehr
+// deutlich tiefer ist als im freien Fluss (Issue #281: das Gefälle direkt oberhalb ist im Stau flach und ergab viel zu lange Staustrecken).
+// Endet das Längenprofil vorher (Lücke > 2 km), gilt das letzte Profil. Ohne Krone bzw. Profil: Höhe ÷ Gefälle 3–15 km oberhalb, sonst FLOW_STAU[1].
+function flowStauLen($lp, $g, $h, $crest) { [$mn, $def, $mx] = FLOW_STAU; $cl = fn($L) => max($mn, min($mx, $L));
+  if ($crest !== null) { $up = []; $last = $g; foreach ($lp as $x) if ($x[0] > $g + 30 && $x[0] <= $g + $mx) { if ($x[0] - $last > 2000) break; $up[] = $x; $last = $x[0]; }
+    $n = count($up); for ($i = 0; $i < $n; $i++) { $z = [$up[max(0, $i - 1)][2], $up[$i][2], $up[min($n - 1, $i + 1)][2]]; sort($z); if ($z[1] >= $crest - FLOW_STAU_D) return $cl($up[$i][0] - $g); }
+    if ($n) return $cl($last - $g); }
+  $S = flowSlopeAB($lp, $g + 3000, $g + 15000); return $h !== null && $S ? $cl($h / $S) : $def; }
 function flowReaches($gA, $gB, $lp, $obj, $sts) {
   $in = array_filter($sts, fn($g) => $g < $gA && $g > $gB); $iv = [];
   foreach ($in as $st => $gs) $iv[] = [$gs + 450, $gs - 450, 'st', 3, (string)$st];
   $stauOf = fn($x) => $x[1] === 'Wehr';
   $cl = []; $flush = function () use (&$cl, &$iv) { if ($cl) $iv[] = [$cl[0][0] + FLOW_SCHW_PAD, end($cl)[0] - FLOW_SCHW_PAD, 'schwellen', 1, null]; $cl = []; };
   foreach ($obj as $x) { [$g, $k, $h] = $x;
-    if ($stauOf($x)) { $flush(); $S = flowSlopeAB($lp, $g + 200, $g + 5000);
-      $L = $h !== null && $S ? max(FLOW_STAU[0], min(FLOW_STAU[2], $h / $S)) : FLOW_STAU[1];
+    if ($stauOf($x)) { $flush(); $L = flowStauLen($lp, $g, $h, $x[3] ?? null);
       $iv[] = [$g + $L, $g, 'stau', 2, null]; $iv[] = [$g, $g - FLOW_TOS_M, 'schwellen', 1, null]; continue; }
     if ($cl && end($cl)[0] - $g > FLOW_SCHW_GAP) $flush(); $cl[] = $x; }
   $flush();
@@ -460,9 +471,9 @@ function flowReaches($gA, $gB, $lp, $obj, $sts) {
   $ws = array_values(array_filter(array_map(fn($x) => $x[1], $lp))); sort($ws); $wMed = $ws ? $ws[intdiv(count($ws), 2)] : null;
   // Sohlenbreite im Stück: [kleinste, grösste, Median]
   $wOf = function ($a, $b) use ($lp) { $w = array_values(array_filter(array_map(fn($x) => $x[0] <= $a && $x[0] >= $b ? $x[1] : null, $lp))); sort($w); return $w ? [$w[0], end($w), $w[intdiv(count($w), 2)]] : [null, null, null]; };
-  $slope = fn($a, $b) => flowSlopeAB($lp, $b, $a) ?? flowSlope($lp, ($a + $b) / 2);
+  $slope = function ($a, $b) use ($lp) { $m = ($a + $b) / 2; return flowSlopeAB($lp, min($b, $m - 1000), max($a, $m + 1000)) ?? flowSlope($lp, $m); };
   $free = function ($a, $b) use ($slope, $wOf, $wMed) { $S = $slope($a, $b); $w = $wOf($a, $b)[2];
-    return $S !== null && $S < 0.0006 ? 'stau' : ($S !== null && $S > 0.0015 ? 'schwellen' : ($wMed && $w && $w < 0.65 * $wMed ? 'eng' : 'frei')); };
+    return $S !== null && $S < 0.0006 ? 'stau' : ($wMed && $w && $w < 0.65 * $wMed ? 'eng' : 'frei'); }; // Schwellen nur aus Bauwerken: steil ohne Schwellen fliesst eher schneller
   $ps = [];
   for ($i = 1; $i < count($bp); $i++) { $a = $bp[$i - 1]; $b = $bp[$i]; $m = ($a + $b) / 2; $best = null; $sub = null;
     foreach ($iv as $x) if ($x[0] >= $m && $x[1] <= $m) { if (!$best || $x[3] > $best[3]) $best = $x; if ($x[3] < 3 && (!$sub || $x[3] > $sub[3])) $sub = $x; }
