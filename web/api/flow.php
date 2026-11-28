@@ -466,6 +466,49 @@ function flowPropose($gwl, $gA, $gB, $sts, $grp) {
     $o[] = ['grp' => $grp, 'name' => $r['name'], 'kind' => $r['kind'], 'gwl' => $gwl, 'g_from' => $r['a'], 'g_to' => $r['b'], 'pts' => flowPtsG($bm, $r['a'], $r['b']), 'len_m' => $r['a'] - $r['b'], 'width' => $r['width'],
       'slope' => $r['slope'], 'fac' => $r['st'] !== null ? 1.0 : flowFacs()[$r['kind']], 'station' => $r['st'] ?? $near, 'src' => 'prop', 'st_own' => $r['st'] !== null ? 1 : 0]; }
   return $o; }
+// Weitere Flussläufe aus dem Gewässernetz (OpenStreetMap, Quellen wie das Suchgebiet): Flüsse und Kanäle, die vom Hauptlauf der Flussvermessung abzweigen und wieder
+// einmünden (Kanal neben dem alten Lauf, Seitenarm um eine Insel). Ein Weg gilt als neben dem Hauptlauf, wo er mehr als FLOW_ARM_OFF davon entfernt ist; Teile werden
+// in Fliessrichtung über gemeinsame Knoten verbunden; beide Enden höchstens FLOW_ARM_END am Hauptlauf, mindestens FLOW_ARM_MIN lang und irgendwo FLOW_ARM_FAR entfernt,
+// nicht über eine Lücke der Vermessung (> 1 km), und daneben liegt der Hauptlauf selbst im Gewässernetz (ein Vermessungspunkt innerhalb, nahe einem anderen Weg). Ergebnis: Abschnitte mit arm wie von Hand gezeichnete, oder null (Gewässernetz nicht erreichbar).
+const FLOW_ARM_OFF = 60; const FLOW_ARM_END = 150; const FLOW_ARM_MIN = 300; const FLOW_ARM_FAR = 100;
+function flowArmsAuto($gwl, $gA, $gB, $sts, $grp, $bm) { $ml = flowPtsG($bm, $gA, $gB); if (count($ml) < 2) return [];
+  $la = array_column($ml, 0); $lo = array_column($ml, 1); $s = min($la) - .005; $n = max($la) + .005; $w = min($lo) - .007; $e = max($lo) + .007;
+  if ($n - $s > 1 || $e - $w > 1.5) { $c = [($s + $n) / 2, ($w + $e) / 2]; $s = max($s, $c[0] - .5); $n = min($n, $c[0] + .5); $w = max($w, $c[1] - .75); $e = min($e, $c[1] + .75); }
+  $els = waterNet(['bbox' => [$s, $w, $n, $e]]); if (!is_array($els)) return null;
+  $rv = []; foreach (array_keys($sts) as $st) if (($x = flowStations()[(string)$st]['river'] ?? '') !== '') $rv[mb_strtolower($x)] = 1;
+  $D = []; $dOf = function ($id, $p) use (&$D, $ml) { return $D[$id] ??= flowLineD($ml, $p['lat'], $p['lon']); };
+  $W = []; // alle Flüsse und Kanäle als Linien, für die Prüfung, ob der Hauptlauf daneben im Gewässernetz liegt
+  foreach ($els as $x) if (in_array((string)($x['tags']['waterway'] ?? ''), ['river', 'canal'], true) && count($x['geometry'] ?? []) > 1) { $l = array_map(fn($p) => [(float)$p['lat'], (float)$p['lon']], $x['geometry']);
+    $W[] = [$l, min(array_column($l, 0)), max(array_column($l, 0)), min(array_column($l, 1)), max(array_column($l, 1))]; }
+  $onNet = function ($la, $lo) use ($W) { foreach ($W as [$l, $a, $b, $c, $d]) if ($la >= $a - .001 && $la <= $b + .001 && $lo >= $c - .0015 && $lo <= $d + .0015 && flowLineD($l, $la, $lo) <= FLOW_ARM_OFF) return true; return false; };
+  $runs = []; // Teile neben dem Hauptlauf: [Punkte [[lat, lon, d]], Knoten Anfang, Knoten Ende, Anfang am Hauptlauf, Ende am Hauptlauf, waterway, name]
+  foreach ($els as $x) { $ww = (string)($x['tags']['waterway'] ?? ''); if (!in_array($ww, ['river', 'canal'], true)) continue; $nd = $x['nodes'] ?? []; $g = $x['geometry'] ?? []; $k = count($g); if ($k < 2 || count($nd) !== $k) continue;
+    $nm = trim((string)($x['tags']['name'] ?? '')); $cur = null;
+    for ($i = 0; $i < $k; $i++) { $d = $dOf($nd[$i], $g[$i]); $pt = [round($g[$i]['lat'], 6), round($g[$i]['lon'], 6), $d];
+      if ($d > FLOW_ARM_OFF) { if ($cur === null) { $cur = [$i > 0 ? [[round($g[$i - 1]['lat'], 6), round($g[$i - 1]['lon'], 6), $dOf($nd[$i - 1], $g[$i - 1])]] : [], $i > 0 ? $nd[$i - 1] : $nd[$i], null, $i > 0, false, $ww, $nm]; } $cur[0][] = $pt; continue; }
+      if ($cur !== null) { $cur[0][] = $pt; $cur[2] = $nd[$i]; $cur[4] = true; $runs[] = $cur; $cur = null; } }
+    if ($cur !== null) { $cur[2] = $nd[$k - 1]; $runs[] = $cur; } }
+  $byStart = []; foreach ($runs as $i => $r) if (!$r[3]) $byStart[$r[1]][] = $i;
+  $used = []; $cand = [];
+  foreach ($runs as $i => $r) { if (!$r[3] || isset($used[$i])) continue; $used[$i] = 1; $c = $r; $guard = 0;
+    while (!$c[4] && $guard++ < 200) { $nx = null; foreach ($byStart[$c[2]] ?? [] as $j) if (!isset($used[$j])) { $nx = $j; break; } if ($nx === null) break;
+      $used[$nx] = 1; $c[0] = array_merge($c[0], array_slice($runs[$nx][0], 1)); $c[2] = $runs[$nx][2]; $c[4] = $runs[$nx][4]; if ($c[6] === '') $c[6] = $runs[$nx][6]; if ($runs[$nx][5] === 'canal') $c[5] = 'canal'; }
+    $p = $c[0]; if (count($p) < 3 || end($p)[2] > FLOW_ARM_END || $p[0][2] > FLOW_ARM_END || max(array_column($p, 2)) < FLOW_ARM_FAR) continue;
+    $len = 0; for ($j = 1; $j < count($p); $j++) $len += hav($p[$j - 1][0], $p[$j - 1][1], $p[$j][0], $p[$j][1]); if ($len < FLOW_ARM_MIN) continue;
+    $cand[] = [$p, $len, $c[5], $c[6]]; }
+  usort($cand, fn($a, $b) => $b[1] <=> $a[1]); $o = []; $names = []; $fac = flowFacs()['frei'];
+  foreach ($cand as [$p, $len, $ww, $nm]) {
+    if (count($p) > 500) { $st = (count($p) - 1) / 499; $q = []; for ($j = 0; $j < 500; $j++) $q[] = $p[(int)round($j * $st)]; $p = $q; }
+    $x = flowArmLine($gwl, array_keys($sts), array_map(fn($y) => [$y[0], $y[1]], $p)); if (is_string($x)) continue; [$pts, $g0, $g1, $L] = $x;
+    if ($g0 - $g1 < 100 || $g0 > $gA + 150 || $g1 < $gB - 150) continue;
+    $gs = array_values(array_filter(array_column($ml, 2), fn($g) => $g <= $g0 && $g >= $g1)); $gs = array_merge([$g0], $gs, [$g1]); $gap = 0; for ($j = 1; $j < count($gs); $j++) $gap = max($gap, $gs[$j - 1] - $gs[$j]); if ($gap > 1000) continue;
+    $inner = array_filter($ml, fn($y) => $y[2] < $g0 - 50 && $y[2] > $g1 + 50 && flowLineD($pts, $y[0], $y[1]) > FLOW_ARM_OFF); $ok = false; foreach ($inner as $y) if ($onNet($y[0], $y[1])) { $ok = true; break; }
+    if (!$ok) continue; // der Hauptlauf muss daneben im Gewässernetz liegen, sonst ist es nur eine Biegung zwischen zwei Vermessungspunkten
+    $dup = false; foreach ($o as $r) if (min($r['g_from'], $g0) - max($r['g_to'], $g1) > 0.5 * min($r['g_from'] - $r['g_to'], $g0 - $g1) && abs($r['len_m'] - $L) < 0.2 * $L) $dup = true; if ($dup) continue; // gleicher Lauf in zwei Richtungen bzw. doppelt erfasst
+    $lb = $nm !== '' && !isset($rv[mb_strtolower($nm)]) ? $nm : ($ww === 'canal' ? 'Kanal' : 'Seitenarm'); $b = $lb; for ($j = 2; isset($names[mb_strtolower($b)]); $j++) $b = "$lb $j"; $names[mb_strtolower($b)] = 1;
+    $near = null; $nd = INF; foreach ($sts as $st => $gst) { $d = abs($gst - ($g0 + $g1) / 2); if ($d < $nd) { $nd = $d; $near = (string)$st; } }
+    $o[] = ['grp' => $grp, 'name' => mb_substr($b . ' ' . flowKm($g0) . ' – ' . flowKm($g1), 0, 100), 'kind' => 'frei', 'gwl' => $gwl, 'g_from' => $g0, 'g_to' => $g1, 'pts' => $pts, 'len_m' => $L, 'width' => null, 'slope' => null, 'fac' => $fac, 'station' => $near, 'src' => 'prop', 'st_own' => 0, 'arm' => mb_substr($b, 0, 60)]; }
+  return $o; }
 // Abschnitte ohne Netzzugriff (Issue #281, Test scripts/tests/flow_reaches.php): [{a, b, kind, name, st, width, slope}] von oben nach unten.
 // Vorrang: Station > Stau oberhalb eines Wehrs (flowStauLen) > Schwellenstrecke (Schwellen und Blockrampen höchstens FLOW_SCHW_GAP auseinander,
 // dazu FLOW_TOS_M unterhalb eines Wehrs); dazwischen je km nach Gefälle (Regression über ±1 km, flach = Stau) und mittlerer Breite (schmal = Engstelle).
@@ -627,16 +670,21 @@ function flowRoute($route) { global $db, $in, $now;
     set_time_limit(300); $up = (int)(min(60, max(1, (float)($in['up_km'] ?? 10))) * 1000); $dn = (int)(min(30, max(0.5, (float)($in['down_km'] ?? 3))) * 1000);
     $only = (string)($in['gwl'] ?? ''); if ($only === '' && ($id = (string)($in['station'] ?? '')) !== '') { $c = flowCurve($id); if (!$c || !$c['gwl'] || $c['gewiss'] === null) fail('Für diese Station gibt es keine Flussvermessung (Kennlinie zuerst berechnen)'); $only = $c['gwl']; }
     $G = flowGwls(); if ($only !== '') $G = array_intersect_key($G, [$only => 1]); if (!$G) fail('Keine Station mit Flussvermessung. Zuerst eine Station erfassen und ihre Kennlinie berechnen.');
-    $n = 0; $done = []; $err = [];
+    $n = 0; $na = 0; $done = []; $err = []; $aerr = [];
     foreach ($G as $gwl => $sts) { $gwl = (string)$gwl; $gA = max($sts) + $up; $gB = max(0, min($sts) - $dn); $grp = flowGrpName($gwl, $sts);
       $o = flowPropose($gwl, $gA, $gB, $sts, $grp); if (!$o) { $err[] = $grp; continue; }
       $m = $db->prepare("SELECT g_from,g_to FROM hydro_reach WHERE gwl=? AND src<>'prop' AND arm IS NULL"); $m->execute([$gwl]); $o = flowClip($o, array_map(fn($r) => [(int)$r['g_from'], (int)$r['g_to']], $m->fetchAll()), flowBmG($gwl, array_keys($sts)));
-      $db->beginTransaction(); $db->prepare("DELETE FROM hydro_reach WHERE gwl=? AND src='prop'")->execute([$gwl]); $db->prepare("UPDATE hydro_reach SET grp=? WHERE gwl=?")->execute([$grp, $gwl]);
+      $arms = flowArmsAuto($gwl, $gA, $gB, $sts, $grp, flowBmG($gwl, array_keys($sts))); if ($arms === null) $aerr[] = $grp; // weitere Flussläufe; ohne Gewässernetz bleiben die bisher vorgeschlagenen
+      $m = $db->prepare("SELECT g_from,g_to,len_m FROM hydro_reach WHERE gwl=? AND src<>'prop' AND arm IS NOT NULL"); $m->execute([$gwl]); $man = $m->fetchAll();
+      $arms = array_values(array_filter($arms ?? [], function ($r) use ($man) { foreach ($man as $x) if (min((int)$x['g_from'], $r['g_from']) - max((int)$x['g_to'], $r['g_to']) > 0.5 * min((int)$x['g_from'] - (int)$x['g_to'], $r['g_from'] - $r['g_to'])) return false; return true; })); // von Hand gezeichnete gehen vor
+      $db->beginTransaction(); $db->prepare("DELETE FROM hydro_reach WHERE gwl=? AND src='prop'" . (in_array($grp, $aerr, true) ? " AND arm IS NULL" : ''))->execute([$gwl]); $db->prepare("UPDATE hydro_reach SET grp=? WHERE gwl=?")->execute([$grp, $gwl]);
       $i = $db->prepare("INSERT INTO hydro_reach(grp,name,kind,gwl,g_from,g_to,pts,len_m,width,slope,fac,station,src,st_own,active) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)");
       foreach ($o as $r) $i->execute([$r['grp'], $r['name'], $r['kind'], $r['gwl'], $r['g_from'], $r['g_to'], json_encode($r['pts']), $r['len_m'], $r['width'], $r['slope'], $r['fac'], $r['station'], 'prop', $r['st_own'] ?? 0]);
-      $db->commit(); $n += count($o); $done[] = $grp; }
+      $ia = $db->prepare("INSERT INTO hydro_reach(grp,name,kind,gwl,g_from,g_to,pts,len_m,fac,station,arm,src,st_own,active) VALUES(?,?,?,?,?,?,?,?,?,?,?,'prop',0,1)");
+      foreach ($arms as $r) $ia->execute([$r['grp'], $r['name'], $r['kind'], $r['gwl'], $r['g_from'], $r['g_to'], json_encode($r['pts']), $r['len_m'], $r['fac'], $r['station'], $r['arm']]);
+      $db->commit(); $n += count($o); $na += count($arms); $done[] = $grp; }
     if (!$done) fail('Kein Längenprofil gefunden: ' . ($GLOBALS['BAFU_ERR'] ?? 'leer'));
-    out(['ok' => true, 'n' => $n, 'grps' => $done, 'err' => $err]);
+    out(['ok' => true, 'n' => $n, 'arms' => $na, 'grps' => $done, 'err' => $err, 'arm_err' => array_values(array_intersect($aerr, $done))]);
   case 'hydro/reach/save': need('cfg_map'); // Abschnitt speichern: km_from/km_to oder auf der Karte pa/pb [lat, lon] (gefangen auf das Gewässer); fit = Nachbarn anpassen (lückenlos); station = Bezugsstation (eine Station mit Flussvermessung am selben Gewässer, sonst bisherige bzw. nächste)
     $id = (int)($in['id'] ?? 0); $k = (string)($in['kind'] ?? ''); if (!isset(FLOW_KINDS[$k])) fail('Unbekannte Art');
     $nm = trim((string)($in['name'] ?? '')); $fac = (float)($in['fac'] ?? 0); if ($fac <= 0 || $fac > 2) fail('Faktor zwischen 0 und 2');

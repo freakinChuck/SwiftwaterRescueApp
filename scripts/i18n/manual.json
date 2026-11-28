@@ -577,7 +577,12 @@
 "Linie des Flusslaufs fehlt": "Line of the watercourse is missing",
 "Linie mit 2 bis 500 Punkten zeichnen": "Draw a line with 2 to 500 points",
 "Punkt nicht an der Linie des Abschnitts": "Point not on the line of the section",
-"Ein Abschnitt ist mindestens 50 m lang": "A section is at least 50 m long"
+"Ein Abschnitt ist mindestens 50 m lang": "A section is at least 50 m long",
+"Je Gewässer eine lückenlose Strecke über alle Stationen mit Flussvermessung: Stau oberhalb von Wehren über die geschätzte Staulänge, Schwellen und Blockrampen als Schwellenstrecke, dazwischen nach Gefälle und Breite; je Station ein eigener Abschnitt, die übrigen gehören zur nächsten Station. Weitere Flussläufe (Kanal neben dem alten Lauf, Seitenarm) kommen aus dem Gewässernetz (OpenStreetMap), wo ein Fluss oder Kanal vom Hauptlauf abzweigt und wieder einmündet. Ersetzt die vorgeschlagenen Abschnitte; von Hand gesetzte oder geteilte bleiben, der Vorschlag füllt die Strecke zwischen ihnen. Dauert je Gewässer bis eine Minute.": "One continuous stretch per waterbody across all stations with a river survey: backwater above weirs over the estimated backwater length, sills and block ramps as a sill stretch, in between by gradient and width; a separate section for each station, the others belong to the nearest station. Additional watercourses (canal next to the old bed, side arm) come from the water network (OpenStreetMap), where a river or canal branches off the main course and rejoins it. Replaces the suggested sections; sections set or split by hand remain and the suggestion fills the stretch between them. Takes up to one minute per waterbody.",
+"{0} Abschnitte vorgeschlagen ({1}). Dazu {2} weitere Flussläufe aus dem Gewässernetz.": "{0} sections suggested ({1}). Plus {2} additional watercourses from the water network.",
+"Gewässernetz nicht erreichbar, weitere Flussläufe unverändert: {0}": "Water network not reachable, additional watercourses unchanged: {0}",
+"Seitenarm": "Side arm",
+"Dazu {0} weitere Flussläufe aus dem Gewässernetz.": "Plus {0} additional watercourses from the water network."
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -1157,7 +1162,12 @@
 "Linie des Flusslaufs fehlt": "La ligne du cours d’eau manque",
 "Linie mit 2 bis 500 Punkten zeichnen": "Dessiner une ligne de 2 à 500 points",
 "Punkt nicht an der Linie des Abschnitts": "Point pas sur la ligne du tronçon",
-"Ein Abschnitt ist mindestens 50 m lang": "Un tronçon mesure au moins 50 m"
+"Ein Abschnitt ist mindestens 50 m lang": "Un tronçon mesure au moins 50 m",
+"Je Gewässer eine lückenlose Strecke über alle Stationen mit Flussvermessung: Stau oberhalb von Wehren über die geschätzte Staulänge, Schwellen und Blockrampen als Schwellenstrecke, dazwischen nach Gefälle und Breite; je Station ein eigener Abschnitt, die übrigen gehören zur nächsten Station. Weitere Flussläufe (Kanal neben dem alten Lauf, Seitenarm) kommen aus dem Gewässernetz (OpenStreetMap), wo ein Fluss oder Kanal vom Hauptlauf abzweigt und wieder einmündet. Ersetzt die vorgeschlagenen Abschnitte; von Hand gesetzte oder geteilte bleiben, der Vorschlag füllt die Strecke zwischen ihnen. Dauert je Gewässer bis eine Minute.": "Un tronçon continu par cours d’eau sur toutes les stations disposant d’une mesure du lit : remous en amont des barrages sur la longueur de remous estimée, seuils et rampes en enrochement comme tronçon à seuils, entre les deux selon la pente et la largeur ; un tronçon propre par station, les autres appartiennent à la station la plus proche. Les cours d’eau supplémentaires (canal à côté de l’ancien lit, bras latéral) proviennent du réseau hydrographique (OpenStreetMap), là où une rivière ou un canal quitte le cours principal et le rejoint. Remplace les tronçons proposés ; ceux définis ou divisés à la main restent, la proposition remplit le parcours entre eux. Prend jusqu’à une minute par cours d’eau.",
+"{0} Abschnitte vorgeschlagen ({1}). Dazu {2} weitere Flussläufe aus dem Gewässernetz.": "{0} tronçons proposés ({1}). En plus {2} cours d’eau supplémentaires issus du réseau hydrographique.",
+"Gewässernetz nicht erreichbar, weitere Flussläufe unverändert: {0}": "Réseau hydrographique inaccessible, cours d’eau supplémentaires inchangés : {0}",
+"Seitenarm": "Bras latéral",
+"Dazu {0} weitere Flussläufe aus dem Gewässernetz.": "En plus {0} cours d’eau supplémentaires issus du réseau hydrographique."
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -1737,6 +1747,11 @@
 "Linie des Flusslaufs fehlt": "Manca la linea del corso d’acqua",
 "Linie mit 2 bis 500 Punkten zeichnen": "Disegnare una linea con 2–500 punti",
 "Punkt nicht an der Linie des Abschnitts": "Punto non sulla linea del tratto",
-"Ein Abschnitt ist mindestens 50 m lang": "Un tratto è lungo almeno 50 m"
+"Ein Abschnitt ist mindestens 50 m lang": "Un tratto è lungo almeno 50 m",
+"Je Gewässer eine lückenlose Strecke über alle Stationen mit Flussvermessung: Stau oberhalb von Wehren über die geschätzte Staulänge, Schwellen und Blockrampen als Schwellenstrecke, dazwischen nach Gefälle und Breite; je Station ein eigener Abschnitt, die übrigen gehören zur nächsten Station. Weitere Flussläufe (Kanal neben dem alten Lauf, Seitenarm) kommen aus dem Gewässernetz (OpenStreetMap), wo ein Fluss oder Kanal vom Hauptlauf abzweigt und wieder einmündet. Ersetzt die vorgeschlagenen Abschnitte; von Hand gesetzte oder geteilte bleiben, der Vorschlag füllt die Strecke zwischen ihnen. Dauert je Gewässer bis eine Minute.": "Un tratto continuo per corso d’acqua su tutte le stazioni con rilievo fluviale: rigurgito a monte degli sbarramenti sulla lunghezza di rigurgito stimata, soglie e rampe in blocchi come tratto a soglie, in mezzo secondo pendenza e larghezza; un tratto proprio per ogni stazione, gli altri appartengono alla stazione più vicina. Ulteriori corsi d’acqua (canale accanto al vecchio alveo, braccio laterale) provengono dalla rete idrografica (OpenStreetMap), dove un fiume o un canale si stacca dal corso principale e vi rientra. Sostituisce i tratti proposti; quelli impostati o divisi a mano restano, la proposta riempie il percorso tra di essi. Richiede fino a un minuto per corso d’acqua.",
+"{0} Abschnitte vorgeschlagen ({1}). Dazu {2} weitere Flussläufe aus dem Gewässernetz.": "{0} tratti proposti ({1}). Inoltre {2} ulteriori corsi d’acqua dalla rete idrografica.",
+"Gewässernetz nicht erreichbar, weitere Flussläufe unverändert: {0}": "Rete idrografica non raggiungibile, ulteriori corsi d’acqua invariati: {0}",
+"Seitenarm": "Braccio laterale",
+"Dazu {0} weitere Flussläufe aus dem Gewässernetz.": "Inoltre {0} ulteriori corsi d’acqua dalla rete idrografica."
 }
 }

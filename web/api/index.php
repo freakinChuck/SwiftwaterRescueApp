@@ -2888,6 +2888,14 @@ function overpassServe($q, $area = null) { global $now;
   else fail('PostGIS bzw. die PostGIS-API antwortet nicht, und Overpass ist in der Verwaltung ausgeschaltet', 503);
   exit;
 }
+// Gewässernetz für Berechnungen des Servers (Issue #281: weitere Flussläufe im Vorschlag): Liste der Wege oder null; derselbe Cache wie overpass, ohne Rückfall im Gerät
+function waterNet($in) { $area = overpassArea($in); $q = overpassQuery($in); $ttl = max(0, (int)setting('overpass_ttl', '120')) * 60;
+  $dir = __DIR__ . '/data/overpass'; if (!is_dir($dir)) @mkdir($dir, 0775, true); $file = "$dir/" . sha1($q) . '.json';
+  $rd = waterReady(); $srcs = array_values(array_filter(waterOrder(), fn($k) => $rd[$k])); $get = fn() => json_decode((string)@file_get_contents($file), true)['elements'] ?? null;
+  clearstatcache(true, $file); if (is_file($file) && (!$srcs || ($ttl && time() - filemtime($file) < $ttl))) return $get();
+  $r = null; foreach ($srcs as $src) { $r = $src === 'postgis' ? pgFetch($area) : ($src === 'pgapi' ? pgaFetch($area) : overpassFetch($q)); if ($r !== null) break; }
+  if ($r !== null) { if ($ttl && file_put_contents("$file.tmp", $r) !== false) rename("$file.tmp", $file); return json_decode($r, true)['elements'] ?? null; }
+  return is_file($file) ? $get() : null; }
 // Rückfall (Issue #28): Vom Hosting aus lehnt Overpass oft ab, vom Gerät aus nicht. Das Gerät liefert sein Ergebnis hier für den Cache
 // aller ab. Der Schlüssel kommt aus denselben Parametern wie bei overpass; gespeichert werden nur geprüfte Wege mit den nötigen Feldern.
 function overpassPut($q, $els) {
