@@ -20,6 +20,7 @@ foreach ([
 try { $db->exec("ALTER TABLE incidents ADD COLUMN flow_chk BIGINT NULL"); } catch (Throwable $e) {}
 try { $db->exec("ALTER TABLE hydro_note ADD COLUMN title $tx"); } catch (Throwable $e) {}
 try { $db->exec("ALTER TABLE hydro_reach ADD COLUMN mg DOUBLE NULL"); } catch (Throwable $e) {} // Zusatzmarge Hauptströmung in %, NULL = Einstellung
+try { $db->exec("ALTER TABLE hydro_reach ADD COLUMN st_own INT DEFAULT 0"); } catch (Throwable $e) {} // 1 = eigener Abschnitt einer Station (Faktor 1, die Station misst dort selbst; Issue #281)
 // Geschwindigkeit je Abschnitt im Einsatz: flow_auto NULL = Einstellung «auto», flow_ovr = {Abschnitt: m/s} von Hand, flow_pt = an einem Punkt gemessen {lat, lon, v, at, rid, rname, fac}, area_pct = Zuschlag Suchgebiet in % (NULL = Einstellung «pct»)
 // flow_src (Feedback zu PR #257): NULL = aus den Messstationen (sofern möglich), man = Grundgeschwindigkeit von Hand, pt = aus den Stationen, an einer Punktmessung angeglichen (flow_pt.k)
 foreach (["flow_auto INT NULL", "flow_ovr TEXT NULL", "flow_pt TEXT NULL", "area_pct DOUBLE NULL", "flow_src TEXT NULL"] as $c) try { $db->exec("ALTER TABLE incidents ADD COLUMN $c"); } catch (Throwable $e) {}
@@ -30,6 +31,12 @@ const FLOW_DEFAULT = ['f_lo' => 0.8, 'f_hi' => 1.0, 'mg' => 20, 'dev' => 20, 'mi
 // [Standard, Minimum, Maximum, Schritt]
 const FLOW_NUM = ['f_lo' => [0.8, 0.5, 1.0], 'f_hi' => [1.0, 0.6, 1.2], 'mg' => [20, 0, 100], 'dev' => [20, 5, 100], 'min_kmh' => [1.0, 0.2, 5], 'hor' => [2, 1, 48], 'dq' => [25, 5, 100], 'pct' => [0, -50, 200]];
 const FLOW_KINDS = ['stau' => ['Stau', 'Staustrecke', 0.33, '#1d7fd1', 'pool'], 'schwellen' => ['Schwellen', 'Schwellenstrecke', 0.75, '#ff8a3d', 'thr'], 'eng' => ['Engstelle', 'Engstelle', 1.0, '#c34fff', 'gorge'], 'frei' => ['frei', 'frei', 0.8, '#35c27a', 'free']]; // Kurzname, Name, Faktor, Farbe, Klasse
+// Standardfaktoren je Art (Issue #281): Einstellung flow_fac {Art: Faktor}, fehlt = Wert aus FLOW_KINDS; gelten für neue Vorschläge und neue Abschnitte
+const FLOW_FAC = [0.05, 2]; // erlaubter Bereich
+function flowFacs() { $v = json_decode(setting('flow_fac', ''), true); $o = []; foreach (FLOW_KINDS as $k => $d) $o[$k] = is_numeric($v[$k] ?? null) ? round((float)$v[$k], 3) : $d[2]; return $o; }
+function flowKinds() { $f = flowFacs(); $o = FLOW_KINDS; foreach ($o as $k => &$d) $d[2] = $f[$k]; return $o; }
+// Abschnitte, die zum Standard der Art gehören: nicht der eigene einer Station (auch ältere Vorschläge an «(Station …)» im Namen erkannt)
+const FLOW_ST_OWN = "(st_own=1 OR (src='prop' AND name LIKE '%(Station %)'))";
 const FLOW_SURF = 0.85; // mittlere Geschwindigkeit ≈ 0.85 × Oberfläche
 const FLOW_PRED_S = 300; // Vorhersage je Station zwischenspeichern
 const FLOW_NOTE_S = 3600; // je Art höchstens eine Meldung pro Stunde
@@ -438,7 +445,7 @@ function flowPropose($gwl, $gA, $gB, $sts, $grp) {
   foreach (flowReaches($gA, $gB, $lp, $obj, $sts) as $r) {
     $near = null; $nd = INF; foreach ($sts as $st => $gs) { $d = abs($gs - ($r['a'] + $r['b']) / 2); if ($d < $nd) { $nd = $d; $near = (string)$st; } }
     $o[] = ['grp' => $grp, 'name' => $r['name'], 'kind' => $r['kind'], 'gwl' => $gwl, 'g_from' => $r['a'], 'g_to' => $r['b'], 'pts' => flowPtsG($bm, $r['a'], $r['b']), 'len_m' => $r['a'] - $r['b'], 'width' => $r['width'],
-      'slope' => $r['slope'], 'fac' => $r['st'] !== null ? 1.0 : FLOW_KINDS[$r['kind']][2], 'station' => $r['st'] ?? $near, 'src' => 'prop']; }
+      'slope' => $r['slope'], 'fac' => $r['st'] !== null ? 1.0 : flowFacs()[$r['kind']], 'station' => $r['st'] ?? $near, 'src' => 'prop', 'st_own' => $r['st'] !== null ? 1 : 0]; }
   return $o; }
 // Abschnitte ohne Netzzugriff (Issue #281, Test scripts/tests/flow_reaches.php): [{a, b, kind, name, st, width, slope}] von oben nach unten.
 // Vorrang: Station > Stau oberhalb eines Wehrs (flowStauLen) > Schwellenstrecke (Schwellen und Blockrampen höchstens FLOW_SCHW_GAP auseinander,
@@ -538,7 +545,7 @@ function flowGwls() { global $db; $o = []; foreach ($db->query("SELECT station,g
 // Bezeichnung der Strecke eines Gewässers: Name des Gewässers (Stationen)
 function flowGrpName($gwl, $sts) { $rv = []; foreach (array_keys($sts) as $st) if (($x = flowStations()[(string)$st]['river'] ?? '') !== '') $rv[$x] = 1; return mb_substr($rv ? implode(' / ', array_keys($rv)) : $gwl, 0, 80); }
 function flowReachRows($grp = null) { global $db; $q = "SELECT * FROM hydro_reach" . ($grp !== null ? " WHERE grp=?" : '') . " ORDER BY grp, g_from DESC"; $s = $db->prepare($q); $s->execute($grp !== null ? [$grp] : []);
-  return array_map(fn($r) => floats(ints($r, ['id', 'g_from', 'g_to', 'len_m', 'sort', 'active']), ['fac', 'mg']) + ['pts_n' => count($r['pts'])], array_map(function ($r) { $r['pts'] = flowJumps(json_decode((string)$r['pts'], true) ?: [], 0, 1, 2); return $r; }, $s->fetchAll())); }
+  return array_map(fn($r) => floats(ints($r, ['id', 'g_from', 'g_to', 'len_m', 'sort', 'active', 'st_own']), ['fac', 'mg']) + ['pts_n' => count($r['pts'])], array_map(function ($r) { $r['pts'] = flowJumps(json_decode((string)$r['pts'], true) ?: [], 0, 1, 2); return $r; }, $s->fetchAll())); }
 function flowAdmin($id) { $c = flowCurve($id); $locs = hydroLocs(); $st = flowStations(); [$L] = hydroLatest(); $q = $L[$id]['flow'] ?? null;
   return ['station' => $id, 'name' => $locs[$id]['name'] ?? $st[$id]['name'] ?? ($c['name'] ?? $id), 'water' => $locs[$id]['water'] ?? $st[$id]['river'] ?? ($c['river'] ?? ''), 'curve' => $c,
     'lat' => $locs[$id]['lat'] ?? $st[$id]['lat'] ?? null, 'lon' => $locs[$id]['lon'] ?? $st[$id]['lon'] ?? null, 'q' => $q, 'v' => $c ? flowV($c, $q) : null, 'drift' => $c && $q ? flowDrift($c, $q) : null, 'fc' => isset(flowFcList()[$id]) ? 1 : 0,
@@ -568,7 +575,7 @@ function flowRoute($route) { global $db, $in, $now;
     out($r + ['f_lo' => flowCfg()['f_lo'], 'f_hi' => flowCfg()['f_hi'], 'mg' => flowCfg()['mg']]);
   case 'hydro/curves': need('cfg_map'); // Verwaltung: Stationen mit Kennlinie
     $ids = $db->query("SELECT station FROM hydro_curve")->fetchAll(PDO::FETCH_COLUMN);
-    out(['stations' => array_values(array_map('flowAdmin', $ids)), 'kinds' => FLOW_KINDS, 'cfg' => flowCfg(), 'num' => FLOW_NUM, 'all' => array_values(array_map(fn($s) => ['id' => $s['no'], 'name' => $s['name'], 'water' => $s['river']], flowStations()))]);
+    out(['stations' => array_values(array_map('flowAdmin', $ids)), 'kinds' => flowKinds(), 'fac_def' => array_map(fn($k) => $k[2], FLOW_KINDS), 'fac_rng' => FLOW_FAC, 'cfg' => flowCfg(), 'num' => FLOW_NUM, 'all' => array_values(array_map(fn($s) => ['id' => $s['no'], 'name' => $s['name'], 'water' => $s['river']], flowStations()))]);
   case 'hydro/curve': need('cfg_map'); $id = (string)($in['id'] ?? ''); if (!preg_match(FLOW_ID, $id)) fail('Ungültige Station'); out(flowAdmin($id));
   case 'hydro/curve/calc': need('cfg_map'); $id = (string)($in['id'] ?? ''); if (!preg_match(FLOW_ID, $id) || !isset(flowStations()[$id])) fail('Station auf der BAFU-Datenplattform nicht gefunden');
     set_time_limit(120); if (!empty($in['reset'])) $db->prepare("UPDATE hydro_curve SET manual=0 WHERE station=?")->execute([$id]);
@@ -584,7 +591,7 @@ function flowRoute($route) { global $db, $in, $now;
   case 'hydro/reaches': need('cfg_map'); $rs = flowReachRows();
     $grps = []; foreach ($rs as $r) $grps[(string)$r['grp']] ??= ['grp' => (string)$r['grp'], 'gwl' => $r['gwl'], 'station' => $r['station']];
     $rv = []; foreach (flowGwls() as $g => $sts) $rv[] = ['gwl' => (string)$g, 'name' => flowGrpName((string)$g, $sts), 'stations' => array_keys($sts)];
-    out(['reaches' => $rs, 'groups' => array_values($grps), 'kinds' => FLOW_KINDS, 'rivers' => $rv]);
+    out(['reaches' => $rs, 'groups' => array_values($grps), 'kinds' => flowKinds(), 'rivers' => $rv]);
   case 'hydro/reach/propose': need('cfg_map'); // Vorschlag lückenlos je Gewässer mit allen Stationen der Flussvermessung: von up_km oberhalb der obersten bis down_km unterhalb der untersten; gwl bzw. station = nur dieses Gewässer, sonst alle; von Hand gesetzte bleiben und werden ausgespart
     set_time_limit(300); $up = (int)(min(60, max(1, (float)($in['up_km'] ?? 10))) * 1000); $dn = (int)(min(30, max(0.5, (float)($in['down_km'] ?? 3))) * 1000);
     $only = (string)($in['gwl'] ?? ''); if ($only === '' && ($id = (string)($in['station'] ?? '')) !== '') { $c = flowCurve($id); if (!$c || !$c['gwl'] || $c['gewiss'] === null) fail('Für diese Station gibt es keine Flussvermessung (Kennlinie zuerst berechnen)'); $only = $c['gwl']; }
@@ -594,8 +601,8 @@ function flowRoute($route) { global $db, $in, $now;
       $o = flowPropose($gwl, $gA, $gB, $sts, $grp); if (!$o) { $err[] = $grp; continue; }
       $m = $db->prepare("SELECT g_from,g_to FROM hydro_reach WHERE gwl=? AND src<>'prop'"); $m->execute([$gwl]); $o = flowClip($o, array_map(fn($r) => [(int)$r['g_from'], (int)$r['g_to']], $m->fetchAll()), flowBmG($gwl, array_keys($sts)));
       $db->beginTransaction(); $db->prepare("DELETE FROM hydro_reach WHERE gwl=? AND src='prop'")->execute([$gwl]); $db->prepare("UPDATE hydro_reach SET grp=? WHERE gwl=?")->execute([$grp, $gwl]);
-      $i = $db->prepare("INSERT INTO hydro_reach(grp,name,kind,gwl,g_from,g_to,pts,len_m,width,slope,fac,station,src,active) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1)");
-      foreach ($o as $r) $i->execute([$r['grp'], $r['name'], $r['kind'], $r['gwl'], $r['g_from'], $r['g_to'], json_encode($r['pts']), $r['len_m'], $r['width'], $r['slope'], $r['fac'], $r['station'], 'prop']);
+      $i = $db->prepare("INSERT INTO hydro_reach(grp,name,kind,gwl,g_from,g_to,pts,len_m,width,slope,fac,station,src,st_own,active) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)");
+      foreach ($o as $r) $i->execute([$r['grp'], $r['name'], $r['kind'], $r['gwl'], $r['g_from'], $r['g_to'], json_encode($r['pts']), $r['len_m'], $r['width'], $r['slope'], $r['fac'], $r['station'], 'prop', $r['st_own'] ?? 0]);
       $db->commit(); $n += count($o); $done[] = $grp; }
     if (!$done) fail('Kein Längenprofil gefunden: ' . ($GLOBALS['BAFU_ERR'] ?? 'leer'));
     out(['ok' => true, 'n' => $n, 'grps' => $done, 'err' => $err]);
@@ -628,5 +635,13 @@ function flowRoute($route) { global $db, $in, $now;
     $c = $r; unset($c['id']); $c = array_replace($c, ['g_from' => $g, 'g_to' => $b, 'len_m' => $g - $b, 'pts' => json_encode(flowPtsG($bm, $g, $b)), 'name' => flowSplitName((string)$r['name'], $g, false), 'src' => 'manual']);
     $db->prepare("INSERT INTO hydro_reach(" . implode(',', array_keys($c)) . ") VALUES(" . implode(',', array_fill(0, count($c), '?')) . ")")->execute(array_values($c)); $nid = (int)$db->lastInsertId();
     $db->commit(); out(['ok' => true, 'id' => $id, 'new' => $nid, 'km' => round($g / 1000, 1)]);
+  case 'hydro/kinds/save': need('cfg_map'); // Standardfaktoren je Art (Issue #281): fac {Art: Faktor}; apply none = nur neue, same = Abschnitte mit dem bisherigen Standardwert, all = alle Abschnitte der Art (je ohne die eigenen der Stationen)
+    $old = flowFacs(); $fac = []; foreach (FLOW_KINDS as $k => $d) { $v = $in['fac'][$k] ?? $old[$k]; if (!is_numeric($v) || $v < FLOW_FAC[0] || $v > FLOW_FAC[1]) fail("Faktor «{$d[1]}» zwischen " . FLOW_FAC[0] . ' und ' . FLOW_FAC[1]); $fac[$k] = round((float)$v, 3); }
+    $ap = (string)($in['apply'] ?? 'none'); if (!in_array($ap, ['none', 'same', 'all'], true)) fail('Ungültige Auswahl');
+    $db->beginTransaction(); setSetting('flow_fac', json_encode(array_filter($fac, fn($v, $k) => $v !== FLOW_KINDS[$k][2], ARRAY_FILTER_USE_BOTH)) ?: '{}'); $n = [];
+    if ($ap !== 'none') foreach ($fac as $k => $v) { if ($ap === 'same' && abs($v - $old[$k]) < 0.0005) continue;
+      $u = $db->prepare("UPDATE hydro_reach SET fac=? WHERE kind=? AND NOT " . FLOW_ST_OWN . ($ap === 'same' ? " AND ABS(fac-?)<0.0005" : '')); $u->execute($ap === 'same' ? [$v, $k, $old[$k]] : [$v, $k]); if ($u->rowCount()) $n[$k] = $u->rowCount(); }
+    $db->commit(); alog('info', 'hydro', 'Standardfaktoren der Abschnitte gespeichert', ['apply' => $ap, 'n' => array_sum($n)]);
+    out(['ok' => true, 'fac' => $fac, 'n' => $n]);
   case 'hydro/reach/remove': need('cfg_map'); $db->prepare("DELETE FROM hydro_reach WHERE id=?")->execute([(int)($in['id'] ?? 0)]); out(['ok' => true]);
   } }
