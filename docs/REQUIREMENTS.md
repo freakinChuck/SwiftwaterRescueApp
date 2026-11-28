@@ -2,7 +2,7 @@
 
 Systematische Liste aller Anforderungen an die App (Issue #38). Grundlage ist die Anforderungsspezifikation «SwiftwaterRescue App Specs V0.1» vom 01.11.2026, ergänzt um die Entscheide des Auftraggebers und die umgesetzten Issues.
 
-**Dieses Dokument wird bei jeder Änderung nachgeführt.** Neue oder geänderte Anforderungen erhalten eine fortlaufende ID im passenden Bereich; entfallene bleiben mit «entfallen» stehen, damit IDs nicht neu vergeben werden. Technische Details (Routen, Tabellen, Funktionsnamen) stehen in `CLAUDE.md`, hier steht, *was* die App können muss.
+**Dieses Dokument wird bei jeder Änderung nachgeführt.** Neue oder geänderte Anforderungen erhalten eine fortlaufende ID im passenden Bereich; entfallene bleiben mit «entfallen» stehen, damit IDs nicht neu vergeben werden. Technische Details (Routen, Tabellen, Funktionsnamen) stehen in `docs/TECHNIK.md`, hier steht, *was* die App können muss.
 
 Aufbau je Anforderung: **ID** – Anforderung (Herkunft). Herkunft: «Spec» = Spezifikation V0.1, «AG» = Entscheid des Auftraggebers, «#n» = Issue.
 

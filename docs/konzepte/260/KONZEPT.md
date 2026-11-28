@@ -96,7 +96,7 @@ Neuer Bereich **Einsatz → «Einsatzkonzepte»** (`NAV` `konzepte`, Recht siehe
 - Bedienungsanleitung `verwaltung/konzepte`, `leitung/konzepte`; `docs/REQUIREMENTS.md` neuer Bereich **KZ**; Übersetzungen.
 
 ## Umsetzung (Version 2)
-Technische Einzelheiten stehen in `CLAUDE.md` (Abschnitt «Einsatzkonzepte»), die Anforderungen in `docs/REQUIREMENTS.md` (KZ-01 bis KZ-11), die Bedienung in der Anleitung (`leitung/konzepte`, `verwaltung/konzepte`).
+Technische Einzelheiten stehen in `docs/TECHNIK.md` (Abschnitt «Einsatzkonzepte»), die Anforderungen in `docs/REQUIREMENTS.md` (KZ-01 bis KZ-11), die Bedienung in der Anleitung (`leitung/konzepte`, `verwaltung/konzepte`).
 - Server `api/concepts.php`, Prüfung des PLS im Polling (`ccCheck`), Laden/Auslösen/Entfernen, Zuteilung beim Annehmen (`ccJoin`).
 - Web `cc.js` (Hinweis, Vorschau, Register «Leitung», Gruppe im Fenster «Markierungen»), Verwaltung Einsatz → «Einsatzkonzepte».
 - Native App `lib/inc/cc.dart`, Demo im Web und in der App mit einem fiktiven Konzept an der Reuss.
