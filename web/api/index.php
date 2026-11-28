@@ -244,6 +244,7 @@ if (setting('place_props_mig', '') === '') { if (!$db->query("SELECT COUNT(*) FR
 try { $db->exec("ALTER TABLE skills ADD COLUMN req_grp TEXT NULL"); } catch (Throwable $e) {}
 try { $db->exec("ALTER TABLE users ADD COLUMN purged INT DEFAULT 0"); } catch (Throwable $e) {}
 try { $db->exec("ALTER TABLE users ADD COLUMN test_alarm TEXT NULL"); } catch (Throwable $e) {}
+try { $db->exec("ALTER TABLE users ADD COLUMN pw_weak INTEGER NOT NULL DEFAULT 0"); } catch (Throwable $e) {} // Issue #268: Passwort erfüllt die Regeln nicht (bei der Anmeldung erkannt), must_change mit eigenem Hinweis
 try { $db->exec("ALTER TABLE users ADD COLUMN lang TEXT NULL"); } catch (Throwable $e) {} // Mehrsprachigkeit (Issue #66): eigene Wahl, NULL = automatisch
 try { $db->exec("ALTER TABLE users ADD COLUMN lang_ui TEXT NULL"); } catch (Throwable $e) {} // zuletzt angezeigte Sprache (Header X-Lang), für Push // persönlicher Testalarm (Issue #218): JSON {id, lvl, at} // endgültig gelöscht (Issue #211): Zeile ohne Personendaten, damit Einsatzdaten gültig bleiben
 try { $db->exec("ALTER TABLE users ADD COLUMN token_seen BIGINT NULL"); } catch (Throwable $e) {} // Issue #270: letzte Verwendung des Browser-Tokens (Ablauf nach TOKEN_IDLE_S)
@@ -252,6 +253,7 @@ try { $db->exec("CREATE INDEX login_fail_k ON login_fail(k,at)"); } catch (Throw
 // Issue #270: Tokens nur noch als SHA-256 speichern (tokH); bisherige (48 hex) einmalig umrechnen, die Geräte bleiben angemeldet
 if (setting('tok_hash_mig', '') === '') { foreach (['users', 'sessions'] as $t) foreach ($db->query("SELECT id,token FROM $t WHERE token IS NOT NULL")->fetchAll() as $r) if (strlen((string)$r['token']) !== 64) $db->prepare("UPDATE $t SET token=? WHERE id=?")->execute([tokH((string)$r['token']), $r['id']]);
   $db->exec("UPDATE users SET token_seen=" . time() . " WHERE token IS NOT NULL"); setSetting('tok_hash_mig', '1'); }
+if (setting('photo_sec_mig', '') === '') { foreach ($db->query("SELECT id,photo FROM users WHERE photo IS NOT NULL")->fetchAll() as $r) if (!preg_match('~^data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$~', (string)$r['photo'])) $db->prepare("UPDATE users SET photo=NULL WHERE id=?")->execute([$r['id']]); foreach ($db->query("SELECT id,color FROM roles")->fetchAll() as $r) if (!preg_match('/^#[0-9a-fA-F]{6}$/', (string)$r['color'])) $db->prepare("UPDATE roles SET color='#888888' WHERE id=?")->execute([$r['id']]); setSetting('photo_sec_mig', '1'); } // ungültige Profilbilder entfernen (Issue #267)
 if (setting('skill_y0_mig', '') === '') { $db->exec("UPDATE skills SET n=n-1 WHERE exp='year' AND n>0"); setSetting('skill_y0_mig', '1'); }
 try { $db->exec("CREATE INDEX air_track_inc ON air_track(incident_id,ts)"); } catch (Throwable $e) {}
 try { $db->exec("CREATE INDEX voice_inc ON voice(incident_id,upd)"); } catch (Throwable $e) {}
@@ -428,7 +430,7 @@ function sndApns($k) { return $k && $k !== 'system' && preg_match('/^[a-z0-9_]{1
 const ALARM_LEVELS = ['crit' => ['Kritisch', 'Vollbild-Alarm mit Dauerton und Vibration, Push bleibt stehen, bis man ihn antippt'], 'high' => ['Hoch', 'Vollbild-Alarm mit einmaligem Ton, Push bleibt stehen, bis man ihn antippt'], 'normal' => ['Normal', 'Hinweis mit kurzem Ton, normaler Push'], 'low' => ['Leise', 'Hinweis ohne Ton und Vibration, stiller Push'], 'none' => ['Keine', 'Kein Alarm und kein Push, der Einsatz erscheint nur in der App']];
 // Einstellungen (settings/save) und das Recht, das sie ändern darf
 const SETTING_PERMS = ['lang' => 'cfg_func', 'msg_no_role' => 'cfg_inc', 'msg_read_all' => 'cfg_inc', 'features' => 'cfg_func', 'air_kinds' => 'cfg_map', 'rd_speeds' => 'cfg_func', 'nav_off' => 'cfg_func', 'nav_default' => 'cfg_func', 'sym' => 'cfg_inc',
-  'coord_sys' => 'cfg_map', 'speed_unit' => 'cfg_map', 'place_near_km' => 'cfg_map', 'overpass_ttl' => 'cfg_map', 'overpass_urls' => 'cfg_map', 'overpass_off' => 'cfg_map', 'overpass_on' => 'cfg_map', 'air' => 'cfg_map', 'my_runs' => 'cfg_my', 'my_btns' => 'cfg_my', 'legal' => 'legal', 'ai' => 'cfg_ai', 'hydro' => 'cfg_map', 'flow' => 'cfg_map', 'postgis' => 'cfg_map', 'pgapi' => 'cfg_map', 'water_order' => 'cfg_map', 'maps' => 'cfg_map', 'map_kinds' => 'cfg_map', 'applog_days' => 'applog', 'app_min' => 'versions', 'beacon' => 'cfg_map', 'phone' => 'cfg_func', 'sos' => 'cfg_func', 'snd_default' => 'cfg_inc']; // ai: eigene Route ai/cfg/save (Prüfung aiIn), settings/save lehnt es ab
+  'coord_sys' => 'cfg_map', 'speed_unit' => 'cfg_map', 'place_near_km' => 'cfg_map', 'overpass_ttl' => 'cfg_map', 'overpass_urls' => 'cfg_map', 'overpass_off' => 'cfg_map', 'overpass_on' => 'cfg_map', 'air' => 'cfg_map', 'my_runs' => 'cfg_my', 'my_btns' => 'cfg_my', 'legal' => 'legal', 'ai' => 'cfg_ai', 'hydro' => 'cfg_map', 'flow' => 'cfg_map', 'postgis' => 'cfg_map', 'pgapi' => 'cfg_map', 'water_order' => 'cfg_map', 'maps' => 'cfg_map', 'map_kinds' => 'cfg_map', 'applog_days' => 'applog', 'app_min' => 'versions', 'beacon' => 'cfg_map', 'phone' => 'cfg_func', 'sos' => 'cfg_func', 'snd_default' => 'cfg_inc', 'pw_rules' => 'users']; // ai: eigene Route ai/cfg/save (Prüfung aiIn), settings/save lehnt es ab
 /* ---------- After Action Review (Issue #55) ---------- */
 // Felder frei definierbar (Einstellung aar_cfg: Titel, Organisation, mitgelieferte Abschnitte, Felder), Werte je Einsatz in der Tabelle aar (JSON je Feld-ID).
 // Das Dokument (Word/PDF) entsteht im Browser (admin.html, aarModel); der Server liefert nur die Daten. Logo als PNG-/JPEG-Data-URL in der Einstellung aar_logo.
@@ -1544,6 +1546,20 @@ function loginGuard($keys) { if ($w = loginWait($keys)) { header('Retry-After: '
 function loginFail($keys) { global $db; $s = $db->prepare("INSERT INTO login_fail(k,at) VALUES(?,?)"); foreach (array_keys($keys) as $k) $s->execute([$k, time()]);
   $db->prepare("DELETE FROM login_fail WHERE at<?")->execute([time() - 86400]); }
 function loginClear($k) { global $db; $db->prepare("DELETE FROM login_fail WHERE k=?")->execute([$k]); }
+// Passwortregeln (Issue #268), Konstanten vor der Route login (pwWeak steht bei den Benutzerfunktionen); einstellbar in pw_rules (Verwaltung → Personen → «Passwortregeln», Recht users)
+// min = Mindestlänge, user = nicht der Benutzername, common = nicht in PW_COMMON, classes = so viele der vier Zeichenarten (0 = keine Vorgabe), login = bei der Anmeldung prüfen, words = eigene verbotene Begriffe (Teil des Passworts)
+const PW_DEFAULT = ['min' => 10, 'user' => 1, 'common' => 1, 'classes' => 0, 'login' => 1, 'words' => []];
+const PW_NUM = ['min' => [4, 128], 'classes' => [0, 4]];
+const PW_WORDS_MAX = 200;
+function pwIn($v) { $d = PW_DEFAULT; if (!is_array($v)) $v = []; $r = [];
+  foreach (PW_NUM as $k => [$lo, $hi]) { $x = $v[$k] ?? $d[$k]; $r[$k] = is_numeric($x) ? max($lo, min($hi, (int)$x)) : $d[$k]; }
+  foreach (['user', 'common', 'login'] as $k) $r[$k] = empty($v[$k] ?? $d[$k]) ? 0 : 1;
+  $w = $v['words'] ?? []; if (is_string($w)) $w = preg_split('/[\r\n,]+/u', $w); if (!is_array($w)) $w = [];
+  $w = array_filter(array_map(fn($x) => mb_strtolower(mb_substr(trim((string)$x), 0, 60)), $w), fn($x) => mb_strlen($x) >= 3);
+  $r['words'] = array_slice(array_values(array_unique($w)), 0, PW_WORDS_MAX); return $r; }
+function pwCfg() { return pwIn(json_decode(setting('pw_rules', ''), true)); }
+function pwPub() { $c = pwCfg(); $c['words'] = $c['words'] ? 1 : 0; unset($c['login']); return $c; } // an die Geräte (Hinweis im Dialog «Passwort ändern»), ohne die Begriffe
+const PW_COMMON = ['1234567890', '0123456789', '12345678910', '1234567891', '9876543210', 'qwertzuiop', 'qwertyuiop', 'asdfghjkl', 'passwort123', 'password123', 'password1234', 'passwort1234', 'administrator', 'admin12345', 'admin123456', 'adminadmin', 'swiftwater', 'swiftwater1', 'swiftwaterrescue', 'wasserrettung', 'rettung123', 'sommer2026', 'winter2026', 'iloveyou12', '1111111111', '0000000000', 'aaaaaaaaaa', 'abcdefghij', 'abc1234567', 'letmein123', 'willkommen', 'willkommen1', 'changeme123', 'bitte-aendern'];
 if ($route === 'login') {
   $lk = loginKeys($in['username'] ?? ''); loginGuard($lk);
   $st = $db->prepare("SELECT * FROM users WHERE username=? AND active=1"); $st->execute([(string)($in['username'] ?? '')]);
@@ -1551,6 +1567,9 @@ if ($route === 'login') {
   if (!$pwOk) { loginFail($lk); alog('warn', 'auth', 'Anmeldung fehlgeschlagen', ['username' => mb_substr((string)($in['username'] ?? ''), 0, 60), 'known' => $u ? 1 : 0]); fail('Benutzername oder Passwort falsch', 401); }
   loginClear(array_key_first($lk));
   $db->prepare("DELETE FROM push_native WHERE session_id IN (SELECT id FROM sessions WHERE user_id=? AND last_seen<?)")->execute([$u['id'], time() - SESS_IDLE_S]); // abgelaufene Sitzungen aufräumen (Issue #270)
+  $weak = pwCfg()['login'] && pwWeak((string)$in['password'], $u['username']) !== null; // Issue #268: Passwort erfüllt die Regeln nicht = zuerst ein neues setzen
+  if ($weak && !(int)$u['must_change']) $db->prepare("UPDATE users SET must_change=1, pw_weak=1 WHERE id=?")->execute([$u['id']]);
+  elseif (!$weak && (int)($u['pw_weak'] ?? 0)) $db->prepare("UPDATE users SET must_change=0, pw_weak=0 WHERE id=?")->execute([$u['id']]); // Regeln inzwischen gelockert bzw. Prüfung aus
   $uid = (int)$u['id']; alog('info', 'auth', 'Angemeldet', ['app' => trim((string)($in['device'] ?? '')) !== '' ? 1 : 0, 'platform' => in_array($in['platform'] ?? '', ['android', 'ios'], true) ? $in['platform'] : null]); // Applikationslog (Issue #139)
   $t = bin2hex(random_bytes(24));
   // Native App (Issue #108): mit device eine eigene Gerätesitzung, andere Geräte bleiben angemeldet; höchstens 20 je Person (die ältesten fallen weg)
@@ -1978,7 +1997,7 @@ if (strncmp($route, 'guest/', 6) === 0) {
 
 require __DIR__ . '/fed.php'; // Verbund eigenständiger Server (Issue #60)
 $tok = (string)($_SERVER['HTTP_X_TOKEN'] ?? ''); $sid = null; // $sid = Gerätesitzung der nativen App (Issue #108), null = Anmeldung über users.token (Browser)
-$ucols = 'u.id,u.username,u.name,u.photo,u.exercise_mode,u.must_change,u.coord_sys,u.speed_unit,u.nav_app,u.place_view,u.ai_modes,u.hydro,u.beacon,u.phone,u.lang,u.lang_ui';
+$ucols = 'u.id,u.username,u.name,u.photo,u.exercise_mode,u.must_change,u.pw_weak,u.coord_sys,u.speed_unit,u.nav_app,u.place_view,u.ai_modes,u.hydro,u.beacon,u.phone,u.lang,u.lang_ui';
 $tokh = tokH($tok); // Issue #270: gespeichert ist nur der Hash
 $me = null; if ($tok !== '') { $st = $db->prepare("SELECT $ucols, u.token_seen FROM users u WHERE u.token=? AND u.active=1"); $st->execute([$tokh]); $me = $st->fetch() ?: null; $st->closeCursor();
   if ($me) { $ts = (int)$me['token_seen']; unset($me['token_seen']);
@@ -1990,11 +2009,11 @@ if (!$me && $tok !== '') { $st = $db->prepare("SELECT $ucols, s.id sid, s.last_s
     $av = appVer($_SERVER['HTTP_X_APP_VERSION'] ?? ''); if ($av !== '' && $av !== (string)$me['app_ver']) $db->prepare("UPDATE sessions SET app_ver=? WHERE id=?")->execute([$av, $sid]); // Version der App nachführen (Issue #175)
     unset($me['sid'], $me['last_seen'], $me['app_ver']); } }
 // signierte Anfrage eines Partnerservers (fed/*): ohne Konto, nur die Routen in fedServe
-if (!$me && strncmp($route, 'fed/', 4) === 0 && !empty($_SERVER['HTTP_X_FED_KEY'])) { $FED = fedAuth(); $me = ['id' => 0, 'username' => '', 'name' => 'System', 'photo' => null, 'exercise_mode' => 0, 'must_change' => 0, 'coord_sys' => null, 'speed_unit' => null, 'nav_app' => null, 'place_view' => null, 'ai_modes' => null, 'hydro' => null, 'beacon' => 0, 'phone' => null]; }
+if (!$me && strncmp($route, 'fed/', 4) === 0 && !empty($_SERVER['HTTP_X_FED_KEY'])) { $FED = fedAuth(); $me = ['id' => 0, 'username' => '', 'name' => 'System', 'photo' => null, 'exercise_mode' => 0, 'must_change' => 0, 'pw_weak' => 0, 'coord_sys' => null, 'speed_unit' => null, 'nav_app' => null, 'place_view' => null, 'ai_modes' => null, 'hydro' => null, 'beacon' => 0, 'phone' => null]; }
 if (!$me) fail('Nicht angemeldet', 401);
 if ($uid0 = (int)($me['id'] ?? 0)) { $hl = (string)($_SERVER['HTTP_X_LANG'] ?? ''); if (langOk($hl) && $hl !== (string)($me['lang_ui'] ?? '')) $db->prepare("UPDATE users SET lang_ui=? WHERE id=?")->execute([$hl, $uid0]); } // angezeigte Sprache für Push (Issue #66)
 unset($me['lang_ui']);
-$me = ints($me, ['id', 'exercise_mode', 'must_change', 'beacon']); $me['place_view'] = (object)placeView($me['place_view'] ?? null); unset($me['is_admin'], $me['is_planner']); $uid = $me['id'];
+$me = ints($me, ['id', 'exercise_mode', 'must_change', 'beacon', 'pw_weak']); $me['place_view'] = (object)placeView($me['place_view'] ?? null); unset($me['is_admin'], $me['is_planner']); $uid = $me['id'];
 $me['ai_modes'] = json_decode((string)$me['ai_modes'], true) ?: []; // AI-Assistent (Issue #111): gewählter Modus je Funktion
 $me['hydro'] = array_values(array_filter((array)(json_decode((string)$me['hydro'], true) ?: []), 'is_string')); // persönliche Messstationen (Issue #125)
 // Benutzerrollen und Rechte (Issue #63): Vereinigung aller Rollen; is_admin = hat die Rolle Systemadministrator (alle Rechte)
@@ -2045,7 +2064,21 @@ function usersUsed() { global $db; $q = []; foreach (['participants' => 'user_id
   foreach (['loc_by', 'rescued_by'] as $c) $q[] = "SELECT $c u FROM rescuees WHERE $c IS NOT NULL";
   return array_flip(array_map('intval', $db->query("SELECT DISTINCT u FROM (" . implode(' UNION ', $q) . ") x")->fetchAll(PDO::FETCH_COLUMN))); }
 function needUserEditable($id) { if (!userEditable($id)) fail('Diese Person hat Rechte, die du selbst nicht hast; nur jemand mit diesen Rechten kann sie bearbeiten', 403); }
-function pwCheck($p) { if (!is_string($p) || $p === '') fail('Das Passwort darf nicht leer sein'); }
+// Profilbild (Issue #267): nur PNG, JPEG, WebP oder GIF als Base64-Data-URL
+function photoOk($v) { return is_string($v) && preg_match('~^data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$~', $v) === 1; }
+// Passwortregeln (Issue #268) gemäss pw_rules (pwCfg): Mindestlänge, nicht der Benutzername, kein häufiges Passwort (PW_COMMON, ohne Gross-/Kleinschreibung), eigene Begriffe, Zeichenarten
+function pwWeak($p, $un = '') { // Grund als Text, null = in Ordnung
+  if (!is_string($p) || $p === '') return 'Das Passwort darf nicht leer sein';
+  $c = pwCfg();
+  if (mb_strlen($p) < $c['min']) return 'Das Passwort muss mindestens ' . $c['min'] . ' Zeichen lang sein';
+  $l = mb_strtolower($p);
+  if ($c['user'] && $un !== '' && $l === mb_strtolower((string)$un)) return 'Das Passwort darf nicht der Benutzername sein';
+  if ($c['common'] && (in_array($l, PW_COMMON, true) || preg_match('/^(.)\1+$/u', $p))) return 'Dieses Passwort ist zu häufig, bitte ein anderes wählen';
+  foreach ($c['words'] as $w) if (mb_strpos($l, $w) !== false) return 'Das Passwort enthält einen nicht erlaubten Begriff';
+  if ($c['classes'] && preg_match('/\p{Ll}/u', $p) + preg_match('/\p{Lu}/u', $p) + preg_match('/\p{N}/u', $p) + preg_match('/[^\p{L}\p{N}]/u', $p) < $c['classes'])
+    return 'Das Passwort muss mindestens ' . $c['classes'] . ' der Zeichenarten Kleinbuchstaben, Grossbuchstaben, Ziffern und Sonderzeichen enthalten';
+  return null; }
+function pwCheck($p, $un = '') { if (($w = pwWeak($p, $un)) !== null) fail($w); }
 // Einsatztypen (Issue #90): alle Zeilen, auch gelöschte (bisherige Einsätze behalten ihre Einstellungen); $KINDS = Zwischenspeicher je Anfrage
 $KINDS = null;
 function kinds() { global $db, $KINDS; if ($KINDS === null) { $KINDS = []; foreach ($db->query("SELECT * FROM inc_kinds ORDER BY pos, name")->fetchAll() as $k) { $k = ints($k, ['id', 'pos', 'active', 'deleted', 'mode_up', 'rec', 'air', 'persons', 'open_all', 'plans', 'sec', 'ref']); if ($k['sec'] === 1) { $k['alarm'] = 'none'; $k['mode_up'] = 0; } elseif (!$k['sec']) $k['ref'] = 0; foreach (['feat_off', 'grp_off', 'grp_def', 'map_off'] as $c) $k[$c] = json_decode($k[$c] ?? '[]', true) ?: []; $k['snd_own'] = $k['snd']; $k['snd'] = $k['snd'] ?? sndDefault(); $KINDS[$k['id']] = $k; } } return $KINDS; }
@@ -2919,6 +2952,14 @@ function overpassServe($q, $area = null) { global $now;
   else fail('PostGIS bzw. die PostGIS-API antwortet nicht, und Overpass ist in der Verwaltung ausgeschaltet', 503);
   exit;
 }
+// Gewässernetz für Berechnungen des Servers (Issue #281: weitere Flussläufe im Vorschlag): Liste der Wege oder null; derselbe Cache wie overpass, ohne Rückfall im Gerät
+function waterNet($in) { $area = overpassArea($in); $q = overpassQuery($in); $ttl = max(0, (int)setting('overpass_ttl', '120')) * 60;
+  $dir = __DIR__ . '/data/overpass'; if (!is_dir($dir)) @mkdir($dir, 0775, true); $file = "$dir/" . sha1($q) . '.json';
+  $rd = waterReady(); $srcs = array_values(array_filter(waterOrder(), fn($k) => $rd[$k])); $get = fn() => json_decode((string)@file_get_contents($file), true)['elements'] ?? null;
+  clearstatcache(true, $file); if (is_file($file) && (!$srcs || ($ttl && time() - filemtime($file) < $ttl))) return $get();
+  $r = null; foreach ($srcs as $src) { $r = $src === 'postgis' ? pgFetch($area) : ($src === 'pgapi' ? pgaFetch($area) : overpassFetch($q)); if ($r !== null) break; }
+  if ($r !== null) { if ($ttl && file_put_contents("$file.tmp", $r) !== false) rename("$file.tmp", $file); return json_decode($r, true)['elements'] ?? null; }
+  return is_file($file) ? $get() : null; }
 // Rückfall (Issue #28): Vom Hosting aus lehnt Overpass oft ab, vom Gerät aus nicht. Das Gerät liefert sein Ergebnis hier für den Cache
 // aller ab. Der Schlüssel kommt aus denselben Parametern wie bei overpass; gespeichert werden nur geprüfte Wege mit den nötigen Feldern.
 function overpassPut($q, $els) {
@@ -3683,7 +3724,7 @@ docRoute($route); // Dokumentenablage (Issue #229), beendet die Anfrage bei eige
 wtRoute($route); // Wasserzeit (Issue #241), ebenso
 ccRoute($route); // Einsatzkonzepte (Issue #260)
 switch ($route) {
- case 'me': out(['me' => $me + mapsFor(null) + ['lang_default' => langDefault(), 'langs' => LANGS, 'phone_cfg' => phoneCfg(), 'coord_default' => setting('coord_sys', 'lv95'), 'speed_default' => speedDefault(), 'rd_speeds' => rdSpeeds(), 'kinds' => kindsPub(), 'nav_apps' => navApps(), 'nav_default' => navDefault(), 'symbols' => symActive(), 'sym_free' => symCfg()['free'], 'sym_sets' => array_map(fn($x) => $x[0], SYM_SETS), 'features' => featuresAll(), 'my_runs' => myRuns(), 'groups' => myGroups(), 'absent' => absNow($uid)[$uid] ?? null, 'ai' => aiMe(), 'org' => legalCfg()['org'], 'org_info' => orgInfo(), 'session' => $sid ? 1 : 0, 'version' => verPub(), 'app_min' => appMin(), 'beacon_cfg' => beaconMe(), 'skills' => skillSum($uid), 'docs' => docMe(), 'docs_cfg' => docCfgPub(), 'wt' => wtMe($uid), 'sos_cfg' => sosCfgPub()]]); // skills: Ausbildung (Issue #117), Anzahl abgelaufen/bald/fehlende Pflicht // org: Name der Organisation, damit die native App das Backend benennen kann (Issue #108); session 1 = Gerätesitzung // ai: AI-Assistent je Funktion (Issue #111) // my_runs: Meine Einsätze (Issue #61); coord_sys null = Standard der Verwaltung; rd_speeds für das Werkzeug Flussdistanz; kinds: Einsatztypen für «… starten»; features je Einsatztyp für die Flussdistanz ohne Einsatz
+ case 'me': out(['me' => $me + mapsFor(null) + ['lang_default' => langDefault(), 'langs' => LANGS, 'phone_cfg' => phoneCfg(), 'coord_default' => setting('coord_sys', 'lv95'), 'speed_default' => speedDefault(), 'rd_speeds' => rdSpeeds(), 'kinds' => kindsPub(), 'nav_apps' => navApps(), 'nav_default' => navDefault(), 'symbols' => symActive(), 'sym_free' => symCfg()['free'], 'sym_sets' => array_map(fn($x) => $x[0], SYM_SETS), 'features' => featuresAll(), 'my_runs' => myRuns(), 'groups' => myGroups(), 'absent' => absNow($uid)[$uid] ?? null, 'ai' => aiMe(), 'org' => legalCfg()['org'], 'org_info' => orgInfo(), 'session' => $sid ? 1 : 0, 'version' => verPub(), 'app_min' => appMin(), 'beacon_cfg' => beaconMe(), 'skills' => skillSum($uid), 'docs' => docMe(), 'docs_cfg' => docCfgPub(), 'wt' => wtMe($uid), 'sos_cfg' => sosCfgPub(), 'pw_rules' => pwPub()]]); // skills: Ausbildung (Issue #117), Anzahl abgelaufen/bald/fehlende Pflicht // org: Name der Organisation, damit die native App das Backend benennen kann (Issue #108); session 1 = Gerätesitzung // ai: AI-Assistent je Funktion (Issue #111) // my_runs: Meine Einsätze (Issue #61); coord_sys null = Standard der Verwaltung; rd_speeds für das Werkzeug Flussdistanz; kinds: Einsatztypen für «… starten»; features je Einsatztyp für die Flussdistanz ohne Einsatz
  case 'roles': out(array_map(fn($r) => ints($r, ['id', 'is_lead', 'is_post', 'can_message', 'can_voice', 'sec']), $db->query("SELECT id,name,color,is_lead,is_post,can_message,can_voice,sec FROM roles WHERE active=1 ORDER BY id")->fetchAll())); // sec: Spezialrolle für Sekundäreinsätze (Issue #164)
  case 'modes': // alle, auch deaktivierte (für die Anzeige bestehender Teilnahmen); sec: Einrückoption für Sekundäreinsätze (Issue #164)
   out(array_map(fn($r) => ints($r, ['id', 'share_location', 'active', 'lead_rights', 'counts', 'sec']), $db->query("SELECT id,code,name,share_location,active,lead_rights,counts,sec FROM modes ORDER BY id")->fetchAll()));
@@ -3909,7 +3950,7 @@ switch ($route) {
     // feste Standorte auch ohne Einsatz (Änderungswunsch #96): die aktiven permanenten, solange die Funktion für einen der Einsatztypen an ist
     $fpl = array_filter(featuresAll(), fn($f) => $f['place']) ? array_values(array_map(fn($r) => array_diff_key($r, ['active' => 1]), array_filter(placesOf(null), fn($r) => $r['active']))) : [];
     if ($blocked) $xp = [];
-    out(['test_alarm' => testAlarmDue($uid), 'incident' => null, 'incidents' => [], 'my_inc' => null, 'fb_open' => count(array_filter(fbMine($uid), fn($x) => !$x['answered'])), 'air_home' => airHomeOn() ? 1 : 0, 'my_abs' => absNow($uid)[$uid] ?? null, 'blocked' => $blocked ? 1 : 0, 'last_ended' => $last ?: null, 'places' => $fpl, 'docs' => docState(null, $fpl), 'place_cats' => placeCats(), 'veh' => !$blocked && vehVisible(null) ? vehState(null) : null, 'place_props' => placeProps(), 'geo_kinds' => geoLiveOn() ? geoKindsPub() : [], 'kinds' => kindsPub(), 'features' => featuresAll()] + mapsFor(null) + ['ex_sched' => exSched(), 'ex_plans' => array_map(fn($p) => ['id' => (int)$p['id'], 'title' => $p['title'], 'invited' => $p['invite'] !== null ? 1 : 0, 'sec' => ($k = planKind($p)) ? $k['sec'] : 0, 'at' => (json_decode((string)$p['doc'], true) ?: [])['at'] ?? null], $xp)]); // sec: geplanter Sekundäreinsatz (Issue #164), at = geplanter Beginn // features: Flussdistanz ohne Einsatz
+    out(['test_alarm' => testAlarmDue($uid), 'incident' => null, 'incidents' => [], 'my_inc' => null, 'fb_open' => count(array_filter(fbMine($uid), fn($x) => !$x['answered'])), 'air_home' => airHomeOn() ? 1 : 0, 'flow_map' => hydroOn() ? flowMapInfo() : null, 'my_abs' => absNow($uid)[$uid] ?? null, 'blocked' => $blocked ? 1 : 0, 'last_ended' => $last ?: null, 'places' => $fpl, 'docs' => docState(null, $fpl), 'place_cats' => placeCats(), 'veh' => !$blocked && vehVisible(null) ? vehState(null) : null, 'place_props' => placeProps(), 'geo_kinds' => geoLiveOn() ? geoKindsPub() : [], 'kinds' => kindsPub(), 'features' => featuresAll()] + mapsFor(null) + ['ex_sched' => exSched(), 'ex_plans' => array_map(fn($p) => ['id' => (int)$p['id'], 'title' => $p['title'], 'invited' => $p['invite'] !== null ? 1 : 0, 'sec' => ($k = planKind($p)) ? $k['sec'] : 0, 'at' => (json_decode((string)$p['doc'], true) ?: [])['at'] ?? null], $xp)]); // sec: geplanter Sekundäreinsatz (Issue #164), at = geplanter Beginn // features: Flussdistanz ohne Einsatz
   }
   $inc['id'] = (int)$inc['id']; $inc['plan_id'] = $inc['plan_id'] === null ? null : (int)$inc['plan_id']; $inc = floats($inc, ['lat', 'lon']); $inc['pls_at'] = plsAt($inc); $inc['alarm_at'] = (int)$inc['alarm_at']; $inc['created_by'] = (int)$inc['created_by']; $inc = kindAdd($inc); $inc['kind'] = kindPub(kindOf($inc)); $inc['record'] = (int)$inc['record']; $inc['recorded'] = (int)$inc['recorded'];
   if ($inc['flow_ms'] !== null) $inc['flow_ms'] = (float)$inc['flow_ms'];
@@ -3991,7 +4032,7 @@ switch ($route) {
        'groups' => $pg ? $pg['g'] : [], 'marks' => $marks, 'messages' => $msgs, 'msg_marks' => $msgMarks,'me' => part($id) ?: null, 'is_lead' => isLead($id), 'can_manage' => canManage($inc), 'ai' => aiInc($inc), 'can_flow' => $cf, 'can_message' => $F['msg'] && canMessage($inc), 'can_read_messages' => $canRead, 'critical' => critical($inc), 'level' => alarmLvl($inc, $me['exercise_mode']), 'msg_level' => noteLvl($inc, 'msg'), 'end_level' => noteLvl($inc, 'end'), 'alarm' => $alarm, 'absent' => $absent, 'my_abs' => absNow($uid)[$uid] ?? null, 'features' => $F,
        'air' => airAllowed($inc) ? 1 : 0, 'air_inc' => airCfg()['on'] ? (airInc($inc) ? 1 : 0) : null, 'ex_lead' => $xl, 'ex_title' => $inc['plan_id'] && ($xl || planner()) ? (exPlan($inc)['title'] ?? null) : null, 'plan' => $inc['plan_id'] && $inc['kind']['sec'] && ($xp0 = exPlan($inc)) ? ['title' => $xp0['title'], 'doc' => json_decode((string)$xp0['doc'], true) ?: null] : null, // Einsatzplan eines geplanten Sekundäreinsatzes (Issue #164), für alle
  'ex_injects' => $inc['plan_id'] && ($xl || planner()) ? exInjects((int)$inc['plan_id']) : [],
-       'log' => $cf ? array_values(array_filter(logRows($id), fn($l) => $l['kind'] !== 'voice' || $vcm || in_array($l['ch'], $vmids, true))) : null, 'veh' => vehVisible($inc) ? vehState($inc) : null, 'hydro' => $F['hydro'] ? hydroInc($id) : [], 'flow_pred' => $F['hydro'] ? flowIncPred($inc, $F) : null, 'flow_area' => flowAreaPub($inc, $F), 'wtime' => $wt, 'alerts' => $wal, 'now' => $now] + mapsFor($inc['kind_id'])); // maps/map_def: Kartenanbieter des Einsatztyps (Issue #106)
+       'log' => $cf ? array_values(array_filter(logRows($id), fn($l) => $l['kind'] !== 'voice' || $vcm || in_array($l['ch'], $vmids, true))) : null, 'veh' => vehVisible($inc) ? vehState($inc) : null, 'hydro' => $F['hydro'] ? hydroInc($id) : [], 'flow_pred' => $F['hydro'] ? flowIncPred($inc, $F) : null, 'flow_map' => $F['hydro'] ? flowMapInfo() : null, 'flow_area' => flowAreaPub($inc, $F), 'wtime' => $wt, 'alerts' => $wal, 'now' => $now] + mapsFor($inc['kind_id'])); // maps/map_def: Kartenanbieter des Einsatztyps (Issue #106)
 
  case 'incident/invite/add': // Nachbieten (Issue #90, Einsatzleitung): groups, persons (wenn der Typ das erlaubt) oder all=1; Alarm nur an die neu Aufgebotenen
   $inc = activeIncident(); if (!$inc) fail('Kein aktiver Einsatz'); if (!canManage($inc)) fail('Nur die Einsatzleitung kann nachbieten', 403);
@@ -5185,8 +5226,9 @@ switch ($route) {
   $s = $db->prepare("SELECT pass_hash FROM users WHERE id=?"); $s->execute([$uid]);
   if (!password_verify((string)($in['old'] ?? ''), $s->fetch()['pass_hash'])) { loginFail($pk); fail('Das aktuelle Passwort ist falsch', 403); }
   loginClear('p:' . $uid);
-  pwCheck($in['new'] ?? '');
-  $db->prepare("UPDATE users SET pass_hash=?, must_change=0 WHERE id=?")->execute([password_hash($in['new'], PASSWORD_DEFAULT), $uid]);
+  pwCheck($in['new'] ?? '', $me['username']);
+  if (hash_equals((string)($in['old'] ?? ''), (string)$in['new'])) fail('Das neue Passwort muss sich vom bisherigen unterscheiden');
+  $db->prepare("UPDATE users SET pass_hash=?, must_change=0, pw_weak=0 WHERE id=?")->execute([password_hash($in['new'], PASSWORD_DEFAULT), $uid]);
   // Issue #270: andere Geräte abmelden (Standard), mit keep 1 bleiben sie angemeldet (Häkchen im Dialog). Diese Sitzung bzw. dieser Browser bleibt.
   // Web-Push-Abos aller Browser fallen weg; der eigene meldet sich beim nächsten pushSync wieder an.
   $n = 0; if (empty($in['keep'])) {
@@ -5262,7 +5304,7 @@ switch ($route) {
     $db->prepare("UPDATE users SET name=? WHERE id=?")->execute([$nm, $id]);
   } else {
     $un = trim($in['username'] ?? ''); if ($un === '') fail('Benutzername ist Pflicht');
-    pwCheck($in['password'] ?? '');
+    pwCheck($in['password'] ?? '', $un);
     try { $db->prepare("INSERT INTO users(username,name,pass_hash,must_change) VALUES(?,?,?,1)")->execute([$un, $nm ?: $un, password_hash($in['password'], PASSWORD_DEFAULT)]); }
     catch (PDOException $e) { fail('Benutzername existiert bereits'); }
     $id = (int)$db->lastInsertId();
@@ -5277,12 +5319,13 @@ switch ($route) {
     $db->commit();
   }
   out(['ok' => true, 'id' => $id]);
+ case 'pw/cfg': need('users'); out(['pw' => pwCfg(), 'def' => PW_DEFAULT, 'num' => PW_NUM, 'words_max' => PW_WORDS_MAX]); // Passwortregeln (Issue #268), gespeichert über settings/save mit pw_rules
  case 'user/password': need('users'); // zurücksetzen: Person wird abgemeldet und muss bei der nächsten Anmeldung ein eigenes Passwort setzen
   $id = (int)($in['id'] ?? 0);
   if ($id === $uid) fail('Das eigene Passwort bitte über «Passwort ändern» setzen');
   needUserEditable($id);
-  pwCheck($in['password'] ?? '');
-  $s = $db->prepare("UPDATE users SET pass_hash=?, must_change=1, token=NULL WHERE id=?"); $s->execute([password_hash($in['password'], PASSWORD_DEFAULT), $id]);
+  $s = $db->prepare("SELECT username FROM users WHERE id=?"); $s->execute([$id]); pwCheck($in['password'] ?? '', (string)$s->fetchColumn());
+  $s = $db->prepare("UPDATE users SET pass_hash=?, must_change=1, pw_weak=0, token=NULL WHERE id=?"); $s->execute([password_hash($in['password'], PASSWORD_DEFAULT), $id]);
   $db->prepare("DELETE FROM push_subs WHERE user_id=?")->execute([$id]); // abgemeldet: Geräte erhalten keine Push-Nachrichten mehr
   foreach (['sessions', 'push_native'] as $t) $db->prepare("DELETE FROM $t WHERE user_id=?")->execute([$id]); // auch die Apps abmelden (Issue #108)
   if (!$s->rowCount()) fail('Benutzer nicht gefunden', 404);
@@ -5327,8 +5370,10 @@ switch ($route) {
  case 'purge': // Issue #211: endgültig löschen (Recht purge plus Recht des Bereichs), nicht umkehrbar
   $k = (string)($in['what'] ?? ''); $id = (int)($in['id'] ?? 0); [$nm] = purgeInfo($k, $id); purgeDo($k, $id, $nm); out(['ok' => true]);
  case 'me/photo': // kleines Bild als Data-URL (Client verkleinert auf ca. 96px)
-  if (strlen($in['photo'] ?? '') > 200000) fail('Bild zu gross');
-  $db->prepare("UPDATE users SET photo=? WHERE id=?")->execute([$in['photo'], $uid]);
+  $ph = $in['photo'] ?? null; if ($ph === '') $ph = null; // leer = entfernen
+  if ($ph !== null && (!is_string($ph) || strlen($ph) > 200000)) fail('Bild zu gross');
+  if ($ph !== null && !photoOk($ph)) fail('Ungültiges Bild'); // nur Data-URL eines Bildes (Issue #267: sonst XSS in der Einsatz-App)
+  $db->prepare("UPDATE users SET photo=? WHERE id=?")->execute([$ph, $uid]);
   out(['ok' => true]);
  /* ---------- Benutzerrollen (Issue #63) ---------- */
  case 'uroles': need('users', 'uroles'); // alle Rollen mit Rechten und Anzahl Personen, dazu die Liste der Rechte (PERMS)
@@ -5440,6 +5485,7 @@ switch ($route) {
  case 'kind/order': need('cfg_inc');
   $st = $db->prepare("UPDATE inc_kinds SET pos=? WHERE id=?"); foreach (idsIn($in['ids'] ?? []) as $i => $t) $st->execute([$i + 1, $t]); out(['ok' => true]);
  case 'role/save': need('cfg_inc');
+  $in['color'] = preg_match('/^#[0-9a-fA-F]{6}$/', (string)($in['color'] ?? '')) ? strtolower($in['color']) : '#888888'; // nur #rrggbb (Issue #267: Farbe steht im Marker als style)
   if (!empty($in['id'])) { $db->prepare("UPDATE roles SET name=?,color=?,is_lead=?,is_post=?,active=?,can_message=? WHERE id=?")->execute([$in['name'], $in['color'], (int)$in['is_lead'], (int)($in['is_post'] ?? 0), (int)($in['active'] ?? 1), (int)($in['can_message'] ?? 1), $in['id']]);
     if (isset($in['can_voice'])) $db->prepare("UPDATE roles SET can_voice=? WHERE id=?")->execute([(int)$in['can_voice'] ? 1 : 0, $in['id']]); // Sprechrecht im Funk (Issue #113), fehlt = unverändert
     if (isset($in['sec'])) $db->prepare("UPDATE roles SET sec=? WHERE id=?")->execute([secIn($in['sec']), $in['id']]); } // Kategorie (Issue #164), fehlt = unverändert
@@ -5538,6 +5584,9 @@ switch ($route) {
     if (!is_numeric($in['overpass_ttl']) || (int)$in['overpass_ttl'] < 0 || (int)$in['overpass_ttl'] > 10080) fail('Haltedauer: 0 bis 10080 Minuten');
     setSetting('overpass_ttl', (string)(int)$in['overpass_ttl']);
   }
+  if (isset($in['pw_rules'])) { $v = (array)$in['pw_rules']; // Passwortregeln (Issue #268)
+    foreach (PW_NUM as $k => [$lo, $hi]) if (isset($v[$k]) && (!is_numeric($v[$k]) || (int)$v[$k] < $lo || (int)$v[$k] > $hi)) fail($k === 'min' ? "Mindestlänge: $lo bis $hi Zeichen" : "Zeichenarten: $lo bis $hi");
+    setSetting('pw_rules', json_encode(pwIn(array_merge(pwCfg(), $v)), JSON_UNESCAPED_UNICODE)); }
   if (isset($in['app_min'])) { $v = trim((string)$in['app_min']); if ($v !== '' && !preg_match(VER_RX, $v)) fail('Mindestversion: z. B. 0.4.0, leer = kein Hinweis'); setSetting('app_min', $v); } // Mindestversion der App (Issue #175)
   if (isset($in['applog_days'])) { // Aufbewahrung des Applikationslogs in Tagen (Issue #139)
     if (!is_numeric($in['applog_days']) || (int)$in['applog_days'] < 1 || (int)$in['applog_days'] > 365) fail('Aufbewahrung: 1 bis 365 Tage');

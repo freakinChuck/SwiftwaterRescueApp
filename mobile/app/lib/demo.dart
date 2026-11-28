@@ -2075,6 +2075,7 @@ class Demo {
       case 'hydro/flow': // Fliessgeschwindigkeit an Stationen (Issue #254) braucht den Server
         return {'flow': {}};
       case 'hydro/along':
+      case 'hydro/reaches/map': // Ganzer Flusslauf: im Demo keine Abschnitte
         return {'reaches': []};
       case 'hydro':
         final ids = b['ids'] is List ? (b['ids'] as List).map((x) => '$x').toList() : _hy.map((h) => '${h['id']}').toList();

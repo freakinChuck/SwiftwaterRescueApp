@@ -1,6 +1,8 @@
 /* Gemeinsamer Code für Einsatz-App (index.html) und Verwaltung (admin.html) */
 const API='api/index.php';
 const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Werte für style- und src-Attribute (Issue #267): nur geprüfte Farben (#rgb, #rrggbb) und Bilder als Base64-Data-URL
+const hexCol=c=>/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c||'')?c:'', imgOk=v=>/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/.test(v||'');
 if(!window.LOC)window.LOC='de-CH';if(!window.T)window.T=s=>String(s??''); // Mehrsprachigkeit (Issue #66): i18n.js setzt LOC (Datumsformat) und T (Übersetzen ausserhalb des DOM)
 var DEMO=window.DEMO||null; // Demo-Modus (Issue #74): gesetzt von demo.js (nur index.html lädt es, nur mit ?demo), sonst null
 let token=localStorage.getItem('sw_token'),onUnauth=()=>{}; // onUnauth setzt die jeweilige Seite
@@ -482,12 +484,18 @@ function ruleDialog(r,people,done){const dy=r?r.days:31;
   d.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>d.querySelectorAll('[data-wd]').forEach(x=>x.setAttribute('aria-pressed',!!(+b.dataset.wq>>+x.dataset.wd&1))));return d}
 function ruleBind(el,rs,done){el.querySelectorAll('[data-rle]').forEach(b=>b.onclick=()=>ruleDialog(rs.find(r=>r.id===+b.dataset.rle),null,done));
   el.querySelectorAll('[data-rlx]').forEach(b=>b.onclick=async()=>{if(!await ask('Regel entfernen?'))return;try{await api('avail/rule/remove',{id:+b.dataset.rlx});toast('Entfernt.','ok');done&&done()}catch(e){fail(e)}})}
+// Passwortregeln (Issue #268) als Hinweis, aus me.pw_rules {min, user, common, classes, words}; ohne Angabe die Vorgaben
+function pwRulesHtml(r){r=r||{min:10,user:1,common:1,classes:0,words:0};const t=[`Mindestens ${r.min} Zeichen`];
+  r.classes&&t.push(`mindestens ${r.classes} der Zeichenarten Kleinbuchstaben, Grossbuchstaben, Ziffern und Sonderzeichen`);r.user&&t.push('nicht der Benutzername');r.common&&t.push('kein häufiges Passwort');r.words&&t.push('keine von der Organisation verbotenen Begriffe');
+  return`<ul class="mut pwr">${t.map(x=>`<li>${x}</li>`).join('')}</ul>`}
 // Eigenes Passwort ändern; forced = nach Zurücksetzen durch die Verwaltung (nur Abmelden als Alternative)
 function pwDialog(forced,done){
-  dlg('Passwort ändern',`${forced?'<div class="mut">Dein Passwort wurde neu gesetzt. Bitte vergib jetzt ein eigenes Passwort.</div>':''}
-    <label class="mut">${forced?'Erhaltenes Startpasswort':'Aktuelles Passwort'}<input id="pwO" type="password" autocomplete="current-password"></label>
+  // forced 'weak' (Issue #268): Passwort erfüllt die Regeln nicht, bei der Anmeldung erkannt
+  dlg('Passwort ändern',`${forced==='weak'?'<div class="mut">Dein Passwort erfüllt die Mindestanforderungen nicht mehr. Bitte vergib jetzt ein neues Passwort.</div>':forced?'<div class="mut">Dein Passwort wurde neu gesetzt. Bitte vergib jetzt ein eigenes Passwort.</div>':''}
+    <label class="mut">${forced&&forced!=='weak'?'Erhaltenes Startpasswort':'Aktuelles Passwort'}<input id="pwO" type="password" autocomplete="current-password"></label>
     <label class="mut">Neues Passwort<input id="pwN" type="password" autocomplete="new-password"></label>
     <label class="mut">Neues Passwort wiederholen<input id="pwR" type="password" autocomplete="new-password"></label>
+    ${pwRulesHtml(typeof me!=="undefined"&&me&&me.pw_rules)}
     <label class="chk"><input id="pwX" type="checkbox" checked> Andere Geräte und Apps abmelden</label>`,
     async d=>{const n=$('#pwN',d).value;if(n!==$('#pwR',d).value)throw new Error('Die neuen Passwörter stimmen nicht überein.');
       // Issue #270: Standard meldet alle anderen Browser und Apps ab; Web-Push meldet sich danach über pushSync neu an
@@ -511,7 +519,7 @@ function skRows(items,adm,my,uid){if(!items.length)return'<div class="mut">Für 
   return items.map(x=>{const k=x.skill,ed=adm||(uid===my&&k.self);
     return`<div class="skrow"><div class="skh"><b>${esc(k.name)}</b>${k.cat?` <span class="mut">${esc(k.cat)}</span>`:''}${(x.req??k.req)?' <span class="mut" title="Pflicht">★</span>':''} ${skChip(x)}</div>
       <div class="mut skm">${x.done?'Zuletzt '+skD(x.done)+(x.note?' – '+esc(x.note):''):'Noch keine Ausbildung erfasst'} · Gültigkeit ${esc(skValid(k))}${k.descr?'<br>'+esc(k.descr):''}</div>
-      <div class="row skb">${ed?`<button data-ska="${k.id}">${x.done?'+ Auffrischung erfassen':'+ Ausbildung erfassen'}</button>`:(!x.done||x.state!=='ok'?'<span class="mut">Erfasst die Verwaltung.</span>':'')}
+      <div class="row skb">${ed?`<button data-ska="${k.id}">+ Ausbildung erfassen</button>`:(!x.done||x.state!=='ok'?'<span class="mut">Erfasst die Verwaltung.</span>':'')}
       ${x.hist.length?`<details><summary>Verlauf (${x.hist.length})</summary>${x.hist.map(e=>`<div class="skh2">${skD(e.done_at)}${e.note?' – '+esc(e.note):''} <span class="mut">${e.created_by!==uid&&e.by_name?'erfasst von '+esc(e.by_name):''}</span>${adm||(e.created_by===my&&uid===my&&k.self)?` <button data-skx="${e.id}" title="Eintrag entfernen" aria-label="Eintrag entfernen">✕</button>`:''}</div>`).join('')}</details>`:''}</div></div>`}).join('')}
 function skEntryDlg(k,uid,uname,done){dlg(k.name+(uname?' – '+uname:''),`<label class="mut">Datum der Ausbildung bzw. Auffrischung<input id="skD" type="date" value="${skDay(Date.now()/1000)}" max="${skDay(Date.now()/1000)}"></label>
     <label class="mut">Bemerkung (optional)<input id="skN" maxlength="300" placeholder="z. B. Kurs, Ort, Ausbildner"></label><div class="mut">Gültigkeit: ${esc(skValid(k))}${k.exp!=='none'?`, Vorwarnung ${k.warn} Tage vorher`:''}</div>`,

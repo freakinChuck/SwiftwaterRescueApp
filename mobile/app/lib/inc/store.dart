@@ -147,6 +147,20 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   int? offAt; // Zeitpunkt der letzten Verbindung (ms)
   bool unauth = false; // Server hat den Schlüssel abgelehnt
   bool mustChange = false;
+  bool pwWeak = false; // Issue #268: Passwort erfüllt die Regeln nicht
+  // Passwortregeln (Issue #268) als Hinweis aus me.pw_rules {min, user, common, classes, words}, ohne Angabe (ältere Server) die Vorgaben
+  List<String> get pwRules {
+    final v = me?['pw_rules'];
+    final Map r = v is Map ? v : const {'min': 10, 'user': 1, 'common': 1};
+    int n(String k) => (r[k] as num?)?.toInt() ?? 0;
+    return [
+      'Mindestens ${n('min')} Zeichen',
+      if (n('classes') > 0) 'mindestens ${n('classes')} der Zeichenarten Kleinbuchstaben, Grossbuchstaben, Ziffern und Sonderzeichen',
+      if (n('user') > 0) 'nicht der Benutzername',
+      if (n('common') > 0) 'kein häufiges Passwort',
+      if (n('words') > 0) 'keine von der Organisation verbotenen Begriffe',
+    ];
+  }
 
   // Suchgebiet
   final nets = <String, NetSlot>{};
@@ -398,6 +412,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
       unawaited(Beacons.putMe(acc.id, me)); // Fahrzeuge (Issue #177)
       unawaited(docOffSync(this)); // Dokumente offline (Issue #229)
       mustChange = jb(me!['must_change']);
+      pwWeak = jb(me!['pw_weak']);
       if (mustChange) {
         ready = true;
         notifyListeners();
@@ -465,6 +480,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
       p.setBool('v_def_geo', true);
     }
     geoOff = (p.getStringList('geo_off') ?? []).toSet();
+    flAll = p.getBool('fl_all') ?? false;
     final b = p.getString('v_base');
     base = _hasMap(b) ? b! : defaultBase;
     autoView = p.getBool('v_auto') ?? false;
@@ -621,6 +637,37 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  /// «Ganzer Flusslauf» (Fenster «Ansicht» unter «Fliessgeschwindigkeit je Abschnitt», pro Gerät fl_all): alle Abschnitte der Verwaltung
+  /// über hydro/reaches/map, neu geladen, wenn sich st.flow_map.v ändert; auch ohne Einsatz
+  bool flAll = false;
+  List<J> flMap = [];
+  String? _flMapV;
+  bool _flMapBusy = false;
+  J? get flowMapInfo => st?['flow_map'] is Map ? jm(st!['flow_map']) : null;
+  bool get flAllOn => flAll && feat('hydro') && vis('flow') && flowMapInfo != null;
+  void setFlAll(bool on) {
+    flAll = on;
+    _sp?.setBool('fl_all', on);
+    if (on && !vis('flow')) setVis(['flow'], true);
+    notifyListeners();
+    unawaited(flMapSync());
+  }
+
+  Future<void> flMapSync() async {
+    final m = flowMapInfo, v = js(m?['v']);
+    if (!flAllOn || m == null || v == _flMapV || _flMapBusy) return;
+    _flMapBusy = true;
+    try {
+      final j = await api.call('hydro/reaches/map');
+      flMap = jl(j['reaches']);
+      _flMapV = v;
+      notifyListeners();
+    } catch (_) {
+    } finally {
+      _flMapBusy = false;
+    }
+  }
+
   /// Vorhersage der Fliessgeschwindigkeit beim PLS (st.flow_pred, Issue #254)
   J? get flowPred => inc != null && st?['flow_pred'] is Map ? jm(st!['flow_pred']) : null;
 
@@ -711,6 +758,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
       selfLeft = false;
       _baseSync();
       hyPoll();
+      unawaited(flMapSync());
       _poiHideLoad();
       _calcArea();
       _syncPos();
