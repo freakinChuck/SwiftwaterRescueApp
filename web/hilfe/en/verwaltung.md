@@ -48,6 +48,10 @@ Below are the persons who are currently not available according to their [regula
 
 Catalogue of skills (for example “Rescue swimmer”, “Boat operator”) with validity, advance warning, requirement per response group and whether the person records the completion themselves. The overview shows all persons with the status per skill, filterable by response group and “only with action required”, with CSV export.
 
+### Password rules {#passwortregeln}
+
+Rules for new passwords: **minimum length** (default 10 characters), how many of the four **character types** (lowercase letters, uppercase letters, digits, special characters) must occur, whether the **user name** and **common passwords** are forbidden, and **own forbidden terms** (for example the name of the organisation) that must not appear anywhere in the password. They apply when changing your own password, when resetting and for new users; a new password must always differ from the current one. With **Check at sign-in**, a person whose password does not meet the rules must first set a new one at the next sign-in. The “Change password” dialog shows the rules in force.
+
 ## Operation {#einsatz}
 
 ### Operation types {#einsatztypen}

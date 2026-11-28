@@ -48,6 +48,10 @@ En dessous figurent les personnes qui, selon leurs [horaires de disponibilité r
 
 Catalogue des compétences (p. ex. « Sauveteur », « Pilote de bateau ») avec validité, préavis, obligation par groupe d'intervention et si la personne saisit elle-même la formation achevée. L'aperçu montre toutes les personnes avec l'état par compétence, filtrable par groupe d'intervention et « seulement avec action requise », avec export CSV.
 
+### Règles de mot de passe {#passwortregeln}
+
+Règles pour les nouveaux mots de passe : **longueur minimale** (10 caractères par défaut), combien des quatre **types de caractères** (minuscules, majuscules, chiffres, caractères spéciaux) doivent figurer, si le **nom d'utilisateur** et les **mots de passe courants** sont interdits, et des **termes interdits propres** (par exemple le nom de l'organisation) qui ne doivent apparaître nulle part dans le mot de passe. Elles s'appliquent lors du changement de son propre mot de passe, lors de la réinitialisation et pour les nouveaux utilisateurs ; un nouveau mot de passe doit toujours être différent de l'actuel. Avec **Vérifier à la connexion**, une personne dont le mot de passe ne respecte pas les règles doit d'abord en définir un nouveau à la prochaine connexion. La boîte de dialogue « Changer le mot de passe » affiche les règles en vigueur.
+
 ## Intervention {#einsatz}
 
 ### Types d'intervention {#einsatztypen}

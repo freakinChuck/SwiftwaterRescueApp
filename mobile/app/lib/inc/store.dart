@@ -148,6 +148,19 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   bool unauth = false; // Server hat den Schlüssel abgelehnt
   bool mustChange = false;
   bool pwWeak = false; // Issue #268: Passwort erfüllt die Regeln nicht
+  // Passwortregeln (Issue #268) als Hinweis aus me.pw_rules {min, user, common, classes, words}, ohne Angabe (ältere Server) die Vorgaben
+  List<String> get pwRules {
+    final v = me?['pw_rules'];
+    final Map r = v is Map ? v : const {'min': 10, 'user': 1, 'common': 1};
+    int n(String k) => (r[k] as num?)?.toInt() ?? 0;
+    return [
+      'Mindestens ${n('min')} Zeichen',
+      if (n('classes') > 0) 'mindestens ${n('classes')} der Zeichenarten Kleinbuchstaben, Grossbuchstaben, Ziffern und Sonderzeichen',
+      if (n('user') > 0) 'nicht der Benutzername',
+      if (n('common') > 0) 'kein häufiges Passwort',
+      if (n('words') > 0) 'keine von der Organisation verbotenen Begriffe',
+    ];
+  }
 
   // Suchgebiet
   final nets = <String, NetSlot>{};

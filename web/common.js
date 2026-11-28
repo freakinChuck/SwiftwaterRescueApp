@@ -484,6 +484,10 @@ function ruleDialog(r,people,done){const dy=r?r.days:31;
   d.querySelectorAll('[data-wq]').forEach(b=>b.onclick=()=>d.querySelectorAll('[data-wd]').forEach(x=>x.setAttribute('aria-pressed',!!(+b.dataset.wq>>+x.dataset.wd&1))));return d}
 function ruleBind(el,rs,done){el.querySelectorAll('[data-rle]').forEach(b=>b.onclick=()=>ruleDialog(rs.find(r=>r.id===+b.dataset.rle),null,done));
   el.querySelectorAll('[data-rlx]').forEach(b=>b.onclick=async()=>{if(!await ask('Regel entfernen?'))return;try{await api('avail/rule/remove',{id:+b.dataset.rlx});toast('Entfernt.','ok');done&&done()}catch(e){fail(e)}})}
+// Passwortregeln (Issue #268) als Hinweis, aus me.pw_rules {min, user, common, classes, words}; ohne Angabe die Vorgaben
+function pwRulesHtml(r){r=r||{min:10,user:1,common:1,classes:0,words:0};const t=[`Mindestens ${r.min} Zeichen`];
+  r.classes&&t.push(`mindestens ${r.classes} der Zeichenarten Kleinbuchstaben, Grossbuchstaben, Ziffern und Sonderzeichen`);r.user&&t.push('nicht der Benutzername');r.common&&t.push('kein häufiges Passwort');r.words&&t.push('keine von der Organisation verbotenen Begriffe');
+  return`<ul class="mut pwr">${t.map(x=>`<li>${x}</li>`).join('')}</ul>`}
 // Eigenes Passwort ändern; forced = nach Zurücksetzen durch die Verwaltung (nur Abmelden als Alternative)
 function pwDialog(forced,done){
   // forced 'weak' (Issue #268): Passwort erfüllt die Regeln nicht, bei der Anmeldung erkannt
@@ -491,7 +495,7 @@ function pwDialog(forced,done){
     <label class="mut">${forced&&forced!=='weak'?'Erhaltenes Startpasswort':'Aktuelles Passwort'}<input id="pwO" type="password" autocomplete="current-password"></label>
     <label class="mut">Neues Passwort<input id="pwN" type="password" autocomplete="new-password"></label>
     <label class="mut">Neues Passwort wiederholen<input id="pwR" type="password" autocomplete="new-password"></label>
-    <div class="mut">Mindestens 10 Zeichen, nicht der Benutzername und kein häufiges Passwort.</div>`,
+    ${pwRulesHtml(typeof me!=="undefined"&&me&&me.pw_rules)}`,
     async d=>{const n=$('#pwN',d).value;if(n!==$('#pwR',d).value)throw new Error('Die neuen Passwörter stimmen nicht überein.');
       await api('me/password',{old:$('#pwO',d).value,new:n});toast('Passwort geändert.');done&&done()},
     'Speichern',forced?'Abmelden':'Abbrechen',forced?()=>{logout();done&&done()}:null)}
