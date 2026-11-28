@@ -48,6 +48,10 @@ Sotto compaiono le persone che secondo i loro [orari di disponibilità regolari]
 
 Catalogo delle competenze (per esempio «Bagnino di salvataggio», «Conduttore di barca») con validità, preavviso, obbligo per gruppo d'intervento e se la persona registra lei stessa il completamento. La panoramica mostra tutte le persone con lo stato per competenza, filtrabile per gruppo d'intervento e «solo con necessità d'intervento», con esportazione CSV.
 
+### Regole per le password {#passwortregeln}
+
+Regole per le nuove password: **lunghezza minima** (predefinita 10 caratteri), quanti dei quattro **tipi di caratteri** (minuscole, maiuscole, cifre, caratteri speciali) devono comparire, se il **nome utente** e le **password comuni** sono vietati, e **termini vietati propri** (per esempio il nome dell'organizzazione) che non devono comparire da nessuna parte nella password. Valgono quando si cambia la propria password, al ripristino e per i nuovi utenti; una nuova password deve sempre essere diversa da quella attuale. Con **Verificare all'accesso**, una persona la cui password non soddisfa le regole deve prima impostarne una nuova al prossimo accesso. Il dialogo «Cambia password» mostra le regole in vigore.
+
 ## Intervento {#einsatz}
 
 ### Tipi d'intervento {#einsatztypen}

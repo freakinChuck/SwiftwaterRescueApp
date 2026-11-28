@@ -66,7 +66,7 @@ class _SkillPrefsState extends State<SkillPrefs> {
 
   Future<void> _load() async {
     try {
-      final r = jm((await s.api.call('me/skills'))['data']);
+      final r = await s.api.call('me/skills'); // Objekt {items, exp}, nicht unter data (das gibt es nur bei Listen)
       if (mounted) setState(() => (_items = jl(r['items']), _err = false));
     } catch (_) {
       if (mounted) setState(() => (_items = [], _err = true));
@@ -126,7 +126,7 @@ class _SkillPrefsState extends State<SkillPrefs> {
             size: 12),
         const SizedBox(height: 6),
         if (ed)
-          smallBtn(x['done'] != null ? '+ Auffrischung erfassen' : '+ Ausbildung erfassen', () => _add(k))
+          smallBtn('+ Ausbildung erfassen', () => _add(k))
         else if (x['state'] != 'ok')
           const Mut('Erfasst die Verwaltung.', size: 12),
         if (hist.isNotEmpty)
