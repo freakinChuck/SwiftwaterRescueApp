@@ -48,6 +48,10 @@ Darunter stehen die Personen, die nach ihren [regelmässigen Einsatzzeiten](#pro
 
 Katalog der Fähigkeiten (zum Beispiel «Rettungsschwimmer», «Bootsführer») mit Gültigkeit, Vorwarnung, Pflicht je Einsatzgruppe und ob die Person den Abschluss selbst erfasst. Die Übersicht zeigt alle Personen mit dem Stand je Fähigkeit, filterbar nach Einsatzgruppe und «nur mit Handlungsbedarf», mit Export als CSV.
 
+### Passwortregeln {#passwortregeln}
+
+Regeln für neue Passwörter: **Mindestlänge** (Standard 10 Zeichen), wie viele der vier **Zeichenarten** (Kleinbuchstaben, Grossbuchstaben, Ziffern, Sonderzeichen) vorkommen müssen, ob der **Benutzername** und **häufige Passwörter** verboten sind, und **eigene verbotene Begriffe** (zum Beispiel der Name der Organisation), die nirgends im Passwort vorkommen dürfen. Sie gelten beim Ändern des eigenen Passworts, beim Zurücksetzen und für neue Benutzer; ein neues Passwort muss sich immer vom bisherigen unterscheiden. Mit **Bei der Anmeldung prüfen** muss eine Person, deren Passwort die Regeln nicht erfüllt, bei der nächsten Anmeldung zuerst ein neues setzen. Der Dialog «Passwort ändern» zeigt die geltenden Regeln.
+
 ## Einsatz {#einsatz}
 
 ### Einsatztypen {#einsatztypen}

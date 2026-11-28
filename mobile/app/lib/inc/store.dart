@@ -147,6 +147,20 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   int? offAt; // Zeitpunkt der letzten Verbindung (ms)
   bool unauth = false; // Server hat den Schlüssel abgelehnt
   bool mustChange = false;
+  bool pwWeak = false; // Issue #268: Passwort erfüllt die Regeln nicht
+  // Passwortregeln (Issue #268) als Hinweis aus me.pw_rules {min, user, common, classes, words}, ohne Angabe (ältere Server) die Vorgaben
+  List<String> get pwRules {
+    final v = me?['pw_rules'];
+    final Map r = v is Map ? v : const {'min': 10, 'user': 1, 'common': 1};
+    int n(String k) => (r[k] as num?)?.toInt() ?? 0;
+    return [
+      'Mindestens ${n('min')} Zeichen',
+      if (n('classes') > 0) 'mindestens ${n('classes')} der Zeichenarten Kleinbuchstaben, Grossbuchstaben, Ziffern und Sonderzeichen',
+      if (n('user') > 0) 'nicht der Benutzername',
+      if (n('common') > 0) 'kein häufiges Passwort',
+      if (n('words') > 0) 'keine von der Organisation verbotenen Begriffe',
+    ];
+  }
 
   // Suchgebiet
   final nets = <String, NetSlot>{};
@@ -398,6 +412,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
       unawaited(Beacons.putMe(acc.id, me)); // Fahrzeuge (Issue #177)
       unawaited(docOffSync(this)); // Dokumente offline (Issue #229)
       mustChange = jb(me!['must_change']);
+      pwWeak = jb(me!['pw_weak']);
       if (mustChange) {
         ready = true;
         notifyListeners();
