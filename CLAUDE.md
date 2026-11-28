@@ -48,6 +48,14 @@ Web-App/PWA und native Apps für Einsatzgruppen der Wasserrettung: Alarmierung, 
 - Neue Anzeigen von Geschwindigkeiten über `fmtSpd`/`fmtKmh` (Web) bzw. `IncStore.spd` (nativ); gespeichert wird in m/s.
 - Neue terminliche Angaben im Kalender (Route `calendar`); neue Personenlisten der Verwaltung mit `nmG`.
 
+## Arbeitsteilung mit Subagenten
+Routinearbeit läuft über die Projekt-Agenten in `.claude/agents/` auf einem günstigeren Modell. Diese Regel ist ein ausdrücklicher Auftrag des Benutzers: Die Agenten werden ohne Rückfrage eingesetzt, sobald der Fall eintritt.
+- `uebersetzung` (Sonnet): **immer**, sobald eine Änderung neue oder geänderte sichtbare Texte enthält, vor dem Commit. Auftrag: welche Dateien betroffen sind.
+- `doku` (Sonnet): **immer** nach einer Änderung an Funktionen oder Bedienung, vor dem Commit, für `docs/REQUIREMENTS.md`, `docs/TECHNIK.md`, `hilfe/*.md` und `legal.html`. Auftrag: was geändert wurde (Dateien, Routen, Einstellungen, Issue). Ergebnis prüfen, Bildschirmfotos danach selbst erzeugen.
+- `deploy-dev` (Haiku): **immer** nach jedem Push auf einen PR-Branch (`-Pr <Nummer>`) und nach jedem Merge in `main` (`testbase`).
+- `suche` (Haiku): für breitere Such- und Verständnisfragen über mehrere Dateien, wenn nur das Ergebnis gebraucht wird. Eine einzelne bekannte Stelle direkt mit Grep lesen, das ist billiger.
+- Nicht delegieren: Entwurf und Umsetzung von Code, Sicherheitsfragen, Entscheide, Deployments aufs Test- oder Produktivsystem. Ergebnisse der Agenten vor dem Commit kurz prüfen (`git diff`).
+
 ## Grosse Dateien
 - Die Hauptdateien sind sehr gross (`api/index.php`, `admin.html`, `index.html`, `common.js`, `docs/TECHNIK.md`, `mobile/app/lib/inc/map_page.dart`). Nie ganz lesen: zuerst mit `grep` (Funktions-, Routen- oder Variablenname) die Stelle suchen, dann nur den Bereich mit `offset`/`limit` lesen. Ebenso Wörterbücher (`web/i18n/*.json`), `web/changes.json` und `docs/REQUIREMENTS.md` nur gezielt durchsuchen.
 
