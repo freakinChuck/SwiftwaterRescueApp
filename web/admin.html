@@ -1861,7 +1861,7 @@ function flowPropDlg(){const rv=flowA.rch.rivers||[];if(!rv.length)return toast(
 function flowReachHtml(){const R=flowA.rch,K=R.kinds,gs=R.groups;if(!gs.length)return empty('Noch keine Abschnitte. Beispiel: «Vorschlag erzeugen» für die Aare schlägt aus Längenprofil, Wehren und Schwellen eine lückenlose Strecke über alle Stationen vor, 10 km oberhalb der obersten bis 3 km unterhalb der untersten.');
   if(flowStP){const g=gs.find(x=>x.station===flowStP);if(g)flowGrp=g.grp;flowStP=null}if(!gs.some(g=>g.grp===flowGrp))flowGrp=gs[0].grp;const st=flowA.cur.stations,rs=R.reaches.filter(r=>r.grp===flowGrp);
   return`<div id="flMap" style="height:330px;border-radius:6px;margin:.4rem 0"></div>${rs.map(r=>{const s=st.find(x=>x.station===r.station),d=s&&s.drift,k=K[r.kind]||K.frei;
-    return ent({th:esc(r.name)+`<span class="kch ${k[4]}">${esc(k[1])}</span>`,off:!r.active,c:k[3],dh:[flN(r.len_m/1000,1)+' km',r.width?'Sohlenbreite '+esc(r.width)+' m':'',r.slope?'Gefälle '+esc(r.slope)+' ‰':'','km '+flN(r.g_from/1000,1)+' bis '+flN(r.g_to/1000,1),'Faktor '+flN(r.fac,2),r.mg!=null?'Zusatzmarge '+flN(r.mg,0)+' %':''].filter(Boolean).join(' · '),
+    return ent({th:esc(r.name)+`<span class="kch ${k[4]}">${esc(k[1])}</span>`,off:!r.active,c:k[3],dh:[r.arm?'Flusslauf «'+esc(r.arm)+'»':'',flN(r.len_m/1000,1)+' km',r.width?'Sohlenbreite '+esc(r.width)+' m':'',r.slope?'Gefälle '+esc(r.slope)+' ‰':'','km '+flN(r.g_from/1000,1)+' bis '+flN(r.g_to/1000,1),'Faktor '+flN(r.fac,2),r.mg!=null?'Zusatzmarge '+flN(r.mg,0)+' %':''].filter(Boolean).join(' · '),
       kv:[['Bezugsstation',`<span title="Station ${esc(String(r.station))}">${esc(flowStN(r.station))}</span>`],['jetzt (m/s)',d?`${flN(d[0]*r.fac,1)}–${flN(d[1]*r.fac*(r.mg!=null?(1+r.mg/100)/(1+(flowA.cur.cfg.mg||0)/100):1),1)}`:'–'],['Herkunft',r.src==='prop'?'Flussvermessung':'von Hand']],ed:['fre',r.id],del:['frd',r.id]})}).join('')}`}
 function flowMapDraw(){const box=$('#flMap');if(flowMap){flowMap.remove();flowMap=null}if(!box)return;const K=flowA.rch.kinds,rs=flowA.rch.reaches.filter(r=>r.grp===flowGrp&&r.pts&&r.pts.length>1),m=flowMap=L.map(box);addBases(m);const b=[];
   rs.forEach(r=>{const ll=r.pts.map(p=>[p[0],p[1]]);b.push(...ll);L.polyline(ll,{color:(K[r.kind]||K.frei)[3],weight:7,opacity:r.active?.9:.35}).bindTooltip(esc(r.name)).addTo(m)});
@@ -1871,51 +1871,65 @@ function flowMapDraw(){const box=$('#flMap');if(flowMap){flowMap.remove();flowMa
 // Abschnitte auf der grossen Karte bearbeiten (Vollbild): antippen = auswählen, «Teilen» = Punkt im Abschnitt antippen, «Neu zeichnen» bzw. «+ Abschnitt» = beide Enden am Gewässer antippen (gefangen auf die Flussvermessung);
 // die angrenzenden Abschnitte passen sich an (fit), die Strecke bleibt lückenlos; alles wirkt sofort
 let flowE=null;
-const FLE_H={split:'Teilen: Punkt im Abschnitt antippen, an dem er geteilt wird.',redraw:'Neu zeichnen: oberes und unteres Ende am Gewässer antippen. Die angrenzenden Abschnitte passen sich an.',add:'Neuer Abschnitt: Anfang und Ende am Gewässer antippen. Überdeckte Abschnitte werden gekürzt oder geteilt.'};
+const FLE_H={split:'Teilen: Punkt im Abschnitt antippen, an dem er geteilt wird.',redraw:'Neu zeichnen: oberes und unteres Ende am Gewässer antippen. Die angrenzenden Abschnitte passen sich an.',add:'Neuer Abschnitt: Anfang und Ende am Gewässer antippen. Überdeckte Abschnitte werden gekürzt oder geteilt.',
+  arm:'Weiterer Flusslauf (z. B. Kanal neben dem alten Lauf): Linie entlang des Laufs Punkt für Punkt antippen, Anfang und Ende nahe am Hauptlauf, dann «Fertig».',armre:'Neu zeichnen: Linie entlang des Laufs Punkt für Punkt antippen, dann «Fertig».'};
+const flowArmMd=md=>md==='arm'||md==='armre';
 function flowEd(){if(!flowA||!flowA.rch.groups.length)return toast('Zuerst einen Vorschlag erzeugen.','info');if(flowE)return;
   const o=document.createElement('div');o.id='flEd';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Abschnitte bearbeiten');
-  o.innerHTML=`<div class="fleh"><b>Abschnitte bearbeiten</b><select id="fleG" aria-label="Gewässer"></select><button id="fleNw">+ Abschnitt</button><button class="hlp" data-hlp="verwaltung/pegel" title="Hilfe">?</button><button id="fleX" class="sec">Schliessen</button></div>
-    <div class="fleb"><div class="flem"><div id="fleM"></div><div id="fleH" class="fleht" hidden><span></span><button id="fleC" class="sec">Abbrechen</button></div></div><div class="fles" id="fleS"></div></div>`;
+  o.innerHTML=`<div class="fleh"><b>Abschnitte bearbeiten</b><select id="fleG" aria-label="Gewässer"></select><button id="fleNw">+ Abschnitt</button><button id="fleArm" title="Abschnitt auf einem weiteren Flusslauf, z. B. Kanal neben dem alten Lauf">+ Weiterer Flusslauf</button><button class="hlp" data-hlp="verwaltung/pegel" title="Hilfe">?</button><button id="fleX" class="sec">Schliessen</button></div>
+    <div class="fleb"><div class="flem"><div id="fleM"></div><div id="fleH" class="fleht" hidden><span></span><button id="fleU" hidden>Rückgängig</button><button id="fleF" hidden>Fertig</button><button id="fleC" class="sec">Abbrechen</button></div></div><div class="fles" id="fleS"></div></div>`;
   document.body.appendChild(o);const m=L.map(o.querySelector('#fleM'));addBases(m);
   flowE={o,map:m,ly:L.layerGroup().addTo(m),sel:null,mode:'sel',pA:null,busy:0};m.on('click',flowEdClick);
-  o.querySelector('#fleX').onclick=flowEdClose;o.querySelector('#fleC').onclick=()=>flowEdMode('sel');o.querySelector('#fleNw').onclick=()=>flowEdMode('add');
+  o.querySelector('#fleX').onclick=flowEdClose;o.querySelector('#fleC').onclick=()=>flowEdMode('sel');o.querySelector('#fleNw').onclick=()=>flowEdMode('add');o.querySelector('#fleArm').onclick=()=>flowEdMode('arm');
+  o.querySelector('#fleU').onclick=()=>{flowE.line.pop();flowEdDraw()};o.querySelector('#fleF').onclick=flowArmDone;
   o.querySelector('#fleG').onchange=e=>{flowGrp=e.target.value;flowE.sel=null;flowEdMode('sel');flowEdDraw(true)};
   document.addEventListener('keydown',flowEdKey);flowEdDraw(true);setTimeout(()=>{m.invalidateSize();flowEdDraw(true)},50)}
 function flowEdKey(e){if(e.key!=='Escape'||!flowE||document.querySelector('.dlg'))return;e.preventDefault();if(flowE.mode!=='sel')flowEdMode('sel');else flowEdClose()}
 function flowEdClose(){if(!flowE)return;document.removeEventListener('keydown',flowEdKey);flowE.map.remove();flowE.o.remove();flowE=null;flowLoad()}
 const flowEdG=()=>{const gs=flowA.rch.groups;return gs.find(x=>x.grp===flowGrp)||gs[0]};
 const flowEdR=()=>flowE&&flowE.sel?flowA.rch.reaches.find(r=>r.id===flowE.sel):null;
-function flowEdMode(md){if(!flowE)return;if((md==='split'||md==='redraw')&&!flowEdR())return;flowE.mode=md;flowE.pA=null;flowE.o.classList.toggle('picking',md!=='sel');
-  const h=flowE.o.querySelector('#fleH');h.hidden=md==='sel';h.querySelector('span').textContent=FLE_H[md]||'';flowEdDraw()}
+function flowEdMode(md){if(!flowE)return;if((md==='split'||md==='redraw'||md==='armre')&&!flowEdR())return;flowE.mode=md;flowE.pA=null;flowE.line=[];flowE.o.classList.toggle('picking',md!=='sel');
+  const h=flowE.o.querySelector('#fleH');h.hidden=md==='sel';h.querySelector('span').textContent=FLE_H[md]||'';h.querySelector('#fleU').hidden=h.querySelector('#fleF').hidden=!flowArmMd(md);flowEdDraw()}
+// weiterer Flusslauf: gezeichnete Linie speichern (neu mit Dialog für Flusslauf, Art und Faktor)
+function flowArmDone(){if(!flowE)return;const l=flowE.line,K=flowA.rch.kinds;if(l.length<2)return toast('Mindestens zwei Punkte antippen.','info');
+  if(flowE.mode==='armre'){const r=flowEdR();return flowEdApi('hydro/reach/save',{id:r.id,name:/ km [\d.]+ – km [\d.]+$/.test(r.name)?'':r.name,station:r.station,kind:r.kind,fac:r.fac,mg:r.mg??'',off:r.active?0:1,line:l},'Neu gezeichnet.')}
+  const ar=flowArms(),d=dlg('Weiterer Flusslauf',`<label>Flusslauf<input id="faA" list="faAL" value="${esc(ar[0]||'')}" placeholder="z. B. Kanal, Restwasserstrecke"></label><datalist id="faAL">${ar.map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+    <label>Art<select id="faK">${Object.entries(K).map(([k,x])=>`<option value="${k}" ${k==='frei'?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label><label>Faktor zur Station<input id="faF" type="number" step="0.05" min="0.05" max="2" value="${K.frei[2]}"></label>
+    <div class="mut">Der Abschnitt gilt für das Suchgebiet entlang dieses Laufs. Die Vorhersage und die Flussdistanz rechnen weiter mit dem Hauptlauf der Flussvermessung.</div>`,
+    async d=>{const a=d.querySelector('#faA').value.trim();if(!a)throw new Error('Bezeichnung des Flusslaufs fehlt');await flowEdApi('hydro/reach/save',{id:0,gwl:flowEdG().gwl,arm:a,name:'',kind:d.querySelector('#faK').value,fac:d.querySelector('#faF').value,mg:'',line:l},'Abschnitt erstellt.')});
+  d.querySelector('#faK').onchange=e=>{d.querySelector('#faF').value=K[e.target.value][2]}}
+const flowArms=()=>[...new Set(flowA.rch.reaches.filter(r=>r.grp===flowGrp&&r.arm).map(r=>r.arm))];
 function flowEdDraw(fit){if(!flowE)return;const R=flowA.rch,K=R.kinds,g=flowEdG();if(!g)return flowEdClose();flowGrp=g.grp;const m=flowE.map,ly=flowE.ly,sel=flowE.sel;
   const gs=flowE.o.querySelector('#fleG');gs.innerHTML=R.groups.map(x=>`<option ${x.grp===flowGrp?'selected':''}>${esc(x.grp)}</option>`).join('');
   const rs=R.reaches.filter(r=>r.grp===flowGrp);if(sel&&!rs.some(r=>r.id===sel))flowE.sel=null;ly.clearLayers();const b=[];
   rs.forEach(r=>{if(!r.pts||r.pts.length<2)return;const ll=r.pts.map(p=>[p[0],p[1]]),on=flowE.sel===r.id,k=K[r.kind]||K.frei;b.push(...ll);
     if(on)L.polyline(ll,{color:'#fff',weight:16,opacity:.95,interactive:false}).addTo(ly);
-    L.polyline(ll,{color:k[3],weight:on?10:8,opacity:r.active?.95:.4}).bindTooltip(`${esc(r.name)} · ${esc(k[1])} · ${esc(flowStN(r.station))}`,{sticky:true})
+    L.polyline(ll,{color:k[3],weight:on?10:8,opacity:r.active?.95:.4}).bindTooltip(`${r.arm?esc(r.arm)+': ':''}${esc(r.name)} · ${esc(k[1])} · ${esc(flowStN(r.station))}`,{sticky:true})
       .on('click',e=>{if(flowE.mode==='sel'){L.DomEvent.stopPropagation(e);flowE.sel=r.id;flowEdDraw()}}).addTo(ly);
     [ll[0],ll[ll.length-1]].forEach(p=>L.circleMarker(p,{radius:4,color:'#fff',weight:2,fillColor:'#0f2430',fillOpacity:1,interactive:false}).addTo(ly))});
   flowA.cur.stations.filter(s=>s.lat!=null&&s.curve&&s.curve.gwl===g.gwl).forEach(s=>{b.push([s.lat,s.lon]);L.circleMarker([s.lat,s.lon],{radius:7,color:'#fff',fillColor:'#1d7fd1',fillOpacity:1,interactive:false}).bindTooltip('Station '+esc(s.name),{permanent:true}).addTo(ly)});
+  if(flowE.line&&flowE.line.length){L.polyline(flowE.line,{color:'#ff9f1c',weight:4,dashArray:'6 6',interactive:false}).addTo(ly);flowE.line.forEach(p=>L.circleMarker(p,{radius:5,color:'#ff9f1c',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(ly))}
   if(flowE.pA)L.circleMarker(flowE.pA,{radius:7,color:'#ff9f1c',weight:3,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(ly);
   if(fit){const sr=flowEdR();if(sr&&sr.pts.length>1)m.fitBounds(L.latLngBounds(sr.pts.map(p=>[p[0],p[1]])),{padding:[40,40]});else if(b.length)m.fitBounds(L.latLngBounds(b),{padding:[30,30]});else m.setView([46.8,8.2],8)}
   flowEdSide(rs)}
 function flowEdSide(rs){const K=flowA.rch.kinds,r=flowEdR(),mgD=flowA.cur.cfg.mg,S=flowE.o.querySelector('#fleS');
-  S.innerHTML=(r?`<div class="scard"><h4>${esc(r.name)}</h4><div class="mut">km ${flN(r.g_from/1000,1)} bis ${flN(r.g_to/1000,1)} · ${flN(r.len_m/1000,1)} km · ${r.src==='prop'?'Vorschlag aus der Flussvermessung':'von Hand'}</div>
+  S.innerHTML=(r?`<div class="scard"><h4>${esc(r.name)}</h4><div class="mut">${r.arm?'Weiterer Flusslauf «'+esc(r.arm)+'» · neben ':''}km ${flN(r.g_from/1000,1)} bis ${flN(r.g_to/1000,1)} · ${flN(r.len_m/1000,1)} km · ${r.src==='prop'?'Vorschlag aus der Flussvermessung':'von Hand'}</div>
       <div class="mbtns"><button id="feSp">Teilen</button><button id="feRd">Neu zeichnen</button></div>
-      <label>Bezeichnung<input id="feN" value="${esc(r.name)}"></label><label>Bezugsstation<select id="feSt">${flowStOpts(r.gwl,r.station)}</select></label><label>Art<select id="feK">${Object.entries(K).map(([k,x])=>`<option value="${k}" ${k===r.kind?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>
+      ${r.arm?`<label>Flusslauf<input id="feA" value="${esc(r.arm)}"></label>`:''}<label>Bezeichnung<input id="feN" value="${esc(r.name)}"></label><label>Bezugsstation<select id="feSt">${flowStOpts(r.gwl,r.station)}</select></label><label>Art<select id="feK">${Object.entries(K).map(([k,x])=>`<option value="${k}" ${k===r.kind?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label>
       <div class="row"><label>Faktor zur Station<input id="feF" type="number" step="0.05" min="0.05" max="2" value="${r.fac}"></label><label>Zusatzmarge %<input id="feM" type="number" step="5" min="0" max="100" value="${r.mg??''}" placeholder="${mgD}"></label></div>
       <label class="chk"><input type="checkbox" id="feO" ${r.active?'':'checked'}> Abschnitt ausschalten</label><div class="mbtns"><button id="feSv">Speichern</button><button id="feDl" class="sec">Entfernen</button></div></div>`
-    :`<div class="mut" style="margin:.3rem 0 .6rem">Abschnitt auf der Karte oder in der Liste antippen, um ihn zu teilen, neu zu zeichnen oder Art und Faktor zu ändern. Mit «+ Abschnitt» Anfang und Ende am Gewässer antippen.</div>`)+
-    `<div class="fleL">${rs.map(x=>{const k=K[x.kind]||K.frei;return`<button class="fleI${x.id===flowE.sel?' on':''}${x.active?'':' off'}" data-fei="${x.id}"><i style="background:${k[3]}"></i><span>${esc(x.name)}<small>km ${flN(x.g_from/1000,1)}–${flN(x.g_to/1000,1)} · ${esc(k[1])} · Faktor ${flN(x.fac,2)} · ${esc(flowStN(x.station))}</small></span></button>`}).join('')}</div>`;
+    :`<div class="mut" style="margin:.3rem 0 .6rem">Abschnitt auf der Karte oder in der Liste antippen, um ihn zu teilen, neu zu zeichnen oder Art und Faktor zu ändern. Mit «+ Abschnitt» Anfang und Ende am Gewässer antippen. Für einen Kanal neben dem alten Lauf (oder umgekehrt) «+ Weiterer Flusslauf».</div>`)+
+    `<div class="fleL">${[...rs.filter(x=>!x.arm),...rs.filter(x=>x.arm).sort((a,b)=>a.arm.localeCompare(b.arm)||b.g_from-a.g_from)].map((x,i,a)=>{const k=K[x.kind]||K.frei;return(x.arm&&(!a[i-1]||a[i-1].arm!==x.arm)?`<h5 style="margin:.6rem 0 .2rem">${esc(x.arm)}</h5>`:'')+`<button class="fleI${x.id===flowE.sel?' on':''}${x.active?'':' off'}" data-fei="${x.id}"><i style="background:${k[3]}"></i><span>${esc(x.name)}<small>km ${flN(x.g_from/1000,1)}–${flN(x.g_to/1000,1)} · ${esc(k[1])} · Faktor ${flN(x.fac,2)} · ${esc(flowStN(x.station))}</small></span></button>`}).join('')}</div>`;
   S.querySelectorAll('[data-fei]').forEach(b=>b.onclick=()=>{flowE.sel=+b.dataset.fei;flowEdMode('sel');flowEdDraw(true)});
   if(!r)return;const v=id=>S.querySelector(id);
-  v('#feK').onchange=e=>{v('#feF').value=K[e.target.value][2]};v('#feSp').onclick=()=>flowEdMode('split');v('#feRd').onclick=()=>flowEdMode('redraw');
-  v('#feSv').onclick=()=>flowEdApi('hydro/reach/save',{id:r.id,name:v('#feN').value,station:v('#feSt').value,kind:v('#feK').value,fac:v('#feF').value,mg:v('#feM').value,km_from:r.g_from/1000,km_to:r.g_to/1000,off:v('#feO').checked?1:0},'Gespeichert.');
+  v('#feK').onchange=e=>{v('#feF').value=K[e.target.value][2]};v('#feSp').onclick=()=>flowEdMode('split');v('#feRd').onclick=()=>flowEdMode(r.arm?'armre':'redraw');
+  v('#feSv').onclick=()=>flowEdApi('hydro/reach/save',{id:r.id,...(r.arm?{arm:v('#feA').value}:{}),name:v('#feN').value,station:v('#feSt').value,kind:v('#feK').value,fac:v('#feF').value,mg:v('#feM').value,km_from:r.g_from/1000,km_to:r.g_to/1000,off:v('#feO').checked?1:0},'Gespeichert.');
   v('#feDl').onclick=async()=>{if(!await ask('Abschnitt entfernen?\n\nDie Strecke hat danach eine Lücke. Einen Nachbarn mit «Neu zeichnen» verlängern oder einen neuen Vorschlag erzeugen.'))return;flowE.sel=null;flowEdApi('hydro/reach/remove',{id:r.id},'Entfernt.')}}
 async function flowEdApi(rt,p,msg){if(!flowE||flowE.busy)return;flowE.busy=1;try{const x=await api(rt,p);if(x.id&&rt!=='hydro/reach/remove')flowE.sel=x.id;flowA.rch=await api('hydro/reaches');
     if(typeof msg==='function')msg=msg(x);toast(msg,'ok');if(flowE){flowE.busy=0;flowEdMode('sel')}}catch(e){if(flowE){flowE.busy=0;flowE.pA=null;flowEdDraw()}fail(e)}}
 function flowEdClick(e){if(!flowE||flowE.busy)return;const md=flowE.mode,ll=[+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)];
   if(md==='sel'){if(flowE.sel){flowE.sel=null;flowEdDraw()}return}
+  if(flowArmMd(md)){flowE.line.push(ll);return flowEdDraw()}
   const r=flowEdR();if(md==='split')return flowEdApi('hydro/reach/split',{id:r.id,at:ll},x=>`Geteilt bei km ${flN(x.km,1)}.`);
   if(!flowE.pA){flowE.pA=ll;flowE.o.querySelector('#fleH span').textContent='Jetzt das andere Ende antippen.';return flowEdDraw()}
   const pa=flowE.pA,K=flowA.rch.kinds;
