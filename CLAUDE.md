@@ -48,6 +48,9 @@ Web-App/PWA und native Apps für Einsatzgruppen der Wasserrettung: Alarmierung, 
 - Neue Anzeigen von Geschwindigkeiten über `fmtSpd`/`fmtKmh` (Web) bzw. `IncStore.spd` (nativ); gespeichert wird in m/s.
 - Neue terminliche Angaben im Kalender (Route `calendar`); neue Personenlisten der Verwaltung mit `nmG`.
 
+## Grosse Dateien
+- Die Hauptdateien sind sehr gross (`api/index.php`, `admin.html`, `index.html`, `common.js`, `docs/TECHNIK.md`, `mobile/app/lib/inc/map_page.dart`). Nie ganz lesen: zuerst mit `grep` (Funktions-, Routen- oder Variablenname) die Stelle suchen, dann nur den Bereich mit `offset`/`limit` lesen. Ebenso Wörterbücher (`web/i18n/*.json`), `web/changes.json` und `docs/REQUIREMENTS.md` nur gezielt durchsuchen.
+
 ## Konventionen im Code
 - Hinweise und Fehler mit `toast(text, kind)`, Rückfragen mit `if(!await ask('Frage?\n\nErklärung'))return;`, Formulare mit `dlg`, Text zum Kopieren `showCopy`. **Nie `alert()`, `confirm()` oder `prompt()`.**
 - Benutzerwerte in HTML-Templates immer über `esc()` (maskiert auch `'`; Kopien in `hilfe.html`, `demo.js` `H`, `admin.html` `X`). In `style`- und URL-Attributen zusätzlich prüfen: Farben über `hexCol` bzw. `/^#[0-9a-f]{3,8}$/i`, Bilder nur `data:image/` (`imgOk`), Links nur `https?:`.
