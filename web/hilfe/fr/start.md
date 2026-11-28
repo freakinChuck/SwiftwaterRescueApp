@@ -21,6 +21,8 @@ Sous le bouton « Se connecter », vous trouvez :
 
 Mot de passe oublié ? L'administration le réinitialise. Vous recevez à nouveau un premier mot de passe et définissez ensuite le vôtre.
 
+Si tu as activé l'[authentification à deux facteurs](#profil/zwei-faktor), un champ pour le code de l'application d'authentification apparaît après le mot de passe. Si tu n'as pas ton téléphone sous la main, saisis-y l'un de tes codes de récupération.
+
 ## Mode démo {#demo}
 
 En mode démo, vous essayez l'app d'intervention sans risque. Tout se passe uniquement dans cet onglet : rien n'est enregistré sur le serveur, personne n'est alarmé, et vos vraies interventions restent intactes. Si vous fermez l'onglet, l'état de la démo disparaît.

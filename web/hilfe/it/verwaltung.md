@@ -25,6 +25,7 @@ Creare persone, modificare nome e ruoli utente, reimpostare la password e disatt
 - **Elimina** esiste solo per gli account che non hanno mai effettuato l'accesso e non compaiono in nessun intervento.
 - **Elimina definitivamente** esiste per tutti gli altri account con il diritto speciale «Elimina definitivamente» (vedi [Elimina definitivamente](#endgueltig)).
 - Puoi modificare solo persone di cui possiedi tu stesso tutti i diritti.
+- **Disattiva 2FA** compare per le persone con [autenticazione a due fattori](#profil/zwei-faktor), per esempio se qualcuno ha perso il telefono e i codici di recupero. La persona accede poi solo con la password. Verifica prima che la richiesta venga davvero da lei. La colonna **2FA** mostra lo stato.
 
 ### Ruoli utente {#benutzerrollen}
 
@@ -51,6 +52,8 @@ Catalogo delle competenze (per esempio «Bagnino di salvataggio», «Conduttore 
 ### Regole per le password {#passwortregeln}
 
 Regole per le nuove password: **lunghezza minima** (predefinita 10 caratteri), quanti dei quattro **tipi di caratteri** (minuscole, maiuscole, cifre, caratteri speciali) devono comparire, se il **nome utente** e le **password comuni** sono vietati, e **termini vietati propri** (per esempio il nome dell'organizzazione) che non devono comparire da nessuna parte nella password. Valgono quando si cambia la propria password, al ripristino e per i nuovi utenti; una nuova password deve sempre essere diversa da quella attuale. Con **Verificare all'accesso**, una persona la cui password non soddisfa le regole deve prima impostarne una nuova al prossimo accesso. Il dialogo «Cambia password» mostra le regole in vigore.
+
+Sotto: se le persone **possono configurare** l'[autenticazione a due fattori](#profil/zwei-faktor) con un'app di autenticazione (predefinito sì) e quante l'hanno attivata. Disattivato, nessuno può configurarla di nuovo; quelle esistenti restano valide.
 
 ## Intervento {#einsatz}
 

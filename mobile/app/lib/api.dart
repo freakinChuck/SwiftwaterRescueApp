@@ -85,8 +85,9 @@ class Api {
   }
 
   /// Anmeldung mit eigener Gerätesitzung (device): meldet weder den Browser noch andere Geräte ab.
-  Future<String> login(String user, String pass, String device) async {
-    final j = await call('login', body: {'username': user, 'password': pass, 'device': device, 'platform': Platform.isIOS ? 'ios' : 'android', 'app_ver': appVerHeader});
+  /// otp = Code der Zwei-Faktor-Anmeldung (Issue #284); fehlt er, obwohl nötig, wirft der Server 401 mit data['otp']
+  Future<String> login(String user, String pass, String device, {String? otp}) async {
+    final j = await call('login', body: {'username': user, 'password': pass, 'device': device, 'platform': Platform.isIOS ? 'ios' : 'android', 'app_ver': appVerHeader, 'otp': ?otp});
     final t = j['token'];
     if (t is! String || t.isEmpty) throw ApiError('Anmeldung fehlgeschlagen');
     return token = t;

@@ -76,6 +76,10 @@ button.aib{border-color:#a78bfa88;flex:0 0 auto;width:auto}button.aib.ico{font-s
 .skrow{border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;margin:.4rem 0}.skh{display:flex;flex-wrap:wrap;gap:.3rem .5rem;align-items:center}.skm{font-size:.85rem;margin-top:.2rem}.skb{margin-top:.35rem;align-items:center}.skb>*{flex:0 0 auto}.skb details{flex:1 1 100%}.skh2{font-size:.85rem;padding:.15rem 0}.skh2 button{padding:.1rem .45rem;font-size:.8rem;margin-left:.3rem}
 .abschip{display:inline-block;font-size:.8em;padding:.05rem .45rem;border-radius:999px;background:#7c4a0033;border:1px solid #d9822b;color:#ffcf99;white-space:nowrap}
 .absrow{display:flex;gap:.5rem;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:.35rem 0}.absrow:first-child{border-top:0}
+#o.hid{display:none}
+/* Zwei-Faktor-Anmeldung (Issue #284) */
+.totpq{display:flex;justify-content:center;padding:.6rem;background:#fff;border-radius:8px;align-self:center}.totpq img,.totpq canvas{display:block}
+.totpk{word-break:break-all;letter-spacing:.05em}.totpc{font-size:1.05rem;line-height:1.6;columns:2;margin:.4rem 0;padding:.5rem .8rem;background:var(--bg2,rgba(127,127,127,.12));border-radius:8px}
 .lglk{display:block;text-align:center;font-size:.85rem;margin-top:.4rem}header .lglk{display:inline;margin:0;font-size:.8rem}
 .lglang{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:.85rem;margin-top:.6rem}.lglang select{width:auto;margin:0;padding:.25rem .5rem} /* Sprachwahl bei der Anmeldung (Issue #66) */
 

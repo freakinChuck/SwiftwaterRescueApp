@@ -8,6 +8,19 @@ The 👤 button in the header of the menu opens your **profile** with all person
 
 Name, username and your response groups. Here you change your **profile picture** and your **password** and **log out**. Which rules a password must meet (default: at least 10 characters, neither your user name nor a common password) is set by your organisation; the dialog shows them; if your current one does not meet this, the app asks for a new one when you log in. Logging out deletes the state stored on the device. Under **Logged-in apps** you see the devices on which the native app is logged in with your account and can log them out. When you change your password, all other browsers and apps are logged out as long as **Log out other devices and apps** is ticked. After five wrong passwords, logging in is blocked for 15 minutes. A login you do not use for 90 days (app: 180 days, except with push) expires.
 
+### Two-factor authentication {#zwei-faktor}
+
+With **two-factor authentication** (2FA), logging in needs a 6-digit code from an authenticator app on your phone in addition to your password (for example Google Authenticator, Microsoft Authenticator, 2FAS, Aegis or 1Password). Anyone who knows your password still cannot get into your account.
+
+1. Tap **Set up 2FA** and enter your password.
+2. Scan the QR code with the authenticator app. On the phone itself, **Open in app** opens the app directly; otherwise enter the **key** by hand.
+3. Enter the code shown by the app and tap **Turn on**.
+4. Keep the **recovery codes** in a safe place (print them or store them in a password manager). They are shown only now. Each one works once and replaces the code when you do not have your phone at hand.
+
+From then on every login (browser and app) asks for the code. A wrong code counts like a wrong password. **New recovery codes** gives you new ones (the old ones become invalid), **Turn off 2FA** goes back to password only; both need your password and a code. In the administration you find the same in the account menu under **Two-factor authentication**.
+
+> ! Lost your phone and have no recovery codes left? The administration can turn off your two-factor authentication.
+
 ## Alerting {#alarmierung}
 
 - **Availability**: whether you are currently alarmed (see below).
