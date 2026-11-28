@@ -126,7 +126,7 @@ class _SkillPrefsState extends State<SkillPrefs> {
             size: 12),
         const SizedBox(height: 6),
         if (ed)
-          smallBtn(x['done'] != null ? '+ Auffrischung erfassen' : '+ Ausbildung erfassen', () => _add(k))
+          smallBtn('+ Ausbildung erfassen', () => _add(k))
         else if (x['state'] != 'ok')
           const Mut('Erfasst die Verwaltung.', size: 12),
         if (hist.isNotEmpty)
