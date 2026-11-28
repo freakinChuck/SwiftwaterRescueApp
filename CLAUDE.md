@@ -16,7 +16,7 @@ Web-App/PWA und native Apps für Einsatzgruppen der Wasserrettung: Alarmierung, 
 
 ## Ordner und Dateien
 - `web/` = Webroot (alle Pfade ohne `web/` liegen darin). **Neue Web-Dateien in `web/` und in `$files` von `scripts/deploy.ps1` aufnehmen**, nie in den Hauptordner.
-  - `index.html` Einsatz-App mit Karte (Handy und Browser), `admin.html` Verwaltung (Navigation `NAV`) und «Meine Einsätze» (`#meine`), Kalender (`#kalender`), `public.html` öffentliche Ansicht, `funk.html` Gastseite Funk, `dok.html` Dokumente für Externe, `legal.html` Impressum/Lizenzen/Datenschutz, `hilfe.html` mit `hilfe/<Kapitel>.md` Bedienungsanleitung, `kennlinie.html`.
+  - `index.html` Einsatz-App mit Karte (Handy und Browser), `admin.html` Verwaltung (Skripte je Bereich in `admin/<bereich>.js`, Liste der Bereiche `NAV` in `admin/bereiche.js`) und «Meine Einsätze» (`#meine`), Kalender (`#kalender`), `public.html` öffentliche Ansicht, `funk.html` Gastseite Funk, `dok.html` Dokumente für Externe, `legal.html` Impressum/Lizenzen/Datenschutz, `hilfe.html` mit `hilfe/<Kapitel>.md` Bedienungsanleitung, `kennlinie.html`.
   - `common.js`/`common.css` gemeinsamer Code, `i18n.js` Übersetzung, `demo.js` Demo-Modus, `voice.js` Funk, `sos.js` Notruf, `cc.js` Einsatzkonzepte, `docs.js` Dokumente, `sw.js` Service Worker, `img/` (Symbole je System in `img/test/`, `img/prod/`; nie `icons/` nennen, cyon leitet `/icons/` um), `img/sym/` Einsatzsymbole, `i18n/` Wörterbücher.
 - `mobile/app` native App (Flutter, Android und iOS, Paket `ch.swiftwaterrescue.app`, Details in `mobile/README.md`); Einsatz-App ganz nativ in `lib/inc/`, Verwaltung und «Meine Einsätze» in einer WebView (`openWeb`).
 - `scripts/`: Deployment (`deploy.ps1`, `deploy-dev.ps1`, Vorlage `deploy.example.json`, lokale `deploy.*.json`), `postgis/` Gewässernetz und Objekte am Gewässer, `tiles/` eigene OSM-Karte (`web/tiles/osm.pmtiles` nie im Git), `hilfe/shots.mjs` Bildschirmfotos der Anleitung, `i18n/` Übersetzungswerkzeuge, `sounds/` Alarmtöne, `tests/`.
@@ -57,11 +57,11 @@ Routinearbeit läuft über die Projekt-Agenten in `.claude/agents/` auf einem g�
 - Nicht delegieren: Entwurf und Umsetzung von Code, Sicherheitsfragen, Entscheide, Deployments aufs Test- oder Produktivsystem. Ergebnisse der Agenten vor dem Commit kurz prüfen (`git diff`).
 
 ## Grosse Dateien
-- Die Hauptdateien sind sehr gross (`api/index.php`, `admin.html`, `index.html`, `common.js`, `docs/TECHNIK.md`, `mobile/app/lib/inc/map_page.dart`). Nie ganz lesen: zuerst mit `grep` (Funktions-, Routen- oder Variablenname) die Stelle suchen, dann nur den Bereich mit `offset`/`limit` lesen. Ebenso Wörterbücher (`web/i18n/*.json`), `web/changes.json` und `docs/REQUIREMENTS.md` nur gezielt durchsuchen.
+- Die Hauptdateien sind sehr gross (`api/index.php`, `index.html`, `common.js`, `docs/TECHNIK.md`, `mobile/app/lib/inc/map_page.dart`). Nie ganz lesen: zuerst mit `grep` (Funktions-, Routen- oder Variablenname) die Stelle suchen, dann nur den Bereich mit `offset`/`limit` lesen. Ebenso Wörterbücher (`web/i18n/*.json`), `web/changes.json` und `docs/REQUIREMENTS.md` nur gezielt durchsuchen.
 
 ## Konventionen im Code
 - Hinweise und Fehler mit `toast(text, kind)`, Rückfragen mit `if(!await ask('Frage?\n\nErklärung'))return;`, Formulare mit `dlg`, Text zum Kopieren `showCopy`. **Nie `alert()`, `confirm()` oder `prompt()`.**
-- Benutzerwerte in HTML-Templates immer über `esc()` (maskiert auch `'`; Kopien in `hilfe.html`, `demo.js` `H`, `admin.html` `X`). In `style`- und URL-Attributen zusätzlich prüfen: Farben über `hexCol` bzw. `/^#[0-9a-f]{3,8}$/i`, Bilder nur `data:image/` (`imgOk`), Links nur `https?:`.
+- Benutzerwerte in HTML-Templates immer über `esc()` (maskiert auch `'`; Kopien in `hilfe.html`, `demo.js` `H`, `admin/aar.js` `X`). In `style`- und URL-Attributen zusätzlich prüfen: Farben über `hexCol` bzw. `/^#[0-9a-f]{3,8}$/i`, Bilder nur `data:image/` (`imgOk`), Links nur `https?:`.
 - Berechtigungen immer serverseitig prüfen (`can()`/`need()`), das Frontend blendet nur aus.
 - Server liefert Zahlen als Zahlen (`ints()`, Float-Casts); MySQL liefert sonst Strings, was im JS zu falschen Wahrheitswerten führt.
 - Keine Neuzeichnung des Menüs, solange ein Eingabefeld Fokus hat oder das Formular «Einsatz starten» offen ist (`draw()`-Guards); bei Änderungen am Polling darauf achten.
