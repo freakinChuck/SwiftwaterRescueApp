@@ -66,7 +66,7 @@ class _SkillPrefsState extends State<SkillPrefs> {
 
   Future<void> _load() async {
     try {
-      final r = jm((await s.api.call('me/skills'))['data']);
+      final r = await s.api.call('me/skills'); // Objekt {items, exp}, nicht unter data (das gibt es nur bei Listen)
       if (mounted) setState(() => (_items = jl(r['items']), _err = false));
     } catch (_) {
       if (mounted) setState(() => (_items = [], _err = true));
