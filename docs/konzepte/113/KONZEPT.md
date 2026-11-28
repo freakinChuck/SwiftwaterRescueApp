@@ -3,7 +3,7 @@
 Stand: 14.11.2026, Version 2 mit den Antworten des Auftraggebers (PR #194), umgesetzt im selben PR. Die Bilder sind Mockups: in die laufende Einsatz-App bzw. Verwaltung eingesetzt, Kartenhintergrund und Fluss nachgebildet (ohne Kartenkacheln).
 
 ## Umsetzung (PR #194)
-Umgesetzt wie unten beschrieben (Anforderungen FK-01 bis FK-12 in `docs/REQUIREMENTS.md`, Details in `CLAUDE.md`). Abweichungen vom Konzept:
+Umgesetzt wie unten beschrieben (Anforderungen FK-01 bis FK-12 in `docs/REQUIREMENTS.md`, Details in `docs/TECHNIK.md`). Abweichungen vom Konzept:
 - **Anwesenheit in der Konferenz** melden die Geräte selbst (Abruf mit `vc`, `incident/voice/conf`), statt über einen Webhook des Medienservers. So braucht LiveKit keine Konfiguration für Rückrufe; Personen entfernen und Räume schliessen geht weiter über die Room-API.
 - **Einstellungen je Einsatztyp** stehen in der Einstellung `voice` (`kinds`), nicht in neuen Spalten von `inc_kinds`; «Einstellungen übernehmen von» kopiert sie mit.
 - Bereich der Anforderungen heisst **FK** (FU ist schon «Funktionen»).
