@@ -17,7 +17,9 @@ LANGS = ['en', 'fr', 'it']
 SRC = (
     [f'web/{f}' for f in ('index.html', 'admin.html', 'public.html', 'funk.html', 'dok.html', 'legal.html', 'hilfe.html',
                           'common.js', 'demo.js', 'voice.js', 'sos.js', 'cc.js', 'docs.js', 'sw.js')]
-    + ['web/api/index.php', 'web/api/fed.php', 'web/api/docs.php', 'web/api/wtime.php', 'web/api/concepts.php']
+    + ['web/api/index.php', 'web/api/fed.php', 'web/api/docs.php', 'web/api/wtime.php', 'web/api/concepts.php',
+       'web/api/air.php', 'web/api/hydro.php', 'web/api/water.php', 'web/api/geo.php', 'web/api/places.php', 'web/api/veh.php', 'web/api/voice.php', 'web/api/mail.php',
+       'web/api/push.php', 'web/api/sos.php', 'web/api/ex.php', 'web/api/anon.php', 'web/api/aar.php', 'web/api/ai.php', 'web/api/dsar.php']
 )
 DART_DIR = 'mobile/app/lib'
 
