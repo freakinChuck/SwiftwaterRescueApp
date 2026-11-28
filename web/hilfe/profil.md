@@ -8,6 +8,19 @@ Der Knopf 👤 in der Kopfzeile des Menüs öffnet dein **Profil** mit allen per
 
 Name, Benutzername und deine Einsatzgruppen. Hier änderst du dein **Profilbild** und dein **Passwort** und meldest dich **ab**. Welche Regeln ein Passwort erfüllen muss (Standard: mindestens 10 Zeichen, weder dein Benutzername noch ein häufiges Passwort), legt deine Organisation fest; der Dialog zeigt sie an; erfüllt dein bisheriges das nicht, fragt die App bei der Anmeldung nach einem neuen. Abmelden löscht den auf dem Gerät gemerkten Stand. Unter **Angemeldete Apps** siehst du die Geräte, auf denen die native App mit deinem Konto angemeldet ist, und kannst sie abmelden. Beim Ändern des Passworts meldest du alle anderen Browser und Apps ab, solange das Häkchen **Andere Geräte und Apps abmelden** gesetzt ist. Nach fünf falschen Passwörtern ist die Anmeldung für 15 Minuten gesperrt. Eine Anmeldung, die du 90 Tage (App: 180 Tage, ausser mit Push) nicht verwendest, verfällt.
 
+### Zwei-Faktor-Anmeldung {#zwei-faktor}
+
+Mit der **Zwei-Faktor-Anmeldung** (2FA) braucht die Anmeldung neben dem Passwort einen 6-stelligen Code aus einer Authenticator-App auf deinem Telefon (zum Beispiel Google Authenticator, Microsoft Authenticator, 2FAS, Aegis oder 1Password). Wer dein Passwort kennt, kommt so nicht in dein Konto.
+
+1. **2FA einrichten** antippen und dein Passwort eingeben.
+2. Den QR-Code mit der Authenticator-App scannen. Auf dem Telefon selbst öffnet **In App öffnen** die App direkt; sonst den **Schlüssel** von Hand eintragen.
+3. Den Code eingeben, den die App anzeigt, und **Einschalten**.
+4. Die **Wiederherstellungscodes** sicher aufbewahren (ausdrucken oder im Passwort-Manager). Sie werden nur jetzt angezeigt. Jeder gilt einmal und ersetzt den Code, wenn du dein Telefon nicht zur Hand hast.
+
+Bei jeder Anmeldung (Browser und App) fragt die App danach nach dem Code. Ein falscher Code zählt wie ein falsches Passwort. Mit **Neue Wiederherstellungscodes** erhältst du neue (die alten werden ungültig), mit **2FA ausschalten** genügt wieder das Passwort; beides verlangt Passwort und Code. In der Verwaltung findest du dasselbe im Konto-Menü unter **Zwei-Faktor-Anmeldung**.
+
+> ! Telefon verloren und keine Wiederherstellungscodes mehr? Die Verwaltung kann deine Zwei-Faktor-Anmeldung ausschalten.
+
 ## Alarmierung {#alarmierung}
 
 - **Einsatzfähigkeit**: ob du zurzeit alarmiert wirst (siehe unten).

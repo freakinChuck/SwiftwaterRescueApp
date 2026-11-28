@@ -25,6 +25,7 @@ import 'docs.dart';
 import 'hydro.dart';
 import 'skills.dart';
 import 'store.dart';
+import 'totp.dart';
 import 'util.dart';
 import 'veh.dart';
 import 'voice.dart';
@@ -695,6 +696,7 @@ class _PrefsPageState extends State<PrefsPage> {
             OutlinedButton(
                 onPressed: () => Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst), child: const Text('Konten / Server wechseln')),
           ])),
+      ...totpSection(context, s, me, _h5), // Zwei-Faktor-Anmeldung (Issue #284)
       if (_telOn(me)) ..._tel(me),
       if (_sess.isNotEmpty) ...[
         _h5('Angemeldete Apps'),

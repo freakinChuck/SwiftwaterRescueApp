@@ -21,6 +21,8 @@ Below the “Log in” button you will find:
 
 Forgot your password? The administration resets it. You receive a new initial password and then set your own.
 
+If you have turned on [two-factor authentication](#profil/zwei-faktor), a field for the code from the authenticator app appears after the password. If you do not have your phone at hand, enter one of your recovery codes there.
+
 ## Demo mode {#demo}
 
 In demo mode you can try out the operations app safely. Everything runs only in this browser tab: nothing is saved on the server, nobody is alerted, and your real operations remain untouched. If you close the tab, the demo state is gone.

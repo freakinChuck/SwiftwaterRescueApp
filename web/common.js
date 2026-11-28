@@ -386,12 +386,14 @@ function orgMark(o,cls,fb){const n=(o&&o.name)||fb||'',u=orgLogo(o);if(!n&&!u)re
 // Links auf Impressum, Lizenzen und Datenschutz (Fusszeilen der Verwaltung und des Menüs der Einsatz-App)
 const legalLinks=()=>[['impressum','Impressum'],['lizenzen','Lizenzen'],['datenschutz','Datenschutz']].map(([h,l])=>`<a href="legal.html#${h}" target="_blank" rel="noopener">${l}</a>`).join(' · ');
 /* ---------- Anmeldung ---------- */
-function loginView(el,title,done){el.innerHTML=`<div class="card"><div id="lgOrg"></div><h1>${esc(title)}</h1><input id="u" placeholder="Benutzername" autocomplete="username"><input id="p" type="password" placeholder="Passwort" autocomplete="current-password"><button class="pri" id="go">Anmelden</button>${window.I18N?`<label class="mut lglang">🌐 ${I18N.select('lgLang',I18N.chosen())}</label>`:''}<a class="mut lglk" href="index.html?demo">🎓 Demo ausprobieren (ohne Anmeldung)</a><a class="mut lglk" href="hilfe.html" target="_blank" rel="noopener">📖 Bedienungsanleitung</a><a class="mut lglk" href="legal.html">Impressum · Lizenzen · Datenschutz</a><div class="mut lglk" id="lgVer"></div></div>`;
+function loginView(el,title,done){el.innerHTML=`<div class="card"><div id="lgOrg"></div><h1>${esc(title)}</h1><input id="u" placeholder="Benutzername" autocomplete="username"><input id="p" type="password" placeholder="Passwort" autocomplete="current-password"><input id="o" class="hid" inputmode="numeric" autocomplete="one-time-code" maxlength="20" placeholder="Code aus der Authenticator-App" aria-label="Code aus der Authenticator-App"><button class="pri" id="go">Anmelden</button>${window.I18N?`<label class="mut lglang">🌐 ${I18N.select('lgLang',I18N.chosen())}</label>`:''}<a class="mut lglk" href="index.html?demo">🎓 Demo ausprobieren (ohne Anmeldung)</a><a class="mut lglk" href="hilfe.html" target="_blank" rel="noopener">📖 Bedienungsanleitung</a><a class="mut lglk" href="legal.html">Impressum · Lizenzen · Datenschutz</a><div class="mut lglk" id="lgVer"></div></div>`;
   // Organisation mit Logo (Issue #123) und Version (Issue #175) ohne Anmeldung; ältere Server ohne Route org: nur die Version
   fetch(`${API}?r=org`).then(r=>r.ok?r.json():fetch(`${API}?r=version`).then(r=>r.json()).then(v=>({version:v}))).then(o=>{const e=$('#lgVer'),g=$('#lgOrg'),v=o.version;
     if(e&&v&&v.version)e.textContent='Version '+verTxt(v);if(o.lang&&window.I18N)I18N.orgDef(o.lang);if(g&&!DEMO)g.innerHTML=orgMark(o,'orgbig')}).catch(()=>{});
-  const go=async()=>{try{token=(await api('login',{username:$('#u').value,password:$('#p').value})).token;localStorage.setItem('sw_token',token);done()}catch(e){fail(e)}};
-  $('#go').onclick=go;$('#p').onkeydown=e=>{if(e.key==='Enter')go()};const lg=$('#lgLang');if(lg)lg.onchange=()=>I18N.set(lg.value)}
+  // Zwei-Faktor-Anmeldung (Issue #284): antwortet der Server mit otp, erscheint das Feld für den Code (oder einen Wiederherstellungscode)
+  const oc=$('#o'),go=async()=>{const q={username:$('#u').value,password:$('#p').value};if(!oc.classList.contains('hid'))q.otp=oc.value.trim();
+    try{token=(await api('login',q)).token;localStorage.setItem('sw_token',token);done()}catch(e){if(e.data&&e.data.otp){const n=oc.classList.contains('hid');oc.classList.remove('hid');oc.value='';oc.focus();if(n){toast(e.message,'info');return}}fail(e)}};
+  $('#go').onclick=go;$('#p').onkeydown=oc.onkeydown=e=>{if(e.key==='Enter')go()};const lg=$('#lgLang');if(lg)lg.onchange=()=>I18N.set(lg.value)}
 /* ---------- Dialoge ---------- */
 // Einfacher modaler Dialog; save(d) wirft bei Fehlern, dann bleibt der Dialog offen
 // Kürzel und Farbe externer Einsatzkräfte und ihrer Vorlagen (Issue #39): Felder im Dialog, Wert lesen; Farbe ohne Häkchen = keine
@@ -503,6 +505,37 @@ function pwDialog(forced,done){
       toast(r&&r.others?T('Passwort geändert, {0} andere Anmeldungen beendet.',r.others):'Passwort geändert.');
       typeof window.pushSync==='function'&&window.pushSync();done&&done()},
     'Speichern',forced?'Abmelden':'Abbrechen',forced?()=>{logout();done&&done()}:null)}
+/* ---------- Zwei-Faktor-Anmeldung (Issue #284): Einrichten, Ausschalten, neue Wiederherstellungscodes; gemeinsam für Profil (Einsatz-App) und Konto-Menü der Verwaltung ---------- */
+// t = me.totp {on, at, rec (übrige Wiederherstellungscodes), allowed}; done() nach jeder Änderung (Profil neu zeichnen, me neu laden)
+let qrLib=null;const QR_JS='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+const qrLoad=()=>qrLib||(qrLib=new Promise((ok,no)=>{if(window.QRCode)return ok();const s=document.createElement('script');s.src=QR_JS;s.onload=()=>ok();s.onerror=()=>{qrLib=null;no(new Error('QR-Code konnte nicht geladen werden'))};document.head.appendChild(s)}));
+const totpTxt=t=>!t?'':t.on?`Eingeschaltet${t.at?' seit '+new Date(t.at*1000).toLocaleDateString(LOC):''}, ${T('{0} Wiederherstellungscodes übrig',t.rec)}`:t.allowed?'Ausgeschaltet':'Ausgeschaltet (Einrichten von der Verwaltung nicht freigegeben)';
+// Knöpfe passend zum Zustand; data-totp="setup|rec|off"
+const totpBtns=t=>!t?'':t.on?'<button data-totp="rec">Neue Wiederherstellungscodes</button><button data-totp="off">2FA ausschalten</button>':t.allowed?'<button data-totp="setup">2FA einrichten</button>':'';
+function totpBind(el,t,done){el.querySelectorAll('[data-totp]').forEach(b=>b.onclick=()=>({setup:totpSetup,rec:totpRec,off:totpOff})[b.dataset.totp](t,done))}
+function totpCodes(codes,done){const txt=codes.join('\n');
+  const d=dlg('Wiederherstellungscodes',`<div class="mut">Mit einem dieser Codes meldest du dich an, wenn du keinen Zugriff auf die Authenticator-App hast. Jeder Code gilt einmal. Bewahre sie sicher auf (z. B. ausgedruckt oder im Passwort-Manager). Sie werden nur jetzt angezeigt.</div>
+    <pre class="totpc notranslate" translate="no">${esc(txt)}</pre><div class="row"><button data-tfcp>Kopieren</button></div>`,async()=>{done&&done()},'Fertig','Schliessen',done);
+  $('[data-tfcp]',d).onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Kopiert.','ok')}catch(e){showCopy('Wiederherstellungscodes',codes.join(' '))}}}
+function totpSetup(t,done){
+  dlg('Zwei-Faktor-Anmeldung einrichten',`<div class="mut">Nach dem Einrichten braucht die Anmeldung neben dem Passwort einen Code aus einer Authenticator-App (z. B. Google Authenticator, Microsoft Authenticator, 2FAS, Aegis, 1Password).</div>
+    <label class="mut">Passwort zur Bestätigung<input id="tfP" type="password" autocomplete="current-password"></label>`,
+    async d=>{const r=await api('me/totp/setup',{password:$('#tfP',d).value});totpScan(r,done)},'Weiter')}
+function totpScan(r,done){
+  const d=dlg('Zwei-Faktor-Anmeldung einrichten',`<div class="mut">1. Den QR-Code mit der Authenticator-App scannen, am Handy «In App öffnen» antippen oder den Schlüssel von Hand eingeben.</div>
+    <div class="totpq" id="tfQ"></div><div class="row"><a class="btn" href="${esc(r.uri)}">In App öffnen</a><button data-tfk>Schlüssel kopieren</button></div>
+    <div class="mut">Schlüssel: <b class="notranslate totpk" translate="no">${esc(r.secret)}</b></div>
+    <label class="mut">2. Den angezeigten 6-stelligen Code eingeben<input id="tfC" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>`,
+    async d=>{const x=await api('me/totp/enable',{code:$('#tfC',d).value.trim()});toast('Zwei-Faktor-Anmeldung eingeschaltet.','ok');totpCodes(x.codes,done)},'Einschalten');
+  $('[data-tfk]',d).onclick=()=>showCopy('Schlüssel',r.secret.replace(/\s/g,''));$('#tfC',d).focus();
+  $('#tfC',d).onkeydown=e=>{if(e.key==='Enter')$('[data-ok]',d).click()};
+  qrLoad().then(()=>{const q=$('#tfQ',d);q&&new QRCode(q,{text:r.uri,width:180,height:180,correctLevel:QRCode.CorrectLevel.M})}).catch(e=>{const q=$('#tfQ',d);if(q)q.textContent=e.message})}
+const totpAuth=`<label class="mut">Passwort<input id="tfP" type="password" autocomplete="current-password"></label>
+  <label class="mut">Code aus der Authenticator-App oder Wiederherstellungscode<input id="tfC" autocomplete="one-time-code" maxlength="20"></label>`;
+function totpRec(t,done){dlg('Neue Wiederherstellungscodes',`<div class="mut">Die bisherigen Wiederherstellungscodes werden ungültig.</div>${totpAuth}`,
+  async d=>{const r=await api('me/totp/recovery',{password:$('#tfP',d).value,code:$('#tfC',d).value.trim()});totpCodes(r.codes,done)},'Erzeugen')}
+function totpOff(t,done){dlg('Zwei-Faktor-Anmeldung ausschalten',`<div class="mut">Danach genügt für die Anmeldung wieder das Passwort.</div>${totpAuth}`,
+  async d=>{await api('me/totp/disable',{password:$('#tfP',d).value,code:$('#tfC',d).value.trim()});toast('Zwei-Faktor-Anmeldung ausgeschaltet.','ok');done&&done()},'Ausschalten')}
 /* ---------- Ausbildungskontrolle (Issue #117): Fähigkeiten mit Datum der letzten Ausbildung, Ablauf und Vorwarnung; gemeinsam für Profil (Einsatz-App) und Verwaltung ---------- */
 const SK_ST={ok:['gültig','ok'],warn:['läuft bald ab','warn'],exp:['abgelaufen','exp'],miss:['fehlt (Pflicht)','warn'],none:['nicht erfasst','none']};
 const skD=ts=>ts?new Date(ts*1000).toLocaleDateString(LOC,{day:'2-digit',month:'2-digit',year:'numeric'}):'';

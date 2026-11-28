@@ -1807,8 +1807,7 @@
 "Anfrage wurde bereits verarbeitet": "La richiesta è già stata elaborata",
 "Für diese Abfrage wird kein Gewässernetz erwartet": "Per questa richiesta non è atteso alcun reticolo idrografico",
 "Ungültiges Gewässernetz (ausserhalb des Ausschnitts)": "Reticolo idrografico non valido (fuori dall'area)",
-"Adresse im internen Netz nicht erlaubt: {0} (Ausnahme in config.php mit net_allow)": "Indirizzo nella rete interna non consentito: {0} (eccezione in config.php con net_allow)"
-},
+"Adresse im internen Netz nicht erlaubt: {0} (Ausnahme in config.php mit net_allow)": "Indirizzo nella rete interna non consentito: {0} (eccezione in config.php con net_allow)",
 "Andere Geräte und Apps abmelden": "Disconnetti altri dispositivi e app",
 "Passwort geändert, {0} andere Anmeldungen beendet.": "Password modificata, {0} altri accessi terminati.",
 "Zu viele Fehlversuche, bitte in {0} min erneut versuchen": "Troppi tentativi falliti, riprova tra {0} min",
@@ -1880,4 +1879,5 @@
 "Das Passwort enthält einen nicht erlaubten Begriff": "La password contiene un termine non consentito",
 "Mindestlänge: {0} bis {1} Zeichen": "Lunghezza minima: da {0} a {1} caratteri",
 "Zeichenarten: {0} bis {1}": "Tipi di caratteri: da {0} a {1}"
+}
 }

@@ -328,8 +328,8 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginState extends State<LoginPage> {
-  final _srv = TextEditingController(), _alias = TextEditingController(), _u = TextEditingController(), _p = TextEditingController();
-  bool _busy = false;
+  final _srv = TextEditingController(), _alias = TextEditingController(), _u = TextEditingController(), _p = TextEditingController(), _o = TextEditingController();
+  bool _busy = false, _otp = false; // _otp: Server verlangt den Code der Zwei-Faktor-Anmeldung (Issue #284)
   String? _err;
 
   @override
@@ -355,7 +355,7 @@ class _LoginState extends State<LoginPage> {
     });
     try {
       final api = Api(base);
-      await api.login(user, _p.text, '${Platform.isIOS ? 'iOS' : 'Android'}-App');
+      await api.login(user, _p.text, '${Platform.isIOS ? 'iOS' : 'Android'}-App', otp: _otp ? _o.text.trim() : null);
       final me = (await api.call('me'))['me'] as Map? ?? {};
       final l = await Accounts.load();
       // dasselbe Backend mit derselben Person ersetzen (z. B. neu anmelden)
@@ -382,7 +382,13 @@ class _LoginState extends State<LoginPage> {
       Navigator.pop(context);
       openAccount(a.id);
     } on ApiError catch (e) {
-      setState(() => _err = e.message);
+      setState(() {
+        _err = e.message;
+        if (e.data?['otp'] != null) {
+          _otp = true;
+          _o.clear();
+        }
+      });
     } catch (e) {
       setState(() => _err = '$e');
     } finally {
@@ -417,6 +423,18 @@ class _LoginState extends State<LoginPage> {
               decoration: InputDecoration(labelText: trn('Passwort'), border: OutlineInputBorder()),
               autofillHints: const [AutofillHints.password],
               onSubmitted: (_) => _go()),
+          if (_otp) ...[
+            const SizedBox(height: 12),
+            TextField(
+                controller: _o,
+                autofocus: true,
+                autocorrect: false,
+                keyboardType: TextInputType.visiblePassword,
+                maxLength: 20,
+                decoration: InputDecoration(labelText: trn('Code aus der Authenticator-App'), helperText: trn('Oder einer der Wiederherstellungscodes'), border: OutlineInputBorder()),
+                autofillHints: const [AutofillHints.oneTimeCode],
+                onSubmitted: (_) => _go()),
+          ],
           if (_err != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_err!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
           const SizedBox(height: 20),
           FilledButton(onPressed: _busy ? null : _go, child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Anmelden')),

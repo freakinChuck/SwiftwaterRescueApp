@@ -8,6 +8,19 @@ Il pulsante 👤 nell'intestazione del menu apre il tuo **profilo** con tutte le
 
 Nome, nome utente e i tuoi gruppi d'intervento. Qui cambi la tua **immagine del profilo** e la tua **password** ed **esci**. Le regole che una password deve soddisfare (predefinite: almeno 10 caratteri, né il tuo nome utente né una password comune) sono stabilite dalla tua organizzazione; il dialogo le mostra; se quella attuale non lo soddisfa, l'app ne chiede una nuova all'accesso. L'uscita cancella lo stato salvato sul dispositivo. Sotto **App connesse** vedi i dispositivi su cui l'app nativa è connessa con il tuo account e puoi disconnetterli. Quando cambi la password, tutti gli altri browser e app vengono disconnessi finché la casella **Disconnetti altri dispositivi e app** è spuntata. Dopo cinque password errate l'accesso è bloccato per 15 minuti. Un accesso non utilizzato per 90 giorni (app: 180 giorni, tranne con push) scade.
 
+### Autenticazione a due fattori {#zwei-faktor}
+
+Con l'**autenticazione a due fattori** (2FA), l'accesso richiede oltre alla password un codice di 6 cifre da un'app di autenticazione sul tuo telefono (per esempio Google Authenticator, Microsoft Authenticator, 2FAS, Aegis o 1Password). Chi conosce la tua password non può così entrare nel tuo account.
+
+1. Tocca **Configura 2FA** e inserisci la tua password.
+2. Scansiona il codice QR con l'app di autenticazione. Sul telefono stesso, **Apri nell'app** apre direttamente l'app; altrimenti inserisci la **chiave** a mano.
+3. Inserisci il codice mostrato dall'app e tocca **Attiva**.
+4. Conserva i **codici di recupero** in un luogo sicuro (stampati o in un gestore di password). Vengono mostrati solo ora. Ognuno vale una volta e sostituisce il codice quando non hai il telefono a portata di mano.
+
+Da quel momento ogni accesso (browser e app) chiede il codice. Un codice errato conta come una password errata. **Nuovi codici di recupero** ne crea di nuovi (i vecchi non valgono più), **Disattiva 2FA** torna alla sola password; entrambi richiedono la password e un codice. Nell'amministrazione trovi lo stesso nel menu dell'account sotto **Autenticazione a due fattori**.
+
+> ! Telefono perso e nessun codice di recupero? L'amministrazione può disattivare la tua autenticazione a due fattori.
+
 ## Allarme {#alarmierung}
 
 - **Disponibilità**: se al momento vieni allarmato (vedi sotto).

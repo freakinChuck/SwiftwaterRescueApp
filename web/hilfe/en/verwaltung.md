@@ -25,6 +25,7 @@ Create persons, change name and user roles, reset passwords and deactivate. With
 - **Delete** only exists for accounts that have never logged in and do not appear in any operation.
 - **Delete permanently** exists for all other accounts with the special right “Delete permanently” (see [Delete permanently](#endgueltig)).
 - You can only edit persons whose rights you all have yourself.
+- **Turn off 2FA** appears for people with [two-factor authentication](#profil/zwei-faktor), for example when someone has lost their phone and recovery codes. The person then logs in with the password only. Check first that the request really comes from them. The **2FA** column shows the status.
 
 ### User roles {#benutzerrollen}
 
@@ -51,6 +52,8 @@ Catalogue of skills (for example “Rescue swimmer”, “Boat operator”) with
 ### Password rules {#passwortregeln}
 
 Rules for new passwords: **minimum length** (default 10 characters), how many of the four **character types** (lowercase letters, uppercase letters, digits, special characters) must occur, whether the **user name** and **common passwords** are forbidden, and **own forbidden terms** (for example the name of the organisation) that must not appear anywhere in the password. They apply when changing your own password, when resetting and for new users; a new password must always differ from the current one. With **Check at sign-in**, a person whose password does not meet the rules must first set a new one at the next sign-in. The “Change password” dialog shows the rules in force.
+
+Below: whether people **may set up** [two-factor authentication](#profil/zwei-faktor) with an authenticator app (default yes) and how many have turned it on. When turned off, nobody can set it up anew; existing ones remain valid.
 
 ## Operation {#einsatz}
 

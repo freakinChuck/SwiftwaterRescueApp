@@ -21,6 +21,8 @@ Unter dem Knopf «Anmelden» findest du:
 
 Passwort vergessen? Die Verwaltung setzt es zurück. Du erhältst wieder ein erstes Passwort und setzt danach ein eigenes.
 
+Hast du die [Zwei-Faktor-Anmeldung](#profil/zwei-faktor) eingeschaltet, erscheint nach dem Passwort ein Feld für den Code aus der Authenticator-App. Hast du das Telefon nicht zur Hand, gib dort einen deiner Wiederherstellungscodes ein.
+
 ## Demo-Modus {#demo}
 
 Im Demo-Modus probierst du die Einsatz-App gefahrlos aus. Alles läuft nur in diesem Browser-Tab: Nichts wird auf dem Server gespeichert, niemand wird alarmiert, und deine echten Einsätze bleiben unberührt. Schliesst du den Tab, ist der Demo-Stand weg.

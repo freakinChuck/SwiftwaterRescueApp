@@ -56,6 +56,7 @@ dependencies:
   record: '>=7.1.2 <7.2.0' # 7.2.0 ist erst wenige Tage alt
   just_audio: ^0.10.6
   livekit_client: ^2.13.2
+  qr_flutter: ^4.1.0 # Zwei-Faktor-Anmeldung (Issue #284): QR-Code für die Authenticator-App
 
 dev_dependencies:
   flutter_test:

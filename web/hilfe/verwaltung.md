@@ -25,6 +25,7 @@ Personen anlegen, Name und Benutzerrollen ändern, Passwort zurücksetzen und de
 - **Löschen** gibt es nur für Konten, die sich noch nie angemeldet haben und in keinem Einsatz vorkommen.
 - **Endgültig löschen** gibt es für alle übrigen Konten mit dem Spezialrecht «Endgültig löschen» (siehe [Endgültig löschen](#endgueltig)).
 - Du kannst nur Personen bearbeiten, deren Rechte du selbst alle hast.
+- **2FA ausschalten** erscheint bei Personen mit [Zwei-Faktor-Anmeldung](#profil/zwei-faktor), etwa wenn jemand das Telefon und die Wiederherstellungscodes verloren hat. Die Person meldet sich danach nur mit dem Passwort an. Prüfe vorher, dass die Anfrage wirklich von ihr kommt. Die Spalte **2FA** zeigt den Stand.
 
 ### Benutzerrollen {#benutzerrollen}
 
@@ -51,6 +52,8 @@ Katalog der Fähigkeiten (zum Beispiel «Rettungsschwimmer», «Bootsführer») 
 ### Passwortregeln {#passwortregeln}
 
 Regeln für neue Passwörter: **Mindestlänge** (Standard 10 Zeichen), wie viele der vier **Zeichenarten** (Kleinbuchstaben, Grossbuchstaben, Ziffern, Sonderzeichen) vorkommen müssen, ob der **Benutzername** und **häufige Passwörter** verboten sind, und **eigene verbotene Begriffe** (zum Beispiel der Name der Organisation), die nirgends im Passwort vorkommen dürfen. Sie gelten beim Ändern des eigenen Passworts, beim Zurücksetzen und für neue Benutzer; ein neues Passwort muss sich immer vom bisherigen unterscheiden. Mit **Bei der Anmeldung prüfen** muss eine Person, deren Passwort die Regeln nicht erfüllt, bei der nächsten Anmeldung zuerst ein neues setzen. Der Dialog «Passwort ändern» zeigt die geltenden Regeln.
+
+Darunter: ob Personen die [Zwei-Faktor-Anmeldung](#profil/zwei-faktor) mit einer Authenticator-App **einrichten dürfen** (Standard ja) und wie viele sie eingeschaltet haben. Ausgeschaltet kann niemand sie neu einrichten; bestehende bleiben gültig.
 
 ## Einsatz {#einsatz}
 

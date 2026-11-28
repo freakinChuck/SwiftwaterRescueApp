@@ -66,7 +66,7 @@ const APPLOG_ROUTES = ['hydro/curve/calc' => ['hydro', 'Kennlinie einer Messstat
   'docs/cfg/save' => ['cfg', 'Einstellungen der Dokumentenablage gespeichert'], 'incident/doc/ext/save' => ['docs', 'Dokument für Externe freigegeben'], 'incident/doc/ext/remove' => ['docs', 'Freigabe für Externe zurückgenommen'],
   'concept/save' => ['cfg', 'Einsatzkonzept gespeichert'], 'concept/active' => ['cfg', 'Einsatzkonzept aktiviert bzw. deaktiviert'], 'concept/remove' => ['cfg', 'Einsatzkonzept gelöscht'], 'concepts/cfg/save' => ['cfg', 'Verhalten der Einsatzkonzepte gespeichert'],
   'incident/concept/load' => ['inc', 'Einsatzkonzept geladen'], 'incident/concept/remove' => ['inc', 'Einsatzkonzept entfernt'],
-  'logout' => ['auth', 'Abgemeldet'], 'me/password' => ['auth', 'Eigenes Passwort geändert'], 'me/testalarm' => ['push', 'Persönlicher Testalarm angefordert'], 'me/session/remove' => ['auth', 'App-Sitzung abgemeldet'],
+  'logout' => ['auth', 'Abgemeldet'], 'me/password' => ['auth', 'Eigenes Passwort geändert'], 'me/totp/enable' => ['auth', 'Zwei-Faktor-Anmeldung eingeschaltet'], 'me/totp/disable' => ['auth', 'Zwei-Faktor-Anmeldung ausgeschaltet'], 'me/totp/recovery' => ['auth', 'Neue Wiederherstellungscodes erzeugt'], 'user/totp/reset' => ['auth', 'Zwei-Faktor-Anmeldung einer Person ausgeschaltet'], 'me/testalarm' => ['push', 'Persönlicher Testalarm angefordert'], 'me/session/remove' => ['auth', 'App-Sitzung abgemeldet'],
   'user/save' => ['user', 'Benutzer gespeichert'], 'user/password' => ['user', 'Passwort zurückgesetzt'], 'user/active' => ['user', 'Benutzer aktiviert bzw. deaktiviert'], 'user/delete' => ['user', 'Benutzer gelöscht'],
   'skill/save' => ['user', 'Fähigkeit der Ausbildung gespeichert'], 'skill/remove' => ['user', 'Fähigkeit der Ausbildung entfernt'], 'skill/entry/save' => ['user', 'Ausbildung erfasst'], 'skill/entry/remove' => ['user', 'Ausbildung entfernt'],
   'urole/save' => ['user', 'Benutzerrolle gespeichert'], 'urole/remove' => ['user', 'Benutzerrolle entfernt'], 'group/save' => ['user', 'Einsatzgruppe gespeichert'], 'group/delete' => ['user', 'Einsatzgruppe gelöscht'],
@@ -275,6 +275,9 @@ try { $db->exec("ALTER TABLE skills ADD COLUMN req_grp TEXT NULL"); } catch (Thr
 try { $db->exec("ALTER TABLE users ADD COLUMN purged INT DEFAULT 0"); } catch (Throwable $e) {}
 try { $db->exec("ALTER TABLE users ADD COLUMN test_alarm TEXT NULL"); } catch (Throwable $e) {}
 try { $db->exec("ALTER TABLE users ADD COLUMN pw_weak INTEGER NOT NULL DEFAULT 0"); } catch (Throwable $e) {} // Issue #268: Passwort erfüllt die Regeln nicht (bei der Anmeldung erkannt), must_change mit eigenem Hinweis
+// Issue #284: Zwei-Faktor-Anmeldung mit einer TOTP-App (RFC 6238). totp_secret = Schlüssel (Base32), solange eingeschaltet; totp_new = «Schlüssel|Zeitpunkt» beim Einrichten,
+// bis der erste Code bestätigt ist; totp_step = zuletzt verwendeter Zeitschritt (jeder Code gilt nur einmal); totp_rec = SHA-256 der unverbrauchten Wiederherstellungscodes (JSON)
+foreach (['totp_secret TEXT NULL', 'totp_new TEXT NULL', 'totp_at BIGINT NULL', 'totp_step BIGINT NULL', 'totp_rec TEXT NULL'] as $c) { try { $db->exec("ALTER TABLE users ADD COLUMN $c"); } catch (Throwable $e) {} }
 try { $db->exec("ALTER TABLE users ADD COLUMN lang TEXT NULL"); } catch (Throwable $e) {} // Mehrsprachigkeit (Issue #66): eigene Wahl, NULL = automatisch
 try { $db->exec("ALTER TABLE users ADD COLUMN lang_ui TEXT NULL"); } catch (Throwable $e) {} // zuletzt angezeigte Sprache (Header X-Lang), für Push // persönlicher Testalarm (Issue #218): JSON {id, lvl, at} // endgültig gelöscht (Issue #211): Zeile ohne Personendaten, damit Einsatzdaten gültig bleiben
 try { $db->exec("ALTER TABLE users ADD COLUMN token_seen BIGINT NULL"); } catch (Throwable $e) {} // Issue #270: letzte Verwendung des Browser-Tokens (Ablauf nach TOKEN_IDLE_S)
@@ -463,7 +466,7 @@ function sndApns($k) { return $k && $k !== 'system' && preg_match('/^[a-z0-9_]{1
 const ALARM_LEVELS = ['crit' => ['Kritisch', 'Vollbild-Alarm mit Dauerton und Vibration, Push bleibt stehen, bis man ihn antippt'], 'high' => ['Hoch', 'Vollbild-Alarm mit einmaligem Ton, Push bleibt stehen, bis man ihn antippt'], 'normal' => ['Normal', 'Hinweis mit kurzem Ton, normaler Push'], 'low' => ['Leise', 'Hinweis ohne Ton und Vibration, stiller Push'], 'none' => ['Keine', 'Kein Alarm und kein Push, der Einsatz erscheint nur in der App']];
 // Einstellungen (settings/save) und das Recht, das sie ändern darf
 const SETTING_PERMS = ['lang' => 'cfg_func', 'msg_no_role' => 'cfg_inc', 'msg_read_all' => 'cfg_inc', 'features' => 'cfg_func', 'air_kinds' => 'cfg_map', 'rd_speeds' => 'cfg_func', 'nav_off' => 'cfg_func', 'nav_default' => 'cfg_func', 'sym' => 'cfg_inc',
-  'coord_sys' => 'cfg_map', 'speed_unit' => 'cfg_map', 'place_near_km' => 'cfg_map', 'overpass_ttl' => 'cfg_map', 'overpass_urls' => 'cfg_map', 'overpass_off' => 'cfg_map', 'overpass_on' => 'cfg_map', 'air' => 'cfg_map', 'my_runs' => 'cfg_my', 'my_btns' => 'cfg_my', 'legal' => 'legal', 'ai' => 'cfg_ai', 'hydro' => 'cfg_map', 'flow' => 'cfg_map', 'postgis' => 'cfg_map', 'pgapi' => 'cfg_map', 'water_order' => 'cfg_map', 'maps' => 'cfg_map', 'map_kinds' => 'cfg_map', 'applog_days' => 'applog', 'app_min' => 'versions', 'beacon' => 'cfg_map', 'phone' => 'cfg_func', 'sos' => 'cfg_func', 'snd_default' => 'cfg_inc', 'pw_rules' => 'users']; // ai: eigene Route ai/cfg/save (Prüfung aiIn), settings/save lehnt es ab
+  'coord_sys' => 'cfg_map', 'speed_unit' => 'cfg_map', 'place_near_km' => 'cfg_map', 'overpass_ttl' => 'cfg_map', 'overpass_urls' => 'cfg_map', 'overpass_off' => 'cfg_map', 'overpass_on' => 'cfg_map', 'air' => 'cfg_map', 'my_runs' => 'cfg_my', 'my_btns' => 'cfg_my', 'legal' => 'legal', 'ai' => 'cfg_ai', 'hydro' => 'cfg_map', 'flow' => 'cfg_map', 'postgis' => 'cfg_map', 'pgapi' => 'cfg_map', 'water_order' => 'cfg_map', 'maps' => 'cfg_map', 'map_kinds' => 'cfg_map', 'applog_days' => 'applog', 'app_min' => 'versions', 'beacon' => 'cfg_map', 'phone' => 'cfg_func', 'sos' => 'cfg_func', 'snd_default' => 'cfg_inc', 'pw_rules' => 'users', 'totp' => 'users']; // ai: eigene Route ai/cfg/save (Prüfung aiIn), settings/save lehnt es ab
 /* ---------- After Action Review (Issue #55) ---------- */
 // Felder frei definierbar (Einstellung aar_cfg: Titel, Organisation, mitgelieferte Abschnitte, Felder), Werte je Einsatz in der Tabelle aar (JSON je Feld-ID).
 // Das Dokument (Word/PDF) entsteht im Browser (admin.html, aarModel); der Server liefert nur die Daten. Logo als PNG-/JPEG-Data-URL in der Einstellung aar_logo.
@@ -1580,6 +1583,39 @@ function loginGuard($keys) { if ($w = loginWait($keys)) { header('Retry-After: '
 function loginFail($keys) { global $db; $s = $db->prepare("INSERT INTO login_fail(k,at) VALUES(?,?)"); foreach (array_keys($keys) as $k) $s->execute([$k, time()]);
   $db->prepare("DELETE FROM login_fail WHERE at<?")->execute([time() - 86400]); }
 function loginClear($k) { global $db; $db->prepare("DELETE FROM login_fail WHERE k=?")->execute([$k]); }
+// Zwei-Faktor-Anmeldung (Issue #284): TOTP nach RFC 6238 (SHA-1, 6 Ziffern, 30 s, wie Google Authenticator, Microsoft Authenticator, Aegis, 1Password …), ohne Bibliothek.
+// Einstellung totp {on}: on 0 = niemand kann sie neu einrichten (eingerichtete gelten weiter). Codes ±1 Zeitschritt, jeder höchstens einmal (totp_step).
+// Wiederherstellungscodes: TOTP_REC_N Stück, je einmal verwendbar, an Stelle des Codes bei der Anmeldung; Verwaltung (Recht users) kann die 2FA einer Person ausschalten (user/totp/reset).
+const TOTP_STEP = 30; const TOTP_REC_N = 10; const TOTP_SETUP_S = 900; const TOTP_B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function b32enc($b) { $bits = ''; foreach (str_split($b) as $c) $bits .= str_pad(decbin(ord($c)), 8, '0', STR_PAD_LEFT);
+  $o = ''; foreach (str_split($bits, 5) as $x) $o .= TOTP_B32[bindec(str_pad($x, 5, '0'))]; return $o; }
+function b32dec($s) { $s = strtoupper(preg_replace('/[^A-Za-z2-7]/', '', (string)$s)); if ($s === '') return ''; $bits = '';
+  foreach (str_split($s) as $c) $bits .= str_pad(decbin(strpos(TOTP_B32, $c)), 5, '0', STR_PAD_LEFT);
+  $o = ''; foreach (str_split($bits, 8) as $x) if (strlen($x) === 8) $o .= chr(bindec($x)); return $o; }
+function totpAt($key, $step) { $h = hash_hmac('sha1', pack('N*', $step >> 32, $step & 0xffffffff), $key, true); $o = ord($h[19]) & 15;
+  $n = (((ord($h[$o]) & 0x7f) << 24) | (ord($h[$o + 1]) << 16) | (ord($h[$o + 2]) << 8) | ord($h[$o + 3])) % 1000000; return str_pad((string)$n, 6, '0', STR_PAD_LEFT); }
+// Zeitschritt des passenden Codes (> $last), 0 = falsch
+function totpMatch($sec, $code, $last = 0) { $code = preg_replace('/\D/', '', (string)$code); if (strlen($code) !== 6 || (string)$sec === '') return 0;
+  $k = b32dec($sec); $t = intdiv(time(), TOTP_STEP); $hit = 0;
+  for ($d = -1; $d <= 1; $d++) { $st = $t + $d; if (hash_equals(totpAt($k, $st), $code) && $st > (int)$last) $hit = $st; } return $hit; }
+function totpRecNorm($c) { return strtolower(preg_replace('/[^A-Za-z0-9]/', '', (string)$c)); }
+function totpRecNew() { $al = 'abcdefghjkmnpqrstuvwxyz23456789'; $r = [];
+  for ($i = 0; $i < TOTP_REC_N; $i++) { $x = ''; for ($j = 0; $j < 10; $j++) $x .= $al[random_int(0, strlen($al) - 1)]; $r[] = substr($x, 0, 5) . '-' . substr($x, 5); } return $r; }
+function totpRecJson($cs) { return json_encode(array_map(fn($c) => hash('sha256', totpRecNorm($c)), $cs)); }
+// Code oder Wiederherstellungscode der Person $u (Zeile aus users) prüfen und verbrauchen: 'totp' | 'rec' | null (falsch oder schon verwendet)
+function totpUse($u, $code) { global $db; $id = (int)$u['id'];
+  if ($st = totpMatch($u['totp_secret'], $code, (int)($u['totp_step'] ?? 0))) { $s = $db->prepare("UPDATE users SET totp_step=? WHERE id=? AND COALESCE(totp_step,0)<?"); $s->execute([$st, $id, $st]); return $s->rowCount() ? 'totp' : null; }
+  $n = totpRecNorm($code); if (strlen($n) !== 10) return null; $h = hash('sha256', $n); $l = json_decode((string)($u['totp_rec'] ?? ''), true) ?: [];
+  $i = array_search($h, $l, true); if ($i === false) return null; array_splice($l, $i, 1);
+  $s = $db->prepare("UPDATE users SET totp_rec=? WHERE id=? AND totp_rec=?"); $s->execute([json_encode($l), $id, $u['totp_rec']]);
+  if (!$s->rowCount()) return null; alog('warn', 'auth', 'Wiederherstellungscode verwendet', ['left' => count($l)]); return 'rec'; }
+function totpCfg() { $c = json_decode((string)setting('totp', ''), true); return ['on' => is_array($c) && isset($c['on']) && !$c['on'] ? 0 : 1]; }
+// Stand der eigenen 2FA (me.totp): on, at = eingeschaltet seit, rec = verbleibende Wiederherstellungscodes, allowed = darf neu einrichten
+function totpMe($id) { global $db; $s = $db->prepare("SELECT totp_secret,totp_at,totp_rec FROM users WHERE id=?"); $s->execute([$id]); $u = $s->fetch() ?: []; $s->closeCursor(); $on = (string)($u['totp_secret'] ?? '') !== '';
+  return ['on' => $on ? 1 : 0, 'at' => $on ? (int)$u['totp_at'] : null, 'rec' => $on ? count(json_decode((string)$u['totp_rec'], true) ?: []) : 0, 'allowed' => totpCfg()['on']]; }
+// Bezeichnung in der App: Organisation, sonst Host; Konto = Benutzername
+function totpUri($sec, $un) { $is = orgInfo()['name'] ?: (string)($_SERVER['HTTP_HOST'] ?? 'Swiftwater Rescue'); $is = str_replace(':', ' ', $is);
+  return 'otpauth://totp/' . rawurlencode($is) . ':' . rawurlencode($un) . '?secret=' . $sec . '&issuer=' . rawurlencode($is) . '&algorithm=SHA1&digits=6&period=' . TOTP_STEP; }
 // Passwortregeln (Issue #268), Konstanten vor der Route login (pwWeak steht bei den Benutzerfunktionen); einstellbar in pw_rules (Verwaltung → Personen → «Passwortregeln», Recht users)
 // min = Mindestlänge, user = nicht der Benutzername, common = nicht in PW_COMMON, classes = so viele der vier Zeichenarten (0 = keine Vorgabe), login = bei der Anmeldung prüfen, words = eigene verbotene Begriffe (Teil des Passworts)
 const PW_DEFAULT = ['min' => 10, 'user' => 1, 'common' => 1, 'classes' => 0, 'login' => 1, 'words' => []];
@@ -1599,6 +1635,10 @@ if ($route === 'login') {
   $st = $db->prepare("SELECT * FROM users WHERE username=? AND active=1"); $st->execute([(string)($in['username'] ?? '')]);
   $u = $st->fetch(); $pwOk = password_verify((string)($in['password'] ?? ''), $u ? (string)$u['pass_hash'] : LOGIN_DUMMY) && $u;
   if (!$pwOk) { loginFail($lk); alog('warn', 'auth', 'Anmeldung fehlgeschlagen', ['username' => mb_substr((string)($in['username'] ?? ''), 0, 60), 'known' => $u ? 1 : 0]); fail('Benutzername oder Passwort falsch', 401); }
+  // Issue #284: mit Zwei-Faktor-Anmeldung zusätzlich der Code (otp) bzw. ein Wiederherstellungscode; ohne otp 401 mit otp 1, das Gerät fragt nach dem Code
+  if ((string)($u['totp_secret'] ?? '') !== '') { $oc = trim((string)($in['otp'] ?? ''));
+    if ($oc === '') out(['error' => 'Bitte den Code aus der Authenticator-App eingeben', 'otp' => 1], 401);
+    if (!totpUse($u, $oc)) { loginFail($lk); alog('warn', 'auth', 'Anmeldung fehlgeschlagen (Code der Zwei-Faktor-Anmeldung)', ['username' => mb_substr((string)$u['username'], 0, 60)]); out(['error' => 'Der Code ist falsch oder abgelaufen', 'otp' => 1], 401); } }
   loginClear(array_key_first($lk));
   $db->prepare("DELETE FROM push_native WHERE session_id IN (SELECT id FROM sessions WHERE user_id=? AND last_seen<?)")->execute([$u['id'], time() - SESS_IDLE_S]); // abgelaufene Sitzungen aufräumen (Issue #270)
   $weak = pwCfg()['login'] && pwWeak((string)$in['password'], $u['username']) !== null; // Issue #268: Passwort erfüllt die Regeln nicht = zuerst ein neues setzen
@@ -3546,7 +3586,7 @@ if ($route === 'incident/location' && ($inc = activeIncident()) && ($p = part($i
 // Jeder Auszug steht im Verlauf (Einstellung dsar_hist, höchstens DSAR_HIST) und im Applikationslog, ohne Inhalte.
 const DSAR_HIST = 200;
 const DSAR_SECRET = ['ai_key', 'mail_in_key', 'mail_in_pass', 'pgapi_key', 'postgis_pass', 'vapid', 'voice_lk_secret', 'voice_tr_key']; // Einstellungen: Wert wird nie ausgegeben
-const DSAR_HIDE = ['users' => ['pass_hash', 'token'], 'sessions' => ['token'], 'push_subs' => ['endpoint', 'p256dh', 'auth'], 'push_native' => ['token'], 'voice_guests' => ['token'], 'incidents' => ['public_token'], 'ex_plans' => ['public_token'], 'fed_partners' => ['secret'], 'doc_ext' => ['token']];
+const DSAR_HIDE = ['users' => ['pass_hash', 'token', 'totp_secret', 'totp_new', 'totp_rec'], 'sessions' => ['token'], 'push_subs' => ['endpoint', 'p256dh', 'auth'], 'push_native' => ['token'], 'voice_guests' => ['token'], 'incidents' => ['public_token'], 'ex_plans' => ['public_token'], 'fed_partners' => ['secret'], 'doc_ext' => ['token']];
 // Tabellen des Datenexports: Tabelle => [Bezeichnung, Sortierung]. Neue Tabellen hier aufnehmen (sonst fehlen sie im Export). Nicht dabei: ai_cache (Zwischenspeicher der AI-Antworten),
 // veh_cand (Zwischenstand des automatischen Verbunds), aar_arch_part (gesicherte PDFs, als eigene Dateien über dsar/file).
 const DSAR_TABLES = ['users' => ['Personen', 'id'], 'uroles' => ['Benutzerrollen', 'id'], 'user_uroles' => ['Zuweisung der Benutzerrollen', 'user_id,urole_id'], 'sessions' => ['Gerätesitzungen', 'id'],
@@ -3728,7 +3768,7 @@ function purgeDo($k, $id, $name) {
       foreach ($s->fetchAll() as $x) $db->prepare("UPDATE $t SET $col=? WHERE id=?")->execute([str_replace($name, $gn, (string)$x[$col]), $x['id']]); }
     try { $db->prepare("UPDATE app_log SET user_id=NULL WHERE user_id=?")->execute([$id]); } catch (Throwable $e) {}
     foreach ($db->query("SELECT id,refs FROM concept_items WHERE kind='post'")->fetchAll() as $x) { $rf = json_decode((string)$x['refs'], true) ?: []; if (in_array($id, idsIn($rf['users'] ?? []), true)) { $rf['users'] = array_values(array_diff(idsIn($rf['users']), [$id])); $db->prepare("UPDATE concept_items SET refs=? WHERE id=?")->execute([json_encode($rf), $x['id']]); } } // Zuteilung in Einsatzkonzepten (Issue #260)
-    $db->prepare("UPDATE users SET name=?, username=?, pass_hash='', token=NULL, photo=NULL, phone=NULL, active=0, must_change=0, purged=1 WHERE id=?")->execute([$gn, '#geloescht-' . $id, $id]);
+    $db->prepare("UPDATE users SET name=?, username=?, pass_hash='', token=NULL, photo=NULL, phone=NULL, totp_secret=NULL, totp_new=NULL, totp_rec=NULL, active=0, must_change=0, purged=1 WHERE id=?")->execute([$gn, '#geloescht-' . $id, $id]);
     if (!adminCount()) { $db->rollBack(); fail('Mindestens eine aktive Person muss die Rolle Systemadministrator behalten'); }
   } elseif ($k === 'mode') { $db->prepare("DELETE FROM modes WHERE id=?")->execute([$id]);
   } elseif ($k === 'role') {
@@ -3775,7 +3815,7 @@ docRoute($route); // Dokumentenablage (Issue #229), beendet die Anfrage bei eige
 wtRoute($route); // Wasserzeit (Issue #241), ebenso
 ccRoute($route); // Einsatzkonzepte (Issue #260)
 switch ($route) {
- case 'me': out(['me' => $me + mapsFor(null) + ['lang_default' => langDefault(), 'langs' => LANGS, 'phone_cfg' => phoneCfg(), 'coord_default' => setting('coord_sys', 'lv95'), 'speed_default' => speedDefault(), 'rd_speeds' => rdSpeeds(), 'kinds' => kindsPub(), 'nav_apps' => navApps(), 'nav_default' => navDefault(), 'symbols' => symActive(), 'sym_free' => symCfg()['free'], 'sym_sets' => array_map(fn($x) => $x[0], SYM_SETS), 'features' => featuresAll(), 'my_runs' => myRuns(), 'groups' => myGroups(), 'absent' => absNow($uid)[$uid] ?? null, 'ai' => aiMe(), 'org' => legalCfg()['org'], 'org_info' => orgInfo(), 'session' => $sid ? 1 : 0, 'version' => verPub(), 'app_min' => appMin(), 'beacon_cfg' => beaconMe(), 'skills' => skillSum($uid), 'docs' => docMe(), 'docs_cfg' => docCfgPub(), 'wt' => wtMe($uid), 'sos_cfg' => sosCfgPub(), 'pw_rules' => pwPub()]]); // skills: Ausbildung (Issue #117), Anzahl abgelaufen/bald/fehlende Pflicht // org: Name der Organisation, damit die native App das Backend benennen kann (Issue #108); session 1 = Gerätesitzung // ai: AI-Assistent je Funktion (Issue #111) // my_runs: Meine Einsätze (Issue #61); coord_sys null = Standard der Verwaltung; rd_speeds für das Werkzeug Flussdistanz; kinds: Einsatztypen für «… starten»; features je Einsatztyp für die Flussdistanz ohne Einsatz
+ case 'me': out(['me' => $me + mapsFor(null) + ['lang_default' => langDefault(), 'langs' => LANGS, 'phone_cfg' => phoneCfg(), 'coord_default' => setting('coord_sys', 'lv95'), 'speed_default' => speedDefault(), 'rd_speeds' => rdSpeeds(), 'kinds' => kindsPub(), 'nav_apps' => navApps(), 'nav_default' => navDefault(), 'symbols' => symActive(), 'sym_free' => symCfg()['free'], 'sym_sets' => array_map(fn($x) => $x[0], SYM_SETS), 'features' => featuresAll(), 'my_runs' => myRuns(), 'groups' => myGroups(), 'absent' => absNow($uid)[$uid] ?? null, 'ai' => aiMe(), 'org' => legalCfg()['org'], 'org_info' => orgInfo(), 'session' => $sid ? 1 : 0, 'version' => verPub(), 'app_min' => appMin(), 'beacon_cfg' => beaconMe(), 'skills' => skillSum($uid), 'docs' => docMe(), 'docs_cfg' => docCfgPub(), 'wt' => wtMe($uid), 'sos_cfg' => sosCfgPub(), 'pw_rules' => pwPub(), 'totp' => totpMe($uid)]]); // skills: Ausbildung (Issue #117), Anzahl abgelaufen/bald/fehlende Pflicht // org: Name der Organisation, damit die native App das Backend benennen kann (Issue #108); session 1 = Gerätesitzung // ai: AI-Assistent je Funktion (Issue #111) // my_runs: Meine Einsätze (Issue #61); coord_sys null = Standard der Verwaltung; rd_speeds für das Werkzeug Flussdistanz; kinds: Einsatztypen für «… starten»; features je Einsatztyp für die Flussdistanz ohne Einsatz
  case 'roles': out(array_map(fn($r) => ints($r, ['id', 'is_lead', 'is_post', 'can_message', 'can_voice', 'sec']), $db->query("SELECT id,name,color,is_lead,is_post,can_message,can_voice,sec FROM roles WHERE active=1 ORDER BY id")->fetchAll())); // sec: Spezialrolle für Sekundäreinsätze (Issue #164)
  case 'modes': // alle, auch deaktivierte (für die Anzeige bestehender Teilnahmen); sec: Einrückoption für Sekundäreinsätze (Issue #164)
   out(array_map(fn($r) => ints($r, ['id', 'share_location', 'active', 'lead_rights', 'counts', 'sec']), $db->query("SELECT id,code,name,share_location,active,lead_rights,counts,sec FROM modes ORDER BY id")->fetchAll()));
@@ -5290,6 +5330,34 @@ switch ($route) {
     if ($sid) { $db->prepare("UPDATE users SET token=NULL WHERE id=?")->execute([$uid]); $db->prepare("DELETE FROM push_native WHERE user_id=? AND session_id IS NULL")->execute([$uid]); }
     $db->prepare("DELETE FROM push_subs WHERE user_id=?")->execute([$uid]); }
   out(['ok' => true, 'others' => $n]);
+ /* ---------- Zwei-Faktor-Anmeldung (Issue #284) ---------- */
+ // Einrichten in zwei Schritten: setup (Passwort) erzeugt einen Schlüssel für die App, enable (erster Code) schaltet ein und liefert die Wiederherstellungscodes einmal.
+ // Ausschalten und neue Wiederherstellungscodes mit Passwort und Code (bzw. Wiederherstellungscode). Falsche Passwörter und Codes zählen wie bei me/password (p:<User-ID>).
+ case 'me/totp': out(totpMe($uid));
+ case 'me/totp/setup': case 'me/totp/disable': case 'me/totp/recovery':
+  $pk = ['p:' . $uid => LOGIN_MAX_U]; loginGuard($pk);
+  $s = $db->prepare("SELECT id,pass_hash,totp_secret,totp_step,totp_rec FROM users WHERE id=?"); $s->execute([$uid]); $u = $s->fetch(); $s->closeCursor();
+  if (!password_verify((string)($in['password'] ?? ''), (string)$u['pass_hash'])) { loginFail($pk); fail('Das Passwort ist falsch', 403); }
+  $on = (string)($u['totp_secret'] ?? '') !== '';
+  if ($route === 'me/totp/setup') { if ($on) fail('Die Zwei-Faktor-Anmeldung ist schon eingeschaltet', 409); if (!totpCfg()['on']) fail('Die Verwaltung hat das Einrichten der Zwei-Faktor-Anmeldung ausgeschaltet', 403);
+    loginClear('p:' . $uid); $sec = b32enc(random_bytes(20));
+    $db->prepare("UPDATE users SET totp_new=? WHERE id=?")->execute([$sec . '|' . $now, $uid]);
+    out(['secret' => trim(chunk_split($sec, 4, ' ')), 'uri' => totpUri($sec, $me['username'])]); }
+  if (!$on) fail('Die Zwei-Faktor-Anmeldung ist nicht eingeschaltet', 409);
+  if (!totpUse($u, $in['code'] ?? '')) { loginFail($pk); fail('Der Code ist falsch oder abgelaufen', 403); }
+  loginClear('p:' . $uid);
+  if ($route === 'me/totp/disable') { $db->prepare("UPDATE users SET totp_secret=NULL, totp_new=NULL, totp_at=NULL, totp_step=NULL, totp_rec=NULL WHERE id=?")->execute([$uid]); out(['ok' => 1]); }
+  $rc = totpRecNew(); $db->prepare("UPDATE users SET totp_rec=? WHERE id=?")->execute([totpRecJson($rc), $uid]); out(['ok' => 1, 'codes' => $rc]);
+ case 'me/totp/enable': // code = erster Code aus der App, höchstens TOTP_SETUP_S nach setup
+  $pk = ['p:' . $uid => LOGIN_MAX_U]; loginGuard($pk);
+  $s = $db->prepare("SELECT totp_secret,totp_new FROM users WHERE id=?"); $s->execute([$uid]); $u = $s->fetch(); $s->closeCursor();
+  if ((string)($u['totp_secret'] ?? '') !== '') fail('Die Zwei-Faktor-Anmeldung ist schon eingeschaltet', 409);
+  [$sec, $t0] = array_pad(explode('|', (string)($u['totp_new'] ?? '')), 2, 0);
+  if ($sec === '' || (int)$t0 < $now - TOTP_SETUP_S) fail('Die Einrichtung ist abgelaufen, bitte neu beginnen', 409);
+  if (!($st = totpMatch($sec, $in['code'] ?? ''))) { loginFail($pk); fail('Der Code ist falsch. Stimmt die Uhrzeit des Geräts?', 403); }
+  loginClear('p:' . $uid); $rc = totpRecNew();
+  $db->prepare("UPDATE users SET totp_secret=?, totp_new=NULL, totp_at=?, totp_step=?, totp_rec=? WHERE id=?")->execute([$sec, $now, $st, totpRecJson($rc), $uid]);
+  out(['ok' => 1, 'codes' => $rc]);
  case 'me/testalarm': // persönlicher Testalarm (Issue #218): lvl crit|high|normal|low, nach 30 Sekunden an die Person selbst; '' = abbrechen
   $l = (string)($in['lvl'] ?? '');
   if ($l === '') { $db->prepare("UPDATE users SET test_alarm=NULL WHERE id=?")->execute([$uid]); out(['ok' => 1]); }
@@ -5341,7 +5409,7 @@ switch ($route) {
   $ug = []; foreach ($db->query("SELECT m.user_id,m.group_id FROM inc_group_members m JOIN inc_groups g ON g.id=m.group_id WHERE g.active=1 ORDER BY g.pos, g.name")->fetchAll() as $x) $ug[(int)$x['user_id']][] = (int)$x['group_id']; // Einsatzgruppen (Issue #90)
   $an = absNow(); // laufende Abwesenheit (Issue #91)
   $used = usersUsed(); // deletable = nie angemeldet, in keinen Daten, nicht man selbst (Issue #63)
-  out(array_map(fn($r) => ints($r, ['id', 'active', 'exercise_mode', 'must_change', 'last_login']) + ['uroles' => $ur[(int)$r['id']] ?? [], 'groups' => $ug[(int)$r['id']] ?? [], 'absent' => $an[(int)$r['id']] ?? null, 'editable' => ($e = userEditable((int)$r['id'])) ? 1 : 0, 'deletable' => $e && $r['last_login'] === null && !isset($used[(int)$r['id']]) && (int)$r['id'] !== $uid ? 1 : 0], $db->query("SELECT id,username,name,photo,phone,wt_suit,active,exercise_mode,must_change,last_login FROM users WHERE COALESCE(purged,0)=0 ORDER BY active DESC, name")->fetchAll())); // photo: Profilbild für die Benutzerliste (kleine Data-URL)
+  out(array_map(fn($r) => ints($r, ['id', 'active', 'exercise_mode', 'must_change', 'last_login']) + ['uroles' => $ur[(int)$r['id']] ?? [], 'groups' => $ug[(int)$r['id']] ?? [], 'absent' => $an[(int)$r['id']] ?? null, 'totp' => (int)$r['totp'], 'editable' => ($e = userEditable((int)$r['id'])) ? 1 : 0, 'deletable' => $e && $r['last_login'] === null && !isset($used[(int)$r['id']]) && (int)$r['id'] !== $uid ? 1 : 0], $db->query("SELECT id,username,name,photo,phone,wt_suit,active,exercise_mode,must_change,last_login,CASE WHEN totp_secret IS NULL THEN 0 ELSE 1 END totp FROM users WHERE COALESCE(purged,0)=0 ORDER BY active DESC, name")->fetchAll())); // photo: Profilbild für die Benutzerliste (kleine Data-URL)
  case 'user/save': need('users'); // anlegen oder Name/Benutzerrollen ändern: uroles = Liste der Rollen-IDs (nicht übergeben = unverändert)
   $nm = trim($in['name'] ?? ''); $id = (int)($in['id'] ?? 0);
   if ($id) needUserEditable($id);
@@ -5372,7 +5440,7 @@ switch ($route) {
     $db->commit();
   }
   out(['ok' => true, 'id' => $id]);
- case 'pw/cfg': need('users'); out(['pw' => pwCfg(), 'def' => PW_DEFAULT, 'num' => PW_NUM, 'words_max' => PW_WORDS_MAX]); // Passwortregeln (Issue #268), gespeichert über settings/save mit pw_rules
+ case 'pw/cfg': need('users'); out(['pw' => pwCfg(), 'def' => PW_DEFAULT, 'num' => PW_NUM, 'words_max' => PW_WORDS_MAX, 'totp' => totpCfg(), 'totp_n' => (int)$db->query("SELECT COUNT(*) FROM users WHERE active=1 AND totp_secret IS NOT NULL AND COALESCE(purged,0)=0")->fetchColumn()]); // totp: Zwei-Faktor-Anmeldung (Issue #284), totp_n = aktive Personen mit 2FA // Passwortregeln (Issue #268), gespeichert über settings/save mit pw_rules
  case 'user/password': need('users'); // zurücksetzen: Person wird abgemeldet und muss bei der nächsten Anmeldung ein eigenes Passwort setzen
   $id = (int)($in['id'] ?? 0);
   if ($id === $uid) fail('Das eigene Passwort bitte über «Passwort ändern» setzen');
@@ -5383,6 +5451,12 @@ switch ($route) {
   foreach (['sessions', 'push_native'] as $t) $db->prepare("DELETE FROM $t WHERE user_id=?")->execute([$id]); // auch die Apps abmelden (Issue #108)
   if (!$s->rowCount()) fail('Benutzer nicht gefunden', 404);
   out(['ok' => true]);
+ case 'user/totp/reset': need('users'); // id; schaltet die Zwei-Faktor-Anmeldung einer Person aus (z. B. Telefon verloren), die Person meldet sich danach nur mit dem Passwort an
+  $id = (int)($in['id'] ?? 0); if ($id === $uid) fail('Die eigene Zwei-Faktor-Anmeldung bitte im Profil ausschalten');
+  needUserEditable($id);
+  $s = $db->prepare("UPDATE users SET totp_secret=NULL, totp_new=NULL, totp_at=NULL, totp_step=NULL, totp_rec=NULL WHERE id=? AND totp_secret IS NOT NULL"); $s->execute([$id]);
+  if (!$s->rowCount()) fail('Diese Person hat keine Zwei-Faktor-Anmeldung eingeschaltet', 409);
+  out(['ok' => 1]);
  case 'user/delete': need('users'); // nur Personen, die sich nie angemeldet haben und in keinen Daten vorkommen; sonst deaktivieren
   $id = (int)($in['id'] ?? 0);
   if ($id === $uid) fail('Das eigene Konto kann nicht gelöscht werden');
@@ -5640,6 +5714,7 @@ switch ($route) {
   if (isset($in['pw_rules'])) { $v = (array)$in['pw_rules']; // Passwortregeln (Issue #268)
     foreach (PW_NUM as $k => [$lo, $hi]) if (isset($v[$k]) && (!is_numeric($v[$k]) || (int)$v[$k] < $lo || (int)$v[$k] > $hi)) fail($k === 'min' ? "Mindestlänge: $lo bis $hi Zeichen" : "Zeichenarten: $lo bis $hi");
     setSetting('pw_rules', json_encode(pwIn(array_merge(pwCfg(), $v)), JSON_UNESCAPED_UNICODE)); }
+  if (isset($in['totp'])) setSetting('totp', json_encode(['on' => empty(((array)$in['totp'])['on']) ? 0 : 1])); // Zwei-Faktor-Anmeldung (Issue #284): on = Personen können sie einrichten
   if (isset($in['app_min'])) { $v = trim((string)$in['app_min']); if ($v !== '' && !preg_match(VER_RX, $v)) fail('Mindestversion: z. B. 0.4.0, leer = kein Hinweis'); setSetting('app_min', $v); } // Mindestversion der App (Issue #175)
   if (isset($in['applog_days'])) { // Aufbewahrung des Applikationslogs in Tagen (Issue #139)
     if (!is_numeric($in['applog_days']) || (int)$in['applog_days'] < 1 || (int)$in['applog_days'] > 365) fail('Aufbewahrung: 1 bis 365 Tage');

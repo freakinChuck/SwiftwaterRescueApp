@@ -21,6 +21,8 @@ Sotto il pulsante «Accedi» trovi:
 
 Password dimenticata? L'amministrazione la reimposta. Ricevi di nuovo una prima password e poi ne imposti una tua.
 
+Se hai attivato l'[autenticazione a due fattori](#profil/zwei-faktor), dopo la password compare un campo per il codice dell'app di autenticazione. Se non hai il telefono a portata di mano, inserisci lì uno dei tuoi codici di recupero.
+
 ## Modalità demo {#demo}
 
 In modalità demo provi l'app d'intervento senza rischi. Tutto avviene solo in questa scheda del browser: nulla viene salvato sul server, nessuno viene allarmato e i tuoi interventi reali restano intatti. Se chiudi la scheda, lo stato della demo sparisce.

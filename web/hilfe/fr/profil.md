@@ -8,6 +8,19 @@ Le bouton 👤 dans l'en-tête du menu ouvre votre **profil** avec tous les rég
 
 Nom, nom d'utilisateur et vos groupes d'intervention. Ici, vous changez votre **photo de profil** et votre **mot de passe** et vous vous **déconnectez**. Les règles qu'un mot de passe doit respecter (par défaut : au moins 10 caractères, ni votre nom d'utilisateur ni un mot de passe courant) sont fixées par votre organisation ; la boîte de dialogue les affiche ; si l'actuel ne remplit pas ces conditions, l'app en demande un nouveau à la connexion. La déconnexion efface l'état enregistré sur l'appareil. Sous **Apps connectées**, vous voyez les appareils sur lesquels l'app native est connectée avec votre compte et pouvez les déconnecter. Lorsque vous changez votre mot de passe, tous les autres navigateurs et apps sont déconnectés tant que la case **Déconnecter les autres appareils et apps** est cochée. Après cinq mots de passe erronés, la connexion est bloquée pendant 15 minutes. Une connexion inutilisée pendant 90 jours (app : 180 jours, sauf avec push) expire.
 
+### Authentification à deux facteurs {#zwei-faktor}
+
+Avec l'**authentification à deux facteurs** (2FA), la connexion demande, en plus du mot de passe, un code à 6 chiffres d'une application d'authentification sur ton téléphone (par exemple Google Authenticator, Microsoft Authenticator, 2FAS, Aegis ou 1Password). Quelqu'un qui connaît ton mot de passe ne peut ainsi pas entrer dans ton compte.
+
+1. Touche **Configurer la 2FA** et saisis ton mot de passe.
+2. Scanne le code QR avec l'application d'authentification. Sur le téléphone lui-même, **Ouvrir dans l'application** ouvre directement l'application ; sinon saisis la **clé** à la main.
+3. Saisis le code affiché par l'application et touche **Activer**.
+4. Conserve les **codes de récupération** en lieu sûr (imprimés ou dans un gestionnaire de mots de passe). Ils ne sont affichés que maintenant. Chacun vaut une fois et remplace le code si tu n'as pas ton téléphone sous la main.
+
+Ensuite, chaque connexion (navigateur et application) demande le code. Un code faux compte comme un mot de passe faux. **Nouveaux codes de récupération** en crée de nouveaux (les anciens deviennent invalides), **Désactiver la 2FA** revient au mot de passe seul ; les deux demandent le mot de passe et un code. Dans l'administration, tu trouves la même chose dans le menu du compte sous **Authentification à deux facteurs**.
+
+> ! Téléphone perdu et plus de codes de récupération ? L'administration peut désactiver ton authentification à deux facteurs.
+
 ## Alarme {#alarmierung}
 
 - **Disponibilité** : si vous êtes actuellement alarmé (voir ci-dessous).
