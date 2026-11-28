@@ -148,12 +148,25 @@ function flowLp($gwl, $g0, $g1) {
   foreach ($l as $p) { $g = (int)$p['gewissAddress']; if (!is_numeric($p['meanBedLevel'] ?? null)) continue; if (isset($o[$g]) && $o[$g][3] >= (string)$p['surveyDate']) continue;
     $o[$g] = [$g, is_numeric($p['bedWidth'] ?? null) ? (float)$p['bedWidth'] : null, (float)$p['meanBedLevel'], (string)$p['surveyDate']]; }
   ksort($o); return array_values(array_map(fn($x) => array_slice($x, 0, 3), $o)); }
-// Bauwerke der Flussvermessung (Wehre, Schwellen, Blockrampen): [[g, Art]]
+// Bauwerke der Flussvermessung (Issue #281): [[g, Art, Absturzhöhe m|null]] absteigend nach g, Art Wehr|Blockrampe|Schwelle
 function flowObj($gwl, $g0, $g1) {
-  $r = bafuGq('{water{river_profile{special_objects(where:{gwlNo:{_eq:' . gqs($gwl) . '},gewissAddress:{_gte:' . (int)$g0 . ',_lt:' . (int)$g1 . '}},limit:10000){gewissAddress pointRole}}}}', 40);
-  $l = $r['water']['river_profile']['special_objects'] ?? null; if (!is_array($l)) return []; $o = [];
-  foreach ($l as $p) { $pr = (string)$p['pointRole']; $k = str_contains($pr, 'Wehr') ? 'Wehr' : (str_contains($pr, 'Blockrampe') ? 'Blockrampe' : (str_contains($pr, 'Schwelle') ? 'Schwelle' : null)); if ($k) $o[(int)$p['gewissAddress']] = $k; }
-  krsort($o); $r = []; foreach ($o as $g => $k) $r[] = [$g, $k]; return $r; }
+  $r = bafuGq('{water{river_profile{special_objects(where:{gwlNo:{_eq:' . gqs($gwl) . '},gewissAddress:{_gte:' . (int)$g0 . ',_lt:' . (int)$g1 . '}},limit:10000){gewissAddress pointRole height surveyDate}}}}', 40);
+  $l = $r['water']['river_profile']['special_objects'] ?? null; return is_array($l) ? flowObjOf($l) : []; }
+// Die Art bestimmen nur die Oberkanten (OK_Wehr, OK_Blockrampe, OK_Schwelle…); «UK_Schwelle_Wehr_Blockrampe» (Unterkante) gibt es bei jedem Querbauwerk
+// und zählt nur zur Höhe. Punkte im Abstand von höchstens FLOW_OBJ_M gehören zum selben Bauwerk; Höhe = tiefste Oberkante − tiefste Unterkante (je neuste Vermessung).
+const FLOW_OBJ_M = 50;
+function flowObjOf($l) { $p = [];
+  foreach ($l as $x) { $pr = strtolower((string)($x['pointRole'] ?? '')); if (!is_numeric($x['gewissAddress'] ?? null)) continue;
+    if (str_starts_with($pr, 'ok_')) $k = str_contains($pr, 'wehr') ? 3 : (str_contains($pr, 'blockrampe') ? 2 : (str_contains($pr, 'schw') ? 1 : 0));
+    elseif (str_starts_with($pr, 'uk_schw')) $k = -1; else continue;
+    if ($k === 0) continue; $p[] = [(int)$x['gewissAddress'], $k, is_numeric($x['height'] ?? null) ? (float)$x['height'] : null, (string)($x['surveyDate'] ?? '')]; }
+  usort($p, fn($a, $b) => $a[0] <=> $b[0]); $grp = [];
+  foreach ($p as $x) { $n = count($grp); if ($n && $x[0] - end($grp[$n - 1])[0] <= FLOW_OBJ_M) $grp[$n - 1][] = $x; else $grp[] = [$x]; }
+  $low = function ($ps) { $d = ''; foreach ($ps as $x) if ($x[2] !== null && $x[3] > $d) $d = $x[3]; $h = null; foreach ($ps as $x) if ($x[2] !== null && $x[3] === $d) $h = $h === null ? $x[2] : min($h, $x[2]); return $h; };
+  $o = []; foreach ($grp as $g) { $k = max(array_map(fn($x) => $x[1], $g)); $ok = $low(array_filter($g, fn($x) => $x[1] > 0)); $uk = $low(array_filter($g, fn($x) => $x[1] < 0));
+    $h = $ok !== null && $uk !== null && $ok - $uk > 0 && $ok - $uk <= 40 ? round($ok - $uk, 2) : null;
+    $gs = array_map(fn($x) => $x[0], $g); $o[] = [(int)round((min($gs) + max($gs)) / 2), [1 => 'Schwelle', 2 => 'Blockrampe', 3 => 'Wehr'][max(1, $k)], $h]; }
+  usort($o, fn($a, $b) => $b[0] <=> $a[0]); return $o; }
 function flowSlope($lp, $g) { $a = null; $b = null; foreach ($lp as $x) { if ($x[0] >= $g - 1000 && (!$a || $x[0] < $a[0])) $a = $x; if ($x[0] <= $g + 1000 && (!$b || $x[0] > $b[0])) $b = $x; }
   return $a && $b && $b[0] - $a[0] > 200 ? max(0.00005, ($b[2] - $a[2]) / ($b[0] - $a[0])) : null; }
 function flowKm($g) { return 'km ' . number_format($g / 1000, 1, '.', ''); }
@@ -420,23 +433,63 @@ function flowAuto() { global $db, $now; $h = (int)date('G', $now); if ($h < 1 ||
 /* ---------- Abschnitte vorschlagen ---------- */
 // aus Längenprofil (Gefälle, Sohlenbreite) und Bauwerken: lückenlose Abschnitte zwischen g_from (oben) und g_to (unten) auf dem Gewässer gwl; $sts = {Station: GEWISS-Adresse}, je Station ein eigener Abschnitt ±450 m, die übrigen gehören zur nächsten Station
 function flowPropose($gwl, $gA, $gB, $sts, $grp) {
-  $lp = flowLp($gwl, $gB, $gA) ?: []; $obj = flowObj($gwl, $gB, $gA); $bm = flowBmG($gwl, array_keys($sts), $gA, $gB);
-  $in = array_filter($sts, fn($g) => $g < $gA && $g > $gB);
-  $cuts = [[$gA, null]]; foreach ($obj as [$g, $k]) if ($g < $gA - 300 && $g > $gB + 300 && abs($g - end($cuts)[0]) > 400) $cuts[] = [$g, $k]; $cuts[] = [$gB, null];
-  if ($in) { $cuts = array_values(array_filter($cuts, function ($x) use ($in, $gA, $gB) { if ($x[0] === $gA || $x[0] === $gB) return true; foreach ($in as $gs) if (abs($x[0] - $gs) <= 600) return false; return true; }));
-    foreach ($in as $gs) { $cuts[] = [min($gA, $gs + 450), null]; $cuts[] = [max($gB, $gs - 450), null]; } usort($cuts, fn($x, $y) => $y[0] <=> $x[0]); }
-  $ws = array_values(array_filter(array_map(fn($x) => $x[1], $lp))); sort($ws); $wMed = $ws ? $ws[intdiv(count($ws), 2)] : null; $o = [];
-  for ($i = 1; $i < count($cuts); $i++) { [$a, $ka] = $cuts[$i - 1]; [$b, $kb] = $cuts[$i]; if ($a - $b < 100) { if ($o && $a - $b > 0) { $o[count($o) - 1]['g_to'] = $b; $o[count($o) - 1]['len_m'] = $o[count($o) - 1]['g_from'] - $b; } continue; }
-    $mid = ($a + $b) / 2; $S = flowSlope($lp, $mid);
-    $w = array_values(array_filter(array_map(fn($x) => $x[0] <= $a && $x[0] >= $b ? $x[1] : null, $lp))); $wmin = $w ? min($w) : null; $wmax = $w ? max($w) : null;
-    $sIn = null; foreach ($in as $st => $gs) if ($gs <= $a && $gs >= $b) $sIn = (string)$st;
-    $near = null; $nd = INF; foreach ($sts as $st => $gs) { $d = abs($gs - $mid); if ($d < $nd) { $nd = $d; $near = (string)$st; } } $station = $sIn ?? $near;
-    $isSt = $sIn !== null; $stauDown = $kb === 'Wehr';
-    $kind = $isSt && $wMed && $wmin && $wmin < 0.75 * $wMed ? 'eng' : ($stauDown || ($S !== null && $S < 0.0006) ? 'stau' : (($kb === 'Schwelle' || $kb === 'Blockrampe' || ($S !== null && $S > 0.0015)) ? 'schwellen' : ($wMed && $wmin && $wmin < 0.65 * $wMed ? 'eng' : 'frei')));
-    $lbl = fn($g, $k) => ($k ? "$k " : '') . flowKm($g);
-    $name = $lbl($a, $ka) . ' – ' . $lbl($b, $kb); if ($isSt) $name = (flowStations()[$sIn]['name'] ?? 'Station') . " (Station $sIn)";
-    $o[] = ['grp' => $grp, 'name' => $name, 'kind' => $kind, 'gwl' => $gwl, 'g_from' => $a, 'g_to' => $b, 'pts' => flowPtsG($bm, $a, $b), 'len_m' => $a - $b, 'width' => $wmin ? ($wmin === $wmax ? round($wmin) : round($wmin) . '–' . round($wmax)) : null,
-      'slope' => $S !== null ? flowNum($S * 1000) : null, 'fac' => $isSt ? 1.0 : FLOW_KINDS[$kind][2], 'station' => $station, 'src' => 'prop']; }
+  $lp = flowLp($gwl, $gB, $gA) ?: []; $obj = flowObj($gwl, $gB, $gA); $bm = flowBmG($gwl, array_keys($sts), $gA, $gB); $o = [];
+  foreach (flowReaches($gA, $gB, $lp, $obj, $sts) as $r) {
+    $near = null; $nd = INF; foreach ($sts as $st => $gs) { $d = abs($gs - ($r['a'] + $r['b']) / 2); if ($d < $nd) { $nd = $d; $near = (string)$st; } }
+    $o[] = ['grp' => $grp, 'name' => $r['name'], 'kind' => $r['kind'], 'gwl' => $gwl, 'g_from' => $r['a'], 'g_to' => $r['b'], 'pts' => flowPtsG($bm, $r['a'], $r['b']), 'len_m' => $r['a'] - $r['b'], 'width' => $r['width'],
+      'slope' => $r['slope'], 'fac' => $r['st'] !== null ? 1.0 : FLOW_KINDS[$r['kind']][2], 'station' => $r['st'] ?? $near, 'src' => 'prop']; }
+  return $o; }
+// Abschnitte ohne Netzzugriff (Issue #281, Test scripts/tests/flow_reaches.php): [{a, b, kind, name, st, width, slope}] von oben nach unten.
+// Vorrang: Station > Stau oberhalb eines Wehrs über die Staulänge Höhe ÷ Gefälle (FLOW_STAU: min., ohne Höhe, max.) > Schwellenstrecke
+// (Schwellen und Blockrampen höchstens FLOW_SCHW_GAP auseinander, dazu FLOW_TOS_M unterhalb eines Wehrs); dazwischen je km nach Gefälle und mittlerer Breite.
+const FLOW_STAU = [300, 1000, 15000]; const FLOW_TOS_M = 200; const FLOW_SCHW_GAP = 1000; const FLOW_SCHW_PAD = 150; const FLOW_MIN_M = 100;
+function flowSlopeAB($lp, $lo, $hi) { $a = null; $b = null; foreach ($lp as $x) if ($x[0] >= $lo && $x[0] <= $hi) { if (!$a) $a = $x; $b = $x; }
+  return $a && $b && $b[0] - $a[0] > 500 ? max(0.00005, ($b[2] - $a[2]) / ($b[0] - $a[0])) : null; }
+function flowReaches($gA, $gB, $lp, $obj, $sts) {
+  $in = array_filter($sts, fn($g) => $g < $gA && $g > $gB); $iv = [];
+  foreach ($in as $st => $gs) $iv[] = [$gs + 450, $gs - 450, 'st', 3, (string)$st];
+  $stauOf = fn($x) => $x[1] === 'Wehr';
+  $cl = []; $flush = function () use (&$cl, &$iv) { if ($cl) $iv[] = [$cl[0][0] + FLOW_SCHW_PAD, end($cl)[0] - FLOW_SCHW_PAD, 'schwellen', 1, null]; $cl = []; };
+  foreach ($obj as $x) { [$g, $k, $h] = $x;
+    if ($stauOf($x)) { $flush(); $S = flowSlopeAB($lp, $g + 200, $g + 5000);
+      $L = $h !== null && $S ? max(FLOW_STAU[0], min(FLOW_STAU[2], $h / $S)) : FLOW_STAU[1];
+      $iv[] = [$g + $L, $g, 'stau', 2, null]; $iv[] = [$g, $g - FLOW_TOS_M, 'schwellen', 1, null]; continue; }
+    if ($cl && end($cl)[0] - $g > FLOW_SCHW_GAP) $flush(); $cl[] = $x; }
+  $flush();
+  $bp = [$gA => 1, $gB => 1]; foreach ($iv as $x) foreach ([$x[0], $x[1]] as $g) if ($g < $gA && $g > $gB) $bp[(int)round($g)] = 1; krsort($bp); $bp = array_keys($bp);
+  $ws = array_values(array_filter(array_map(fn($x) => $x[1], $lp))); sort($ws); $wMed = $ws ? $ws[intdiv(count($ws), 2)] : null;
+  // Sohlenbreite im Stück: [kleinste, grösste, Median]
+  $wOf = function ($a, $b) use ($lp) { $w = array_values(array_filter(array_map(fn($x) => $x[0] <= $a && $x[0] >= $b ? $x[1] : null, $lp))); sort($w); return $w ? [$w[0], end($w), $w[intdiv(count($w), 2)]] : [null, null, null]; };
+  $slope = fn($a, $b) => flowSlopeAB($lp, $b, $a) ?? flowSlope($lp, ($a + $b) / 2);
+  $free = function ($a, $b) use ($slope, $wOf, $wMed) { $S = $slope($a, $b); $w = $wOf($a, $b)[2];
+    return $S !== null && $S < 0.0006 ? 'stau' : ($S !== null && $S > 0.0015 ? 'schwellen' : ($wMed && $w && $w < 0.65 * $wMed ? 'eng' : 'frei')); };
+  $ps = [];
+  for ($i = 1; $i < count($bp); $i++) { $a = $bp[$i - 1]; $b = $bp[$i]; $m = ($a + $b) / 2; $best = null; $sub = null;
+    foreach ($iv as $x) if ($x[0] >= $m && $x[1] <= $m) { if (!$best || $x[3] > $best[3]) $best = $x; if ($x[3] < 3 && (!$sub || $x[3] > $sub[3])) $sub = $x; }
+    if ($best && $best[2] === 'st') { [$wmin] = $wOf($a, $b); $k = $wMed && $wmin && $wmin < 0.75 * $wMed ? 'eng' : ($sub ? $sub[2] : $free($a, $b)); $ps[] = ['a' => $a, 'b' => $b, 'kind' => $k, 'key' => 'st' . $best[4], 'st' => $best[4]]; continue; }
+    if ($best) { $ps[] = ['a' => $a, 'b' => $b, 'kind' => $best[2], 'key' => $best[2], 'st' => null]; continue; }
+    // ohne Bauwerk: je rund 1 km nach Gefälle und Breite, einzelne Ausreisser zwischen gleichen Nachbarn angeglichen
+    $n = max(1, (int)round(($a - $b) / 1000)); $w = [];
+    for ($j = 0; $j < $n; $j++) { $wa = (int)round($a - ($a - $b) * $j / $n); $wb = (int)round($a - ($a - $b) * ($j + 1) / $n); $w[] = [$wa, $wb, $free($wa, $wb)]; }
+    for ($j = 1; $j < $n - 1; $j++) if ($w[$j - 1][2] === $w[$j + 1][2] && $w[$j][2] !== $w[$j - 1][2]) $w[$j][2] = $w[$j - 1][2];
+    foreach ($w as [$wa, $wb, $k]) $ps[] = ['a' => $wa, 'b' => $wb, 'kind' => $k, 'key' => $k, 'st' => null]; }
+  for ($j = 1; $j < count($ps); $j++) if ($ps[$j]['key'] === $ps[$j - 1]['key']) { $ps[$j - 1]['b'] = $ps[$j]['b']; array_splice($ps, $j, 1); $j--; }
+  // zu kurze Stücke dem oberen (beim ersten dem unteren) Nachbarn zuschlagen, danach gleiche Arten wieder zusammenlegen
+  for ($i = 0; $i < count($ps) && count($ps) > 1; $i++) if ($ps[$i]['a'] - $ps[$i]['b'] < FLOW_MIN_M) {
+    if ($i > 0) $ps[$i - 1]['b'] = $ps[$i]['b']; else $ps[1]['a'] = $ps[0]['a']; array_splice($ps, $i, 1); $i--;
+    for ($j = 1; $j < count($ps); $j++) if ($ps[$j]['key'] === $ps[$j - 1]['key']) { $ps[$j - 1]['b'] = $ps[$j]['b']; array_splice($ps, $j, 1); $j--; } }
+  $pl = ['Wehr' => 'Wehre', 'Blockrampe' => 'Blockrampen', 'Schwelle' => 'Schwellen']; $o = [];
+  foreach ($ps as $p) { [$a, $b] = [$p['a'], $p['b']]; $S = $slope($a, $b); [$wmin, $wmax] = $wOf($a, $b);
+    $inP = array_values(array_filter($obj, fn($x) => $x[0] < $a && $x[0] > $b - FLOW_OBJ_M)); $low = null; foreach ($inP as $x) if (abs($x[0] - $b) <= FLOW_OBJ_M && $stauOf($x)) $low = $x;
+    $up = null; foreach ($obj as $x) if (abs($x[0] - $a) <= FLOW_OBJ_M && $stauOf($x)) $up = $x;
+    $n = []; foreach ($inP as $x) if ($x !== $low) $n[$x[1]] = ($n[$x[1]] ?? 0) + 1;
+    $lst = implode(', ', array_map(fn($k, $c) => $c === 1 ? "1 $k" : "$c {$pl[$k]}", array_keys($n), $n));
+    if ($p['st'] !== null) $name = (flowStations()[$p['st']]['name'] ?? 'Station') . " (Station {$p['st']})";
+    elseif ($p['kind'] === 'stau' && $low) $name = "Stau oberhalb {$low[1]} " . flowKm($low[0]) . ' (' . flowKm($a) . ' – ' . flowKm($b) . ')' . ($lst ? ", $lst" : '');
+    elseif (!$lst && $up && $a - $b <= 2 * FLOW_TOS_M) $name = "unterhalb {$up[1]} " . flowKm($up[0]) . ' (' . flowKm($a) . ' – ' . flowKm($b) . ')';
+    else $name = flowKm($a) . ' – ' . flowKm($b) . ($lst ? " ($lst)" : '');
+    $o[] = ['a' => (int)$a, 'b' => (int)$b, 'kind' => $p['kind'], 'name' => $name, 'st' => $p['st'], 'width' => $wmin ? ($wmin === $wmax ? round($wmin) : round($wmin) . '–' . round($wmax)) : null,
+      'slope' => $S !== null ? flowNum($S * 1000) : null]; }
   return $o; }
 // Vermessungspunkte des Gewässers gwl (über die Gewässernamen der Stationen) zwischen gA und gB, absteigend nach g
 function flowBmG($gwl, $sts, $gA = PHP_INT_MAX, $gB = PHP_INT_MIN) { $rv = []; foreach ($sts as $st) if (($r = flowStations()[(string)$st]['river'] ?? '') !== '') $rv[$r] = 1;
