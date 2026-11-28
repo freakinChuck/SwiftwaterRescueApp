@@ -93,6 +93,11 @@ foreach ($n in $targets) {
     $t = $t -replace '<title>', "<title>$label" -replace 'document\.title=(?!=)', "document.title='$label'+"
     [IO.File]::WriteAllText($_.FullName, $t, $enc)
   }
+  # Skripte in Unterordnern der Seiten (admin/): Titel zur Laufzeit ebenso kennzeichnen (?v= steht nur in den Seiten)
+  Get-ChildItem (Join-Path $stage 'admin') -Filter *.js -File -ErrorAction SilentlyContinue | ForEach-Object {
+    $t = [IO.File]::ReadAllText($_.FullName, $enc) -replace 'document\.title=(?!=)', "document.title='$label'+"
+    [IO.File]::WriteAllText($_.FullName, $t, $enc)
+  }
 
   $dest = if ($isBase) { $Base } else { Join-Path $Root $n }
   # /XD braucht den Pfad in Quelle UND Ziel: mit dem Ziel allein leert /MIR den Datenordner samt Datenbank
