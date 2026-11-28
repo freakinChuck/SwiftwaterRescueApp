@@ -320,7 +320,7 @@ function shell(){$('#app').innerHTML=`<div id="map"></div><button id="bMenu" cla
   $('#bMenu').onclick=()=>toggleSheet();$('#bView').onclick=()=>viewBox();
   $('#viewBox').onclick=e=>{const a=e.target.closest('[data-va]');if(a){const cats=(st&&st.incident?viewCats():[['place']]).map(v=>v[0]);if(cats.includes('place'))setPlaceCat(placeCatsUsed().map(c=>c.id),a.dataset.va==='1');setVis(cats,a.dataset.va==='1')}
     if(e.target.closest('[data-vpr]'))setPlaceCat(null);if(e.target.closest('#bViewX'))viewBox(false)};
-  $('#viewBox').onchange=e=>{const t=e.target;if(t.name==='vbase')setBase(t.value);else if(t.dataset.vk)setVis([t.dataset.vk],t.checked);else if(t.dataset.vpc){setPlaceCat([+t.dataset.vpc],t.checked);if(t.checked&&!vis('place'))setVis(['place'],true)}else if(t.dataset.vpl)setPlaceCat(['lbl'],t.checked);else if(t.dataset.vo)othSet(/^\d+$/.test(t.dataset.vo)?+t.dataset.vo:t.dataset.vo,t.checked)};
+  $('#viewBox').onchange=e=>{const t=e.target;if(t.name==='vbase')setBase(t.value);else if(t.dataset.vk)setVis([t.dataset.vk],t.checked);else if(t.dataset.vpc){setPlaceCat([+t.dataset.vpc],t.checked);if(t.checked&&!vis('place'))setVis(['place'],true)}else if(t.dataset.vpl)setPlaceCat(['lbl'],t.checked);else if(t.dataset.vfa)flAllSet(t.checked);else if(t.dataset.vo)othSet(/^\d+$/.test(t.dataset.vo)?+t.dataset.vo:t.dataset.vo,t.checked)};
 $('#joinBan').onclick=joinOpen;const an=$('#areaNote');an.onclick=()=>{if(an.classList.contains('more')){areaOpen=!areaOpen;drawNote()}};an.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&an.classList.contains('more')){e.preventDefault();an.onclick()}};$('#bCam').onclick=()=>camMenu();$('#camMenu').onclick=e=>{const b=e.target.closest('[data-cam]');if(!b)return;camMenu(false);const k=b.dataset.cam;k==='f'?fitForces():k==='auto'?(toggleSheet(false),setAuto(!autoView)):fitArea(k||null)};$('#bClose').onclick=()=>toggleSheet(false);$('#bAdm').onclick=()=>{location.href='admin.html'};$('#bMy').onclick=()=>{location.href='admin.html#meine'};$('#bPrefs').onclick=()=>prefs(true);$('#bHelp').onclick=()=>hilfe(!st||!st.incident?'start/oberflaeche':({lead:'leitung/rechte',ex:'planung/freigabe',log:'einsatz/log'})[menuTab]||'einsatz/menu');$('#bPrefsX').onclick=()=>prefs(false);$('#prefs').onkeydown=e=>{if(e.key==='Escape')prefs(false)};$('#chip').onclick=()=>toggleSheet(true);
   followId=null;panel=null;msgSeen=0;msgFormKey='';$('#bPeople').onclick=()=>togglePanel('people');$('#bPeopleX').onclick=()=>togglePanel('people',false);$('#bUnfollow').onclick=stopFollow;
   $('#bMsg').onclick=()=>togglePanel('msgs');$('#bMsgX').onclick=()=>togglePanel('msgs',false);
@@ -512,11 +512,22 @@ function flowAreaBind(s){const a=st&&st.flow_area;if(!a)return;const q=x=>s.quer
 // Meldung in der offenen App (gleicher Schlüssel wie der Push h:<Meldung>), nur an die Empfänger des Servers, nicht älter als 1 h
 function flowNote(){const n=st&&st.incident&&st.flow_pred&&st.flow_pred.note;if(!n||!n.me||Date.now()/1000-n.at>3600)return;
   if(notify(n.title||'Fliessgeschwindigkeit',n.text+' Antippen zum Ansehen.','h:'+n.id,n.lvl||'normal')){const t=$('#toasts').lastElementChild;if(t)t.onclick=()=>{t.remove();menuTab='main';toggleSheet(true);draw();setTimeout(()=>{const f=$('#fl');if(f)f.closest('.mcard').scrollIntoView({block:'start'})},50)}}}
-// Kartenebene «Fliessgeschwindigkeit je Abschnitt» (Kategorie flow in VIEW): Abschnitte bis Ende Suchgebiet in der Farbe der Art
-let flLayer=null,flKey='';
-function drawFlow(){if(!flLayer)return;const p=st&&st.incident&&st.flow_pred,rs=p&&feat('hydro')&&vis('flow')?p.reaches||[]:[],k=rs.map(r=>r.id+':'+r.v0+'/'+r.v1).join();if(k===flKey)return;flKey=k;flLayer.clearLayers();
+// Kartenebene «Fliessgeschwindigkeit je Abschnitt» (Kategorie flow in VIEW): Abschnitte bis Ende Suchgebiet in der Farbe der Art;
+// mit «Ganzer Flusslauf» (flAll, sw_flall) zusätzlich alle Abschnitte der Verwaltung (hydro/reaches/map, neu geladen, wenn sich flow_map.v ändert), auch ohne Einsatz
+let flLayer=null,flKey='',flAll=(()=>{try{return localStorage.getItem('sw_flall')==='1'}catch(e){return false}})(),flMap={v:null,list:[]},flMapBusy=false;
+const flAllOn=()=>flAll&&feat('hydro')&&vis('flow')&&!!(st&&st.flow_map);
+function flMapSync(){const m=st&&st.flow_map;if(!flAllOn()||!m||m.v===flMap.v||flMapBusy)return;flMapBusy=true;
+  api('hydro/reaches/map').then(j=>{flMap={v:m.v,list:j.reaches||[]};flKey='';drawFlow()}).catch(()=>{}).finally(()=>{flMapBusy=false})}
+function flAllSet(on){flAll=on;try{localStorage.setItem('sw_flall',on?'1':'0')}catch(e){}if(on&&!vis('flow'))setVis(['flow'],true);flKey='';flMapSync();drawFlow()}
+function drawFlow(){if(!flLayer)return;flMapSync();const p=st&&st.incident&&st.flow_pred,rs=p&&feat('hydro')&&vis('flow')?p.reaches||[]:[],all=flAllOn()?flMap.list:[],
+  k=rs.map(r=>r.id+':'+r.v0+'/'+r.v1).join()+'|'+(all.length?flMap.v:'');if(k===flKey)return;flKey=k;flLayer.clearLayers();
+  all.forEach(r=>{const c=FLK[r.kind]||FLK.frei;L.polyline(r.pts,{color:c[1],weight:5,opacity:.8}).addTo(flLayer)
+    .bindTooltip(`${r.arm&&!r.name.includes(r.arm)?esc(r.arm)+': ':''}${esc(r.name)} · ${c[0]} · Faktor ${hyN(r.fac,2)}${r.len_m?' · '+fpKm(r.len_m):''}`,{sticky:true})});
   rs.forEach(r=>{const c=FLK[r.kind]||FLK.frei;if(!r.pts||r.pts.length<2)return;L.polyline(r.pts.map(x=>[x[0],x[1]]),{color:c[1],weight:7,opacity:.95,interactive:false}).addTo(flLayer)
     .bindTooltip(`${c[0]} ${fpR([r.v0,r.v1])}`,{permanent:true,direction:'right',className:'mktt'})})}
+// im Fenster «Ansicht» unter «Fliessgeschwindigkeit je Abschnitt»: «Ganzer Flusslauf» mit Legende der Farben
+function viewFlowAll(){const l=$('#viewBox [data-vk="flow"]'),old=$('#vfAll');if(old)old.remove();if(!l||!(st&&st.flow_map))return;
+  l.closest('label').insertAdjacentHTML('afterend',`<div id="vfAll" style="margin-left:1.5rem"><label><input type="checkbox" data-vfa="1" ${flAll?'checked':''}> Ganzer Flusslauf (alle ${st.flow_map.n} Abschnitte)</label><div class="mut" style="font-size:.8rem">${Object.values(FLK).map(c=>`<span style="color:${c[1]}">■</span> ${c[0]}`).join(' · ')}</div></div>`)}
 // Popup und Fenster «Messstationen»: Geschwindigkeit an der Station (hydro/flow, mit den Messwerten nachgeladen)
 let hyFlow={};
 const hyFq=(i,pop)=>{const f=hyFlow[i];if(!f)return'';const h=f.h12,up=h&&(h[1]+h[0])/2>(f.d0+f.d1)/2*1.1;
@@ -574,7 +585,7 @@ const viewHide=(()=>{let h;try{h=new Set(JSON.parse(localStorage.getItem('sw_vie
 const vis=k=>k==='mm'?mmVisible():!viewHide.has(k);
 const viewCats=()=>VIEW.filter(v=>v[0]==='air'?!!(st&&st.air):v[0]==='veh'?!!(st&&st.veh):v[0]==='geo'?feat('geo')&&geoKinds().length:(!v[2]||feat(v[2]))); // Fahrzeuge nur, wenn der Server sie liefert (Sichtbarkeit) // Helikopter nur, wenn für diese Person freigegeben
 // ohne Einsatz: feste Standorte, Helikopter um die festen Standorte (Issue #130) und persönliche Messstationen (Issue #125), soweit vorhanden
-const homeCats=()=>{const c=VIEW.filter(([k])=>k==='place'?feat('place')&&(st.places||[]).length:k==='air'?!!st.air_home:k==='hydro'?feat('hydro')&&hyMine().length:k==='geo'?feat('geo')&&geoKinds().length:k==='veh'?!!(st.veh&&st.veh.list.some(v=>v.lat!=null)):false);return c.length?c:null};
+const homeCats=()=>{const c=VIEW.filter(([k])=>k==='place'?feat('place')&&(st.places||[]).length:k==='air'?!!st.air_home:k==='hydro'?feat('hydro')&&hyMine().length:k==='flow'?feat('hydro')&&!!st.flow_map:k==='geo'?feat('geo')&&geoKinds().length:k==='veh'?!!(st.veh&&st.veh.list.some(v=>v.lat!=null)):false);return c.length?c:null};
 function setVis(keys,on){keys.forEach(k=>{if(k==='mm')setMmVisible(on,true);else on?viewHide.delete(k):viewHide.add(k)});try{localStorage.setItem('sw_view',JSON.stringify([...viewHide]))}catch(e){}
   drawMap();autoFit();airPoll();geoSync();const hs=$('#hydShow');if(hs)hs.checked=vis('hydro');const b=$('#viewBox');if(b)b.querySelectorAll('[data-vk]').forEach(c=>c.checked=vis(c.dataset.vk));const i=$('#airInfo');if(i)i.innerHTML=airInfo()}
 // im Einsatz gilt die Wahl bis zum Einsatzende (sw_base_<Einsatz>), ohne Einsatz sw_base
@@ -590,7 +601,7 @@ function baseSync(){if(!map)return;const inc=st&&st.incident?st.incident.id:0,ch
   if(k!==baseKey){if(baseKey&&baseLayers[baseKey])map.removeLayer(baseLayers[baseKey]);baseKey=k;baseLayers[k].addTo(map)}
   const b=$('#viewBox');if(ch&&b&&!b.hidden)viewBox(true)}
 function viewBox(on){const b=$('#viewBox');if(!b)return;on=on===undefined?b.hidden:on;b.hidden=!on;$('#bView').setAttribute('aria-expanded',on);if(!on)return;
-  b.innerHTML=viewHtml(baseKey,st&&st.incident?viewCats():st?homeCats():null,vis)+(airOn()?`<div class="mut" id="airInfo" style="margin-top:.5rem;font-size:.8rem">${airInfo()}</div>`:'');viewPlaceCats();viewGeoKinds();b.insertAdjacentHTML('beforeend',othView())}
+  b.innerHTML=viewHtml(baseKey,st&&st.incident?viewCats():st?homeCats():null,vis)+(airOn()?`<div class="mut" id="airInfo" style="margin-top:.5rem;font-size:.8rem">${airInfo()}</div>`:'');viewPlaceCats();viewGeoKinds();viewFlowAll();b.insertAdjacentHTML('beforeend',othView())}
 // Kategorien fester Standorte im Fenster «Ansicht» unter «Feste Standorte» (nur wenn es welche mit Kategorie gibt)
 // unter «Feste Standorte»: Kategorien (nur wenn es welche gibt) und «Namen auf der Karte» (pcLbl)
 function viewPlaceCats(){const l=$('#viewBox [data-vk="place"]'),old=$('#vpCats');if(old)old.remove();if(!l)return;const cs=placeCatsUsed();if(!cs.length)return;
