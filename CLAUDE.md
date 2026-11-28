@@ -10,7 +10,7 @@ Web-App/PWA und native Apps für Einsatzgruppen der Wasserrettung: Alarmierung, 
 ## Hosting und Technik
 - Hosting-Vorgabe: cyon «Webhosting Single» (PHP, MySQL, LiteSpeed, keine WebSockets, kein Node-Dauerprozess). Alles muss dort laufen. Daneben lokales DEV auf IIS.
 - Web: Vanilla JS ohne Build-Schritt, Bibliotheken nur von cdnjs bzw. jsDelivr (Leaflet, leaflet-rotate, protomaps-leaflet, JSZip, jsPDF, pdf.js, livekit-client, qrcodejs). Aktualisierung per Polling (4 s, `incident/state`).
-- API: `api/index.php` (PHP, PDO), Routen über `?r=<route>`, Token im Header `X-Token`. Grössere Bereiche in eigenen Dateien: `fed.php`, `docs.php`, `concepts.php`, `wtime.php`, `flow.php`.
+- API: `api/index.php` (PHP, PDO), Routen über `?r=<route>`, Token im Header `X-Token`. Themen in eigenen Dateien (Liste und Muster in `docs/TECHNIK.md`, Abschnitt «Architektur»): zuerst dort suchen, `index.php` nur für Grundlagen, Anmeldung und übrige Routen lesen.
 - Datenbank: Standard SQLite (`api/data/`, WAL-Modus), MySQL über DSN in `api/config.php` (nur Platzhalter-Passwort einchecken). Das Schema wird beim ersten Aufruf angelegt und per `ALTER TABLE` migriert (Migrationen schlagen bei vorhandenen Spalten still fehl; einmalige Migrationen mit Sperrzeile in `settings`).
 - Lokal: `php -S localhost:8000 -t web`.
 
