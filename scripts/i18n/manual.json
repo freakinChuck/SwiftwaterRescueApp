@@ -582,7 +582,8 @@
 "{0} Abschnitte vorgeschlagen ({1}). Dazu {2} weitere Flussläufe aus dem Gewässernetz.": "{0} sections suggested ({1}). Plus {2} additional watercourses from the water network.",
 "Gewässernetz nicht erreichbar, weitere Flussläufe unverändert: {0}": "Water network not reachable, additional watercourses unchanged: {0}",
 "Seitenarm": "Side arm",
-"Dazu {0} weitere Flussläufe aus dem Gewässernetz.": "Plus {0} additional watercourses from the water network."
+"Dazu {0} weitere Flussläufe aus dem Gewässernetz.": "Plus {0} additional watercourses from the water network.",
+"Wird erzeugt … {0} s": "Generating … {0} s"
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -1167,7 +1168,8 @@
 "{0} Abschnitte vorgeschlagen ({1}). Dazu {2} weitere Flussläufe aus dem Gewässernetz.": "{0} tronçons proposés ({1}). En plus {2} cours d’eau supplémentaires issus du réseau hydrographique.",
 "Gewässernetz nicht erreichbar, weitere Flussläufe unverändert: {0}": "Réseau hydrographique inaccessible, cours d’eau supplémentaires inchangés : {0}",
 "Seitenarm": "Bras latéral",
-"Dazu {0} weitere Flussläufe aus dem Gewässernetz.": "En plus {0} cours d’eau supplémentaires issus du réseau hydrographique."
+"Dazu {0} weitere Flussläufe aus dem Gewässernetz.": "En plus {0} cours d’eau supplémentaires issus du réseau hydrographique.",
+"Wird erzeugt … {0} s": "Génération … {0} s"
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -1752,6 +1754,7 @@
 "{0} Abschnitte vorgeschlagen ({1}). Dazu {2} weitere Flussläufe aus dem Gewässernetz.": "{0} tratti proposti ({1}). Inoltre {2} ulteriori corsi d’acqua dalla rete idrografica.",
 "Gewässernetz nicht erreichbar, weitere Flussläufe unverändert: {0}": "Rete idrografica non raggiungibile, ulteriori corsi d’acqua invariati: {0}",
 "Seitenarm": "Braccio laterale",
-"Dazu {0} weitere Flussläufe aus dem Gewässernetz.": "Inoltre {0} ulteriori corsi d’acqua dalla rete idrografica."
+"Dazu {0} weitere Flussläufe aus dem Gewässernetz.": "Inoltre {0} ulteriori corsi d’acqua dalla rete idrografica.",
+"Wird erzeugt … {0} s": "Generazione … {0} s"
 }
 }

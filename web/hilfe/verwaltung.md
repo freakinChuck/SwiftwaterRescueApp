@@ -176,7 +176,7 @@ Umkreis und Anzahl der Messstationen beim PLS, Seen ja oder nein, Datenquellen m
 
 «Auf der Karte bearbeiten» (oder «Gross bearbeiten» auf der kleinen Karte) öffnet die Abschnitte im Vollbild:
 
-- Abschnitt auf der Karte oder in der Liste antippen = auswählen; rechts Bezeichnung, Bezugsstation, Art (Stau, Schwellen, Engstelle, frei), Faktor und Zusatzmarge (leer = Standard) ändern und «Speichern».
+- Abschnitt auf der Karte oder in der Liste antippen = auswählen; er klappt in der Liste rechts an seiner Stelle auf (✕ schliesst ihn). Dort Bezeichnung, Bezugsstation, Art (Stau, Schwellen, Engstelle, frei), Faktor und Zusatzmarge (leer = Standard) ändern und «Speichern».
 - «Teilen»: den Punkt im Abschnitt antippen, an dem er geteilt wird.
 - «Neu zeichnen»: oberes und unteres Ende am Gewässer antippen. Die Punkte werden auf die Flussvermessung gesetzt (höchstens 1.5 km daneben); angrenzende Abschnitte werden gekürzt bzw. verlängert, die Strecke bleibt lückenlos.
 - «+ Abschnitt»: Anfang und Ende antippen; überdeckte Abschnitte werden gekürzt oder geteilt.

@@ -4756,6 +4756,7 @@
 "Wird beim Annehmen eines Einsatzes vorgewählt. Im Einsatz kannst du ihn jederzeit ändern, die Einsatzleitung ebenso.": "Preselected when you accept an operation. During the operation you can change it at any time, and so can the operation lead.",
 "Wird berechnet …": "Calculating …",
 "Wird berechnet … {0} s": "Calculating … {0} s",
+"Wird erzeugt … {0} s": "Generating … {0} s",
 "Wird geladen …": "Loading …",
 "Wird geprüft …": "Checking …",
 "Wird gesendet …": "Sending …",
