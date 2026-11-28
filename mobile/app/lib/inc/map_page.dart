@@ -1419,7 +1419,7 @@ class _IncPageState extends State<IncPage> implements MapCtl {
               // ohne Einsatz (homeCats): feste Standorte, persönliche Messstationen und Geodaten-Ebene (Issue #182)
               final cats = s.inc != null
                   ? s.viewCats()
-                  : s.viewCats().where((v) => (v.$1 == 'place' && s.places.isNotEmpty) || (v.$1 == 'hydro' && s.hyMine.isNotEmpty) || v.$1 == 'geo' || (v.$1 == 'veh' && vehList(s).any((x) => llOf(x) != null))).toList();
+                  : s.viewCats().where((v) => (v.$1 == 'place' && s.places.isNotEmpty) || (v.$1 == 'hydro' && s.hyMine.isNotEmpty) || (v.$1 == 'flow' && s.flowMapInfo != null) || v.$1 == 'geo' || (v.$1 == 'veh' && vehList(s).any((x) => llOf(x) != null))).toList();
               return SafeArea(
                   child: ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * .75),
@@ -1437,6 +1437,7 @@ class _IncPageState extends State<IncPage> implements MapCtl {
                             CheckboxListTile(dense: true, value: s.vis(v.$1), onChanged: (x) => s.setVis([v.$1], x == true), title: Text(v.$2)),
                             if (v.$1 == 'place') ..._viewPlaceCats(),
                             if (v.$1 == 'geo') ..._viewGeoKinds(),
+                            if (v.$1 == 'flow' && s.flowMapInfo != null) ..._viewFlowAll(),
                           ],
                           if (cats.length > 1)
                             Wrap(spacing: 8, children: [
@@ -1465,6 +1466,18 @@ class _IncPageState extends State<IncPage> implements MapCtl {
                         if (_airOn) Padding(padding: const EdgeInsets.only(top: 8), child: Mut(_airInfo(), size: 12)),
                       ])));
             }));
+  }
+
+  /// unter «Fliessgeschwindigkeit je Abschnitt»: «Ganzer Flusslauf» mit Legende der Farben (viewFlowAll)
+  List<Widget> _viewFlowAll() {
+    Widget sub(Widget w) => Padding(padding: const EdgeInsets.only(left: 24), child: w);
+    return [
+      sub(CheckboxListTile(dense: true, value: s.flAll, onChanged: (x) => s.setFlAll(x == true), title: Text('Ganzer Flusslauf (alle ${ji(s.flowMapInfo?['n']) ?? 0} Abschnitte)'))),
+      sub(Wrap(spacing: 10, children: [
+        for (final k in ['stau', 'schwellen', 'eng', 'frei'])
+          Text.rich(TextSpan(children: [TextSpan(text: '■ ', style: TextStyle(color: flkOf(k).$2)), TextSpan(text: flkOf(k).$1)]), style: const TextStyle(fontSize: 12)),
+      ])),
+    ];
   }
 
   /// unter «Geodaten»: je Objektart ein Häkchen (pro Gerät) und der Stand (viewGeoKinds, Issue #182)

@@ -292,10 +292,17 @@ Widget _reach(BuildContext c, J r, IncStore s) {
 /// Kartenebene «Fliessgeschwindigkeit je Abschnitt» (drawFlow, Kategorie flow): Abschnitte in der Farbe der Art mit Beschriftung
 List<Widget> flowLayers(IncStore s) {
   final p = s.flowPred;
-  if (p == null || !s.feat('hydro') || !s.vis('flow')) return const [];
+  if (!s.feat('hydro') || !s.vis('flow')) return const [];
   fpU = s.spdU;
   final ls = <Polyline>[], mk = <Marker>[];
-  for (final r in jl(p['reaches'])) {
+  // «Ganzer Flusslauf»: alle Abschnitte der Verwaltung, schmaler und darunter (flAll)
+  if (s.flAllOn) {
+    for (final r in s.flMap) {
+      final pts = (r['pts'] is List ? r['pts'] as List : const []).whereType<List>().where((x) => x.length >= 2).map((x) => LatLng(jd(x[0])!, jd(x[1])!)).toList();
+      if (pts.length >= 2) ls.add(Polyline(points: pts, color: flkOf(js(r['kind'])).$2.withValues(alpha: .8), strokeWidth: 5));
+    }
+  }
+  for (final r in p == null ? const <J>[] : jl(p['reaches'])) {
     final pts = (r['pts'] is List ? r['pts'] as List : const []).whereType<List>().where((x) => x.length >= 2).map((x) => LatLng(jd(x[0])!, jd(x[1])!)).toList();
     if (pts.length < 2) continue;
     final k = flkOf(js(r['kind']));
