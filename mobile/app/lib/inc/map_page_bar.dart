@@ -14,7 +14,7 @@ extension _IncBar on _IncPageState {
               // ohne Einsatz (homeCats): feste Standorte, persönliche Messstationen und Geodaten-Ebene (Issue #182)
               final cats = s.inc != null
                   ? s.viewCats()
-                  : s.viewCats().where((v) => (v.$1 == 'place' && s.places.isNotEmpty) || (v.$1 == 'hydro' && s.hyMine.isNotEmpty) || (v.$1 == 'flow' && s.flowMapInfo != null) || v.$1 == 'geo' || (v.$1 == 'veh' && vehList(s).any((x) => llOf(x) != null))).toList();
+                  : s.viewCats().where((v) => (v.$1 == 'place' && s.places.isNotEmpty) || (v.$1 == 'hydro' && s.hyMine.isNotEmpty) || (v.$1 == 'flow' && s.flowMapInfo != null) || v.$1 == 'geo' || v.$1 == 'meteo' || (v.$1 == 'veh' && vehList(s).any((x) => llOf(x) != null))).toList();
               return SafeArea(
                   child: ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * .75),

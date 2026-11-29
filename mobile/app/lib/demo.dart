@@ -68,6 +68,7 @@ const _feat = {
   'sos': 1,
   'cc': 1,
   'sitrep': 0, // Lagebild (Issue #249): nativ über die Web-Fassung, im Demo nicht verfügbar
+  'meteo': 0, // Unwetterwarnungen (Issue #247) brauchen den Server (Quelle MeteoAlarm)
 }; // öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern
 _J _kind(int id, String name, String color, String alarm, String an, int modeUp, int rec) => {
   'id': id,
@@ -434,7 +435,7 @@ class Demo {
     };
   }
 
-  _J _featOf(_J? k) => {..._feat, if (k?['features'] is Map) ...Map<String, dynamic>.from(k!['features'] as Map), 'pub': 0, 'geo': 0, 'call': 0, 'wtime': 0, 'check': 0};
+  _J _featOf(_J? k) => {..._feat, if (k?['features'] is Map) ...Map<String, dynamic>.from(k!['features'] as Map), 'pub': 0, 'geo': 0, 'call': 0, 'wtime': 0, 'check': 0, 'meteo': 0};
   _J get _featAll => {for (final k in _ks) '${k['id']}': _featOf(k)};
   // Flusssperren (Issue #182, wie incStops): feste Standorte mit einer Eigenschaft der Wirkung stop, solange berücksichtigt und nicht ausgenommen
   List<_J> _props = [];

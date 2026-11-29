@@ -24,6 +24,7 @@ import 'geo.dart';
 import 'docs.dart';
 import 'flow.dart';
 import 'hydro.dart';
+import 'meteo.dart';
 import 'menu.dart';
 import 'msgs.dart';
 import 'people.dart';

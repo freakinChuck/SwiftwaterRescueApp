@@ -224,7 +224,7 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 
 ## 14. Funktionen ein-/ausschalten (FU)
 
-- **FU-01** – In der Verwaltung je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen & Bereiche, Externe Einsatzkräfte, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, Feste Standorte, Pegel & Abfluss, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge, Personen im Fahrzeug, Direktanruf, Dokumente, Lagebild (#35, #79, #96, #125, #105, #182, #113, #177, #44, #229, #249).
+- **FU-01** – In der Verwaltung je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen & Bereiche, Externe Einsatzkräfte, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, Feste Standorte, Pegel & Abfluss, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge, Personen im Fahrzeug, Direktanruf, Dokumente, Lagebild, Unwetterwarnungen (#35, #79, #96, #125, #105, #182, #113, #177, #44, #229, #249, #247).
 - **FU-02** – Gilt sofort, auch im laufenden Einsatz; der Server liefert keine Daten ausgeschalteter Funktionen und lehnt deren Aktionen ab; Daten bleiben erhalten (#35).
 - **FU-03** – Neue Funktionen sind standardmässig eingeschaltet (#35).
 
@@ -563,3 +563,14 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 - **CL-09** – Ein Fahrzeug lässt sich als «nicht einsatzbereit» (mit Grund) kennzeichnen. Im Einsatz erscheinen «nicht einsatzbereit» und Mängel, die als einsatzrelevant gekennzeichnet sind, beim Fahrzeug (Symbol, Liste, Popup); alle übrigen Mängel nur in der Detailansicht der Verwaltung (#248, AG: «Ja, wenn der Mangel als einsatzrelevant gekennzeichnet ist. Ansonsten nur in der Detailansicht»).
 - **CL-10** – Einsatzlog und After Action Review (Abschnitt «Checklisten und Mängel») enthalten die ausgefüllten Listen und die gemeldeten Mängel; Datenschutzauszug, Anonymisierung und endgültiges Löschen berücksichtigen sie (#248).
 - **CL-11** – Funktion «Checklisten» je Einsatztyp ein-/ausschaltbar; Web, PWA und native App (Listen ohne Einsatz über «Meine Einsätze»); im Demo-Modus aus (#248).
+
+## 39. Unwetterwarnungen (UW)
+
+- **UW-01** – Die App zeigt die amtlichen Unwetterwarnungen von MeteoSchweiz (Quelle MeteoAlarm, Quellenangabe «MeteoSchweiz», Texte unverändert in der Sprache der Oberfläche, sonst Deutsch) als eingefärbte Warngebiete auf der Karte (Kategorie «Unwetterwarnungen» im Fenster «Ansicht»); die Farbe folgt der Gefahrenstufe, künftige Warnungen sind gestrichelt, ein Symbol in der Mitte öffnet die Details (#247).
+- **UW-02** – Gefahrenstufen 2 bis 5 (mässige bis sehr grosse Gefahr); Stufe 1 entfällt. Die Verwaltung wählt die Gefahrentypen (Gewitter, Regen, Hochwasser, Regen und Hochwasser, Wind vorgewählt; Schnee und Glätte, Nebel, Hitze, Kälte, Waldbrand, Lawinen aus) und die Mindeststufe (#247).
+- **UW-03** – Die Warnungen werden vom Server höchstens alle 10 Minuten abgerufen und zwischengespeichert; fällt die Quelle aus, zeigt die App den Fehler an, nie erfundene Werte (#247).
+- **UW-04** – Im Einsatz erscheinen die betroffenen Warnungen (Gebiet berührt den PLS, das Suchgebiet oder eine aktuelle Position von Einsatzkräften, optional mit Umkreis bis 30 km) als Hinweis im Kopf des Menüs und als Karte im Register «Einsatz» mit Details; Teilnehmende können alle Warnungen auf der Karte einblenden (#247).
+- **UW-05** – Eine neue oder höhere Warnung für den Einsatz erscheint im Einsatzlog (ohne Person) und als Hinweis; die aktiven Teilnehmenden erhalten sie auf Wunsch (Einstellung) als Push (#247).
+- **UW-06** – Ohne Einsatz zeigt die Karte die Warnungen, wenn die Verwaltung «Auch ohne Einsatz» eingeschaltet hat (#247).
+- **UW-07** – Verwaltung → Karte & Daten → «Unwetterwarnungen»: Gefahrentypen, Mindeststufe, Anzeige ohne Einsatz, Meldungen, Umkreis, Datenquelle mit Lizenz und Link auf die Bedingungen für die Weitergabe, Testen, Stand und «Jetzt abrufen» (Recht «Karte und Daten») (#247).
+- **UW-08** – Funktion «Unwetterwarnungen» je Einsatztyp ein-/ausschaltbar; Web, PWA und native App mit demselben Umfang; im Demo-Modus aus (#247).

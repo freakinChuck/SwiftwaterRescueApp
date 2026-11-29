@@ -18,6 +18,7 @@ import 'ctx.dart';
 import 'docs.dart';
 import 'flow.dart';
 import 'hydro.dart';
+import 'meteo.dart';
 import 'pois.dart';
 import 'skills.dart';
 import 'store.dart';
@@ -551,10 +552,11 @@ class _IncMenuState extends State<IncMenu> {
         ('PLS', i['lat'] != null ? s.fc(i['lat'], i['lon']) : ''),
         ('Fliessgeschw.', s.spd(i['flow_ms'])),
       ]),
-      if (rec != 0 || jb(i['public']))
+      if (rec != 0 || jb(i['public']) || meteoChip(s) != null)
         Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Wrap(spacing: 6, runSpacing: 4, children: [
+              ?meteoChip(s), // Unwetterwarnungen (Issue #247)
               if (rec == 1) const Chip2('● wird aufgezeichnet', color: accRed),
               if (rec == 2) const Chip2('❚❚ Aufzeichnung pausiert'),
               if (jb(i['public'])) Chip2('🌐 öffentlich sichtbar (${jb(i['public_anon']) ? 'ohne Namen' : 'mit Namen'})', color: const Color(0xFF1D7FD1)),
@@ -684,6 +686,8 @@ class _IncMenuState extends State<IncMenu> {
         const Mut('Neue Markierungen über den Kartenknopf «Rettlinge».'),
       ]));
     }
+    final mt = meteoCard(c, s); // Unwetterwarnungen (Issue #247)
+    if (mt != null) out.add(mt);
     final dk = docCard(c, s, map); // Dokumente (Issue #229)
     if (dk != null) out.add(dk);
     final hy = hydroCard(c, s, map, widget.openPrefs); // Pegel & Abfluss (Issue #165)

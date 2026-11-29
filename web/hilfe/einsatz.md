@@ -6,7 +6,7 @@ Das Menü ☰ zeigt oben den Einsatz: Meldung, Alarmzeit, Alarmstufe, PLS, Flies
 
 | Register | Inhalt |
 |---|---|
-| Einsatz | Teilnahme, Mein Einsatz, Fliessgeschwindigkeit, Pegel & Abfluss, Werkzeuge, AI-Assistent |
+| Einsatz | Teilnahme, Mein Einsatz, Fliessgeschwindigkeit, Unwetterwarnungen, Pegel & Abfluss, Werkzeuge, AI-Assistent |
 | Leitung | nur für die Einsatzleitung, siehe [Einsatzleitung](#leitung) |
 | Übung | nur für die Übungsleitung, siehe [Übungen](#planung/freigabe) |
 | Log | Einsatzlog live |
@@ -142,6 +142,17 @@ Bei Stationen mit Kennlinie steht zusätzlich die aktuelle **Fliessgeschwindigke
 ![Messstationen](img/messstationen.jpg)
 
 Die Marker auf der Karte sind nach der Gefahrenstufe eingefärbt. Die Werte zu Beginn und am Ende eines Einsatzes stehen im Einsatzlog.
+
+## Unwetterwarnungen {#unwetter}
+
+Die App zeigt die amtlichen Unwetterwarnungen von MeteoSchweiz, sofern deine Organisation die Funktion eingeschaltet hat:
+
+- **Im Kopf des Menüs** steht ein Chip mit der höchsten Warnung, die den Einsatz betrifft (Gebiet berührt den PLS, das Suchgebiet oder den Standort von Einsatzkräften), und der Zahl weiterer Warnungen.
+- **Karte «Unwetterwarnungen»** im Register «Einsatz»: die betroffenen Warnungen mit Gebiet, Zeitraum und Text; die Details klappst du auf. Mit **Alle Warnungen auf der Karte zeigen** blendest du auch die übrigen ein.
+- **Auf der Karte** sind die Warngebiete nach Gefahrenstufe eingefärbt (2 mässig bis 5 sehr gross), künftige Warnungen gestrichelt. Das ⚠ in der Mitte eines Gebiets öffnet die Details. Die Kategorie schaltest du im Fenster [Ansicht](#karte/ansicht) ein und aus.
+- Eine **neue oder höhere Warnung** erscheint im Einsatzlog und als Hinweis; je nach Einstellung erhalten die aktiven Teilnehmenden auch einen Push.
+
+Die Texte stammen unverändert von MeteoSchweiz (in der Sprache der Oberfläche, sonst Deutsch). Ohne Einsatz erscheinen die Warnungen auf der Karte, wenn deine Organisation das erlaubt.
 
 ## Funk {#funk}
 
