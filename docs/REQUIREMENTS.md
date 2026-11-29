@@ -549,3 +549,17 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 - **WZT-09** – Austritt, Entfernen aus dem Einsatz und Einsatzende beenden eine laufende Wasserzeit. Im Demo-Modus ist die Funktion aus (#241).
 - **WZT-10** – Die Einsatzleitung setzt den Kälteschutz der übrigen Einsatzkräfte, auch bevor sie ins Wasser gehen; das steht im Einsatzlog (#241, Feedback zum PR).
 - **WZT-11** – Die Wassertemperatur sucht die nächste Station um die PLS und um die Standorte der Einsatzkräfte; solange keine gefunden ist, sucht der Server jede Minute erneut, beim Start einer Wasserzeit sofort (#241, Feedback zum PR: «unbekannt», obwohl die Person in der Aare war).
+
+## 38. Checklisten (CL)
+
+- **CL-01** – Die Verwaltung legt Vorlagen für Checklisten an (Verwaltung → Einsatz → «Checklisten», Recht «Checklisten und Mängel verwalten»): Name, Beschreibung, Punkte als Häkchen, Zahl oder Text (höchstens 100), Reihenfolge, deaktivierbar (#248).
+- **CL-02** – Eine Vorlage gilt für alle Einsatzkräfte oder bestimmte Spezialrollen (je Person) oder für Fahrzeugarten (je Fahrzeug, eine gemeinsame Liste der Besatzung) und für gewählte Einsatztypen (keine = alle); im Dialog stehen die Einsatztypen vor «Gilt für», die Spezialrollen sind nach Kategorie gruppiert und auf die der gewählten Einsatztypen beschränkt (#248).
+- **CL-03** – Zeitpunkte: beim Annehmen, vor der Abfahrt, nach Einsatzende oder periodisch alle n Tage je Fahrzeug ohne Einsatz (#248).
+- **CL-04** – Im Einsatz zeigt das Register «Einsatz» eine Karte mit den Listen der eigenen Person und des eigenen Fahrzeugs, dazu auf Wunsch die Listen weiterer Fahrzeuge passender Art; jede Änderung speichert sofort; «Erledigt» schliesst die Liste ab, «Wieder öffnen» macht sie änderbar (#248).
+- **CL-05** – Zu jedem Punkt lässt sich ein Mangel mit Bemerkung melden und, solange die Liste offen ist, von der meldenden Person zurückziehen (#248).
+- **CL-06** – Listen «nach Einsatzende» erscheinen nach dem Einsatz als Hinweis im Menü und unter «Meine Einsätze», bis sie erledigt sind (höchstens 30 Tage nach dem Einsatzende) (#248).
+- **CL-07** – Periodische Kontrollen sind ab dem letzten Erledigen alle n Tage fällig, erscheinen den zuständigen Einsatzgruppen (keine = alle mit dem Recht) unter «Meine Einsätze» und stehen im Kalender (Kategorie «Fahrzeugkontrollen») (#248).
+- **CL-08** – Die Verwaltung führt eine Mängelliste je Fahrzeug (Verwaltung → Einsatz → «Mängel»): Mängel erfassen, bearbeiten, als behoben markieren (mit Bemerkung) und wieder öffnen; behobene der letzten 90 Tage bleiben sichtbar (#248).
+- **CL-09** – Ein Fahrzeug lässt sich als «nicht einsatzbereit» (mit Grund) kennzeichnen. Im Einsatz erscheinen «nicht einsatzbereit» und Mängel, die als einsatzrelevant gekennzeichnet sind, beim Fahrzeug (Symbol, Liste, Popup); alle übrigen Mängel nur in der Detailansicht der Verwaltung (#248, AG: «Ja, wenn der Mangel als einsatzrelevant gekennzeichnet ist. Ansonsten nur in der Detailansicht»).
+- **CL-10** – Einsatzlog und After Action Review (Abschnitt «Checklisten und Mängel») enthalten die ausgefüllten Listen und die gemeldeten Mängel; Datenschutzauszug, Anonymisierung und endgültiges Löschen berücksichtigen sie (#248).
+- **CL-11** – Funktion «Checklisten» je Einsatztyp ein-/ausschaltbar; Web, PWA und native App (Listen ohne Einsatz über «Meine Einsätze»); im Demo-Modus aus (#248).

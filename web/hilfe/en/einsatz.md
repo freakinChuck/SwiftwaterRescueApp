@@ -129,7 +129,13 @@ Which channels you hear and where you may speak depends on your special role and
 
 ## Vehicles {#fahrzeuge}
 
-Vehicles with a Bluetooth beacon appear on the map as soon as the native app of a participant sees them. The list is in the “Responders” window under “Vehicles”: who is in it, what is loaded (boat on the trailer) and where it was last seen. Loading and unloading is done via the vehicle's popup.
+Vehicles with a Bluetooth beacon appear on the map as soon as the native app of a participant sees them. The list is in the “Responders” window under “Vehicles”: who is in it, what is loaded (boat on the trailer) and where it was last seen. Loading and unloading is done via the vehicle's popup. A vehicle that is not ready for deployment (⛔) or has a defect relevant to operations (⚠) is marked in its symbol, in the list and in the popup.
+
+## Checklists {#checklisten}
+
+When the function is switched on, the **Operation** tab shows the **Checklists** card: the lists for you (all responders, your special role) and for your vehicle. Vehicle lists are shared by the whole crew; **Another vehicle** opens the list of another vehicle of a matching type.
+
+Every change is saved immediately: tick a box, enter a number or text. With ⚠ you report a **defect** with a description for an item; «relevant to operations» shows it to everyone in the operation with the vehicle. You can withdraw your own reports while the list is open. **Done** closes the list (asking if items are still open), **Reopen** makes it editable again. You fill in lists «after the end of the operation» afterwards under [My operations](#auswertung/checklisten).
 
 ## Emergency call (SOS) {#sos}
 

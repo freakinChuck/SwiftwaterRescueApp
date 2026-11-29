@@ -14,6 +14,12 @@ Per ogni intervento ci sono, se l'amministrazione lo permette:
 
 A seconda dell'impostazione le altre persone compaiono in forma anonima («Soccorritore 3»), tu sempre con il tuo nome. Dopo un'anonimizzazione registro e replay sono completamente anonimi.
 
+## Liste di controllo aperte {#checklisten}
+
+Le liste «dopo la fine dell'intervento» e i controlli periodici scaduti dei veicoli compaiono in cima a «I miei interventi» e come nota nel menu finché non sono completati. **Compila** apre la lista; ogni modifica viene salvata subito. I controlli periodici sono visibili ai gruppi d'intervento responsabili; una volta completato, il successivo inizia alla scadenza seguente (nel calendario sotto «Controlli dei veicoli»).
+
+Il log d'intervento e l'After Action Review (sezione «Liste di controllo e difetti») contengono le liste compilate e i difetti segnalati.
+
 ## Registro dell'intervento {#log}
 
 Il registro mostra lo svolgimento con ora e persona. La **Modalità grande** lo mostra a schermo intero e ordinato per ora. Nell'amministrazione il pulsante **Anonimo** nasconde i nomi. Con l'assistente AI c'è un riepilogo del registro.

@@ -186,11 +186,11 @@ function vehState($inc, $pub = false) { global $db, $now; $c = beaconCfg();
   $kinds = vehKinds(); $kb = array_column($kinds, null, 'id'); $all = array_filter(vehById(), fn($v) => $v['active']);
   $crew = []; if ($inc && !$pub && feature($inc, 'vehp')) { $s = $db->prepare("SELECT user_id,veh_id FROM participants WHERE incident_id=? AND veh_id IS NOT NULL AND left_at IS NULL AND mode<>'declined'"); $s->execute([(int)$inc['id']]);
     foreach ($s->fetchAll() as $r) $crew[(int)$r['veh_id']][] = (int)$r['user_id']; }
-  $list = [];
+  $list = []; $fl = $pub || !function_exists('chkVehFlags') ? [] : chkVehFlags(); // nicht einsatzbereit, einsatzrelevante Mängel (Issue #248)
   foreach ($all as $v) { $room = []; foreach (vehCap($v, $kb) as $k => $m) $room[$k] = ['n' => count(array_filter($all, fn($x) => $x['carrier_id'] === $v['id'] && $x['kind_id'] === (int)$k)), 'max' => $m];
     $list[] = ['id' => $v['id'], 'kind_id' => $v['kind_id'], 'name' => $v['name'], 'descr' => $pub ? null : $v['descr'], 'abbr' => $v['abbr'], 'color' => $v['color'], 'lat' => $v['lat'], 'lon' => $v['lon'], 'acc' => $v['acc'], 'seen_at' => $v['seen_at'],
       'inc' => $inc && $v['seen_inc'] === (int)$inc['id'] ? 1 : 0, 'batt' => $pub ? null : $v['batt'], 'batt_at' => $pub ? null : $v['batt_at'], 'batt_mv' => $pub ? null : $v['batt_mv'], 'carrier_id' => $v['carrier_id'], 'carrier_manual' => $v['carrier_manual'], 'room' => (object)$room,
-      'room_all' => ['n' => count(array_filter($all, fn($x) => $x['carrier_id'] === $v['id'])), 'max' => vehCapMax($v, $kb)]] + ($pub ? [] : ['crew' => $crew[$v['id']] ?? []]); }
+      'room_all' => ['n' => count(array_filter($all, fn($x) => $x['carrier_id'] === $v['id'])), 'max' => vehCapMax($v, $kb)]] + ($pub ? [] : ['crew' => $crew[$v['id']] ?? [], 'unready' => isset($fl[$v['id']]['unready']) ? 1 : 0, 'unready_note' => $fl[$v['id']]['unready'] ?? null, 'defects' => $fl[$v['id']]['def'] ?? []]); }
   $hints = []; if ($inc && !$pub) { $s = $db->prepare("SELECT a,b FROM veh_cand WHERE full=1 AND n>=? AND at>=?"); $s->execute([VEH_LINK_N, $now - 600]);
     foreach ($s->fetchAll() as $r) if (isset($all[(int)$r['a']], $all[(int)$r['b']]) && $all[(int)$r['a']]['carrier_id'] !== (int)$r['b']) $hints[] = ['id' => (int)$r['a'], 'carrier' => (int)$r['b']]; }
   return ['kinds' => array_values(array_map('vehKindPub', array_filter($kinds, fn($k) => $k['active'] || array_filter($all, fn($v) => $v['kind_id'] === $k['id'])))), 'list' => $list, 'hints' => $hints, 'stale_min' => $c['stale_min'],

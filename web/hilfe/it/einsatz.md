@@ -129,7 +129,13 @@ Quali canali senti e dove puoi parlare dipende dal tuo ruolo speciale e dalla di
 
 ## Veicoli {#fahrzeuge}
 
-I veicoli con un beacon Bluetooth compaiono sulla mappa non appena l'app nativa di un partecipante li vede. L'elenco si trova nella finestra «Soccorritori» sotto «Veicoli»: chi è a bordo, cosa è caricato (barca sul rimorchio) e dove è stato visto l'ultima volta. Caricare e scaricare si fa dal popup del veicolo.
+I veicoli con un beacon Bluetooth compaiono sulla mappa non appena l'app nativa di un partecipante li vede. L'elenco si trova nella finestra «Soccorritori» sotto «Veicoli»: chi è a bordo, cosa è caricato (barca sul rimorchio) e dove è stato visto l'ultima volta. Caricare e scaricare si fa dal popup del veicolo. Un veicolo non pronto all'impiego (⛔) o con un difetto rilevante per l'intervento (⚠) è contrassegnato nel simbolo, nella lista e nel popup.
+
+## Liste di controllo {#checklisten}
+
+Se la funzione è attivata, la scheda **Intervento** mostra la scheda **Liste di controllo**: le liste per te (tutti i soccorritori, il tuo ruolo speciale) e per il tuo veicolo. Le liste dei veicoli sono comuni a tutto l'equipaggio; **Altro veicolo** apre la lista di un altro veicolo del tipo corrispondente.
+
+Ogni modifica viene salvata subito: spuntare una casella, inserire un numero o un testo. Con ⚠ segnali un **difetto** con una descrizione per un punto; «rilevante per l'intervento» lo mostra a tutti durante l'intervento presso il veicolo. Puoi ritirare le tue segnalazioni finché la lista è aperta. **Fatto** chiude la lista (con richiesta di conferma se ci sono punti aperti), **Riapri** la rende di nuovo modificabile. Le liste «dopo la fine dell'intervento» si compilano poi sotto [I miei interventi](#auswertung/checklisten).
 
 ## Chiamata d'emergenza (SOS) {#sos}
 

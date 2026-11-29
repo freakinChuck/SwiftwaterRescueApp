@@ -137,13 +137,16 @@ function anonStep($inc, $k, $how) { global $db; $id = (int)$inc['id'];
     $db->prepare("UPDATE messages SET text='(Text entfernt)' WHERE incident_id=?")->execute([$id]);
     $db->prepare("UPDATE voice SET transcript='(Text entfernt)' WHERE incident_id=? AND transcript IS NOT NULL")->execute([$id]); // Transkripte der Durchsagen (Issue #113)
     $db->prepare("DELETE FROM fb_ans WHERE incident_id=?")->execute([$id]); $db->prepare("UPDATE fb_req SET note=NULL, closed_at=COALESCE(closed_at,?) WHERE incident_id=?")->execute([time(), $id]); // Einsatzfeedback (Issue #103): Freitexte; ein freigegebenes Review hat es vorher gesichert
+    $s = $db->prepare("SELECT id,note FROM chk_defects WHERE incident_id=?"); $s->execute([$id]); $up = $db->prepare("UPDATE chk_defects SET note=? WHERE id=?"); // Mängel (Issue #248): Namen in der Bemerkung
+    foreach ($s->fetchAll() as $r) $up->execute([anonText($r['note'], $c), $r['id']]);
     logev($id, null, 'anon', "Personenangaben und Freitexte entfernt $how"); return true;
   case 'parts': // negative ID in derselben Reihenfolge wie die Standortverläufe des Replays (Teilnahmen ohne Abgelehnte nach id, danach die Abgelehnten), Bezeichnung in label
     if (!$claim("UPDATE incidents SET part_anon=1 WHERE id=? AND part_anon=0")) return false;
     $c = anonCtx($id); $s = $db->prepare("SELECT id,user_id FROM participants WHERE incident_id=? ORDER BY CASE WHEN mode='declined' THEN 1 ELSE 0 END, id"); $s->execute([$id]);
     $up = $db->prepare("UPDATE participants SET user_id=?, label=?, lat=NULL, lon=NULL, loc_at=NULL, log_lat=NULL, log_lon=NULL, log_at=NULL, fast_at=NULL WHERE id=?"); $n = 0;
     $us = $db->prepare("UPDATE sos SET user_id=? WHERE incident_id=? AND user_id=?"); // Notruf (Issue #240): dieselbe negative ID
-    foreach ($s->fetchAll() as $r) { $u = (int)$r['user_id']; $up->execute([-(++$n), $u < 0 ? null : ($c['u'][$u] ?? 'Einsatzkraft'), $r['id']]); if ($u > 0) $us->execute([-$n, $id, $u]); }
+    $uc = $db->prepare("UPDATE check_runs SET user_id=? WHERE incident_id=? AND user_id=?"); // eigene Checklisten (Issue #248): ebenso
+    foreach ($s->fetchAll() as $r) { $u = (int)$r['user_id']; $up->execute([-(++$n), $u < 0 ? null : ($c['u'][$u] ?? 'Einsatzkraft'), $r['id']]); if ($u > 0) { $us->execute([-$n, $id, $u]); $uc->execute([-$n, $id, $u]); } }
     $db->prepare("UPDATE sos SET lat=NULL, lon=NULL, ack_by=NULL, ended_by=NULL WHERE incident_id=?")->execute([$id]);
     // übrige Verweise auf Konten in den Einsatzdaten (ausgelöst von, erfasst/markiert/gerettet von); das After Action Review bleibt unverändert
     $db->prepare("UPDATE incidents SET created_by=NULL WHERE id=?")->execute([$id]);
@@ -151,6 +154,7 @@ function anonStep($inc, $k, $how) { global $db; $id = (int)$inc['id'];
     $db->prepare("UPDATE fb_ans SET user_id=NULL WHERE incident_id=?")->execute([$id]); $db->prepare("UPDATE fb_req SET users=NULL, created_by=NULL WHERE incident_id=?")->execute([$id]); // Einsatzfeedback (Issue #103)
     foreach (['externals', 'pois'] as $t) $db->prepare("UPDATE $t SET created_by=NULL WHERE incident_id=?")->execute([$id]);
     $db->prepare("UPDATE veh_links SET by_user=NULL WHERE incident_id=?")->execute([$id]); // Fahrzeuge (Issue #177): wer verladen hat
+    $db->prepare("UPDATE check_runs SET created_by=NULL, done_by=NULL WHERE incident_id=?")->execute([$id]); $db->prepare("UPDATE chk_defects SET created_by=NULL, fixed_by=NULL WHERE incident_id=?")->execute([$id]); // Checklisten und Mängel (Issue #248)
     logev($id, null, 'anon', "Teilnahmen vom Konto gelöst $how"); return true;
   case 'track':
     if (!$claim("UPDATE incidents SET record=0, recorded=0, rp_anon=NULL WHERE id=? AND recorded=1")) return false;

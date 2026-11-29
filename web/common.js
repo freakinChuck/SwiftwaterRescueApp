@@ -32,7 +32,8 @@ window.addEventListener('error',e=>{if(!e.message||cErrSkip(e.error))return;clie
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(cErrSkip(r))return;clientErr('Unbehandelt: '+(r&&r.message||r),{stack:r&&r.stack?String(r.stack).slice(0,1500):undefined})});
 // Kurze Hinweise statt alert(): ohne Klick, verschwinden von selbst (Dauer nach Textlänge), Antippen schliesst sofort.
 // kind: 'ok' (grün, Standard), 'info' (blau), 'err' (rot, länger sichtbar). Rückfragen über ask() (Issue #104), nie confirm()/prompt().
-function toast(t,kind='ok'){t=String(t==null?'':t);let c=document.getElementById('tsts');
+function toast(t,kind='ok'){t=String(t==null?'':t);if(!t.trim())return; // leer: z. B. abgebrochene Rückfrage in einem Dialog (checks.js)
+  let c=document.getElementById('tsts');
   if(!c){c=document.createElement('div');c.id='tsts';document.body.appendChild(c)}
   const d=document.createElement('div');d.className='tst '+kind;d.setAttribute('role',kind==='err'?'alert':'status');d.textContent=t;
   const rm=()=>{d.classList.add('out');setTimeout(()=>d.remove(),250)};d.onclick=rm;c.appendChild(d);
@@ -98,7 +99,10 @@ const VEH_BATT_LOW=20;
 function vehBattTxt(v,now){if(!v||v.batt==null)return'';const n=now||Date.now()/1000;return `${v.batt<=VEH_BATT_LOW?'⚠ Batterie schwach':'Batterie'} ${v.batt} %${v.batt_mv?' ('+(v.batt_mv/1000).toFixed(2)+' V)':''}${v.batt_at&&n-v.batt_at>86400?' ('+vehAgo(v.batt_at,n)+')':''}`}
 function vehAgo(ts,now){if(ts==null)return'noch nie gesehen';const s=Math.max(0,Math.round((now||Date.now()/1000)-ts));return s<60?'gerade eben':s<3600?`vor ${Math.round(s/60)} min`:s<86400?`vor ${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`:'am '+fmtDT(ts)}
 // je Fahrzeug der Kette ein eigenes Feld (Farbe, Symbol, Kürzel), eine Zeile je Kette
-function vehIconHtml(V,root,kids,stale){const seg=v=>`<span class="sg" style="--c:${esc(v.color||'#335c67')}" title="${esc(v.name)}"><span class="s">${vehKind(V,v).sym}</span>${v.abbr?`<span class="a">${esc(v.abbr)}</span>`:''}</span>`;
+// Issue #248: nicht einsatzbereit bzw. einsatzrelevante offene Mängel (nur im Einsatz, vehState); Text für Infofenster und Liste
+const vehBad=v=>!!(v.unready||(v.defects||[]).length);
+function vehWarn(v){return (v.unready?`<span class="vehdef">⛔ Nicht einsatzbereit${v.unready_note?': <span translate="no">'+esc(v.unready_note)+'</span>':''}</span>`:'')+(v.defects||[]).map(d=>`<span class="vehdef">⚠ <span translate="no">${esc(d)}</span></span>`).join('')}
+function vehIconHtml(V,root,kids,stale){const seg=v=>`<span class="sg" style="--c:${esc(v.color||'#335c67')}" title="${esc(v.name)}"><span class="s">${vehKind(V,v).sym}</span>${v.abbr?`<span class="a">${esc(v.abbr)}</span>`:''}${vehBad(v)?'<span class="w">⚠</span>':''}</span>`;
   return `<div class="vehk${stale?' old':''}" style="--c:${esc(root.color||'#335c67')}">${[root,...kids].map(seg).join('')}</div>`}
 // Ketten, die getrennt am selben Ort stehen (höchstens VEH_NEAR_M), teilen sich einen Marker: je Kette eine Zeile untereinander,
 // sonst verdeckte die eine die andere (z. B. abgeladenes Boot neben dem Anhänger)
@@ -353,7 +357,7 @@ const can=p=>!!(typeof me!=='undefined'&&me&&me.perms&&me.perms.includes(p));
 const kindOf=x=>x.kind_name?{name:x.kind_name,color:x.kind_color}:{name:x.is_exercise?'Übung':'Einsatz',color:x.is_exercise?'#1d7fd1':'#ff4d2e'};
 const kindFg=c=>{const m=/^#(..)(..)(..)$/.exec(c||'');if(!m)return'#fff';const[r,g,b]=m.slice(1).map(x=>parseInt(x,16));return r*.299+g*.587+b*.114>165?'#08161e':'#fff'};
 const kindBadge=x=>{const k=kindOf(x);return`<span class="badge" style="background:${esc(k.color)};color:${kindFg(k.color)}">${esc(k.name)}</span>`};
-const ADMIN_PERMS=['users','uroles','groups','avail','skills','cfg_inc','ex_plan','cfg_func','cfg_ai','cfg_map','stats','cfg_my','aar','aar_rel','aar_cfg','aar_arch','legal','dsar','dsar_org','anon','cfg_conn','applog','versions','docs','concepts']; // Rechte mit einem Bereich in der Verwaltung
+const ADMIN_PERMS=['users','uroles','groups','avail','skills','cfg_inc','ex_plan','cfg_func','cfg_ai','cfg_map','stats','cfg_my','aar','aar_rel','aar_cfg','aar_arch','legal','dsar','dsar_org','anon','cfg_conn','applog','versions','docs','concepts','checks']; // Rechte mit einem Bereich in der Verwaltung
 const roleNames=m=>(m&&m.uroles||[]).map(r=>r.name).join(', ')||'keine Benutzerrolle';
 // Abmelden: Server meldet die Sitzung ab (Gerätesitzung der App bzw. Browser-Token, Route logout), danach die App benachrichtigen (beendet das Konto, Issue #108)
 function logout(){const t=token;if(t)fetch(`${API}?r=logout`,{method:'POST',headers:{'X-Token':t},body:'{}',keepalive:true}).catch(()=>{});

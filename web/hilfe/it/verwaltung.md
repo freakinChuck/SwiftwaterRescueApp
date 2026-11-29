@@ -107,6 +107,23 @@ Situazioni preparate per tratti di corsi d'acqua (diritto «Gestire i concetti d
 ![Concetti d'intervento](img/admin-konzepte.jpg)
 ![Modifica concetto d'intervento](img/admin-konzept-dialog.jpg)
 
+### Liste di controllo {#checklisten}
+
+Modelli per materiale e veicoli (diritto «Gestire liste di controllo e difetti», funzione «Liste di controllo» per tipo di intervento). Per modello:
+
+- **Momento**: all'accettazione (p. es. equipaggiamento personale), prima della partenza, dopo la fine dell'intervento (ripristino, pulizia; resta poi sotto «I miei interventi» finché non è completata) o **periodico** ogni n giorni per veicolo, senza intervento (scadenza nel calendario).
+- **Vale per**: tutti i soccorritori (per persona), determinati ruoli speciali (per persona) o tipi di veicolo (per veicolo, una lista comune per l'equipaggio). I ruoli speciali sono raggruppati per categoria (interventi primari, secondari, eventi liberi) e compaiono solo le categorie dei tipi di intervento scelti.
+- **Tipi di intervento** (in alto nel dialogo, prima di «Vale per»; nessuno scelto = tutti) e, per i controlli periodici, i **gruppi d'intervento responsabili** (nessuno scelto = tutti con il diritto).
+- **Punti**: casella di spunta, numero o testo, al massimo 100, ordine con le frecce.
+
+Un modello già compilato può solo essere disattivato; il log, l'After Action Review e i difetti lo conservano.
+
+### Difetti {#maengel}
+
+Difetti aperti per veicolo (e «Materiale senza veicolo»), segnalati nelle liste di controllo o registrati qui. Un difetto ha una descrizione e può essere **rilevante per l'intervento**: compare allora durante l'intervento presso il veicolo (⚠), tutti gli altri solo qui e nella vista di dettaglio. **Risolto** lo chiude con una nota; i difetti risolti negli ultimi 90 giorni sono elencati sotto e possono essere riaperti.
+
+**Non pronto all'impiego** contrassegna un veicolo con un motivo; durante l'intervento compare con ⛔ nella lista e nel popup finché non viene segnato di nuovo come pronto. Sotto ogni veicolo ci sono i suoi controlli periodici con scadenza; **Compila** apre il controllo.
+
 ## Pianificazioni {#planungen}
 
 Esercitazioni preparate, interventi secondari pianificati ed eventi liberi con i loro elementi, piano delle esercitazioni e iscrizioni, esecuzioni con registro e replay. Vedi [Esercitazioni e pianificazioni](#planung/vorbereiten).

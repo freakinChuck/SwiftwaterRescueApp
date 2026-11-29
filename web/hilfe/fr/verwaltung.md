@@ -107,6 +107,23 @@ Situations préparées pour des tronçons de cours d'eau (droit « Gérer les co
 ![Concepts d'intervention](img/admin-konzepte.jpg)
 ![Modifier un concept d'intervention](img/admin-konzept-dialog.jpg)
 
+### Listes de contrôle {#checklisten}
+
+Modèles pour le matériel et les véhicules (droit «Gérer les listes de contrôle et les défauts», fonction «Listes de contrôle» par type d'intervention). Par modèle :
+
+- **Moment** : à l'acceptation (p. ex. équipement personnel), avant le départ, après la fin de l'intervention (remise en état, nettoyage ; reste ensuite sous «Mes interventions» jusqu'à ce qu'elle soit terminée) ou **périodique** tous les n jours par véhicule, hors intervention (échéance dans le calendrier).
+- **S'applique à** : tous les intervenants (par personne), certains rôles spéciaux (par personne) ou types de véhicules (par véhicule, une liste commune pour l'équipage). Les rôles spéciaux sont groupés par catégorie (interventions primaires, secondaires, événements libres) et seules les catégories des types d'intervention choisis apparaissent.
+- **Types d'intervention** (en haut du dialogue, avant «S'applique à» ; aucun choisi = tous) et, pour les contrôles périodiques, les **groupes d'intervention responsables** (aucun choisi = toutes les personnes avec le droit).
+- **Points** : case à cocher, nombre ou texte, 100 au maximum, ordre avec les flèches.
+
+Un modèle déjà rempli ne peut être que désactivé ; le journal, l'After Action Review et les défauts le conservent.
+
+### Défauts {#maengel}
+
+Défauts ouverts par véhicule (et «Matériel sans véhicule»), signalés dans les listes de contrôle ou saisis ici. Un défaut a une description et peut être **pertinent pour l'intervention** : il apparaît alors en intervention auprès du véhicule (⚠), tous les autres seulement ici et dans la vue détaillée. **Corrigé** le clôt avec une remarque ; les défauts corrigés au cours des 90 derniers jours figurent en dessous et peuvent être rouverts.
+
+**Pas opérationnel** marque un véhicule avec un motif ; en intervention, il apparaît avec ⛔ dans la liste et la fenêtre contextuelle jusqu'à ce qu'il soit de nouveau marqué comme opérationnel. Sous chaque véhicule figurent ses contrôles périodiques avec échéance ; **Remplir** ouvre le contrôle.
+
 ## Planifications {#planungen}
 
 Exercices préparés, interventions secondaires planifiées et événements libres avec leurs éléments, plan d'exercices et inscriptions, exécutions avec journal et replay. Voir [Exercices et planifications](#planung/vorbereiten).

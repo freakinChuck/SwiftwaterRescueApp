@@ -14,6 +14,12 @@ Pour chaque intervention, dans la mesure où l'administration le permet :
 
 Selon le réglage, les autres personnes apparaissent anonymes (« Intervenant 3 »), vous-même toujours avec votre nom. Après une anonymisation, journal et replay sont entièrement anonymes.
 
+## Listes de contrôle ouvertes {#checklisten}
+
+Les listes «après la fin de l'intervention» et les contrôles périodiques échus des véhicules figurent en haut de «Mes interventions» et comme remarque dans le menu jusqu'à ce qu'ils soient terminés. **Remplir** ouvre la liste ; chaque modification est enregistrée immédiatement. Les contrôles périodiques sont visibles pour les groupes d'intervention responsables ; une fois terminé, le suivant commence à la prochaine échéance (dans le calendrier sous «Contrôles de véhicules»).
+
+Le journal d'intervention et l'After Action Review (section «Listes de contrôle et défauts») contiennent les listes remplies et les défauts signalés.
+
 ## Journal d'intervention {#log}
 
 Le journal montre le déroulement avec heure et personne. Le **Mode agrandi** l'affiche en plein écran et trié par heure. Dans l'administration, le bouton **Anonyme** masque les noms. Avec l'assistant IA, il existe un résumé du journal.

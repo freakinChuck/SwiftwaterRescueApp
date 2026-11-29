@@ -129,7 +129,13 @@ Les canaux que vous entendez et où vous pouvez parler dépendent de votre rôle
 
 ## Véhicules {#fahrzeuge}
 
-Les véhicules équipés d'une balise Bluetooth apparaissent sur la carte dès que l'app native d'un participant les voit. La liste se trouve dans la fenêtre « Intervenants » sous « Véhicules » : qui est à bord, ce qui est chargé (bateau sur la remorque) et où il a été vu en dernier. Charger et décharger se fait via la popup du véhicule.
+Les véhicules équipés d'une balise Bluetooth apparaissent sur la carte dès que l'app native d'un participant les voit. La liste se trouve dans la fenêtre « Intervenants » sous « Véhicules » : qui est à bord, ce qui est chargé (bateau sur la remorque) et où il a été vu en dernier. Charger et décharger se fait via la popup du véhicule. Un véhicule pas opérationnel (⛔) ou présentant un défaut pertinent pour l'intervention (⚠) est marqué dans son symbole, dans la liste et dans la fenêtre contextuelle.
+
+## Listes de contrôle {#checklisten}
+
+Lorsque la fonction est activée, l'onglet **Intervention** affiche la carte **Listes de contrôle** : les listes pour toi (tous les intervenants, ton rôle spécial) et pour ton véhicule. Les listes de véhicule sont communes à tout l'équipage ; **Autre véhicule** ouvre la liste d'un autre véhicule du type correspondant.
+
+Chaque modification est enregistrée immédiatement : cocher une case, saisir un nombre ou un texte. Avec ⚠, tu signales un **défaut** avec une description pour un point ; «pertinent pour l'intervention» l'affiche à tous en intervention auprès du véhicule. Tu peux retirer tes propres signalements tant que la liste est ouverte. **Fait** clôt la liste (avec confirmation s'il reste des points ouverts), **Rouvrir** la rend de nouveau modifiable. Les listes «après la fin de l'intervention» se remplissent ensuite sous [Mes interventions](#auswertung/checklisten).
 
 ## Appel d'urgence (SOS) {#sos}
 

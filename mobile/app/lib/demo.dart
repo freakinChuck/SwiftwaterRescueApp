@@ -64,6 +64,7 @@ const _feat = {
   'vehp': 1,
   'call': 0,
   'wtime': 0, // Wasserzeit (Issue #241) im Demo nicht simuliert
+  'check': 0, // Checklisten (Issue #248) im Demo nicht simuliert
   'sos': 1,
   'cc': 1,
   'sitrep': 0, // Lagebild (Issue #249): nativ über die Web-Fassung, im Demo nicht verfügbar
@@ -433,7 +434,7 @@ class Demo {
     };
   }
 
-  _J _featOf(_J? k) => {..._feat, if (k?['features'] is Map) ...Map<String, dynamic>.from(k!['features'] as Map), 'pub': 0, 'geo': 0, 'call': 0, 'wtime': 0};
+  _J _featOf(_J? k) => {..._feat, if (k?['features'] is Map) ...Map<String, dynamic>.from(k!['features'] as Map), 'pub': 0, 'geo': 0, 'call': 0, 'wtime': 0, 'check': 0};
   _J get _featAll => {for (final k in _ks) '${k['id']}': _featOf(k)};
   // Flusssperren (Issue #182, wie incStops): feste Standorte mit einer Eigenschaft der Wirkung stop, solange berücksichtigt und nicht ausgenommen
   List<_J> _props = [];
@@ -1336,6 +1337,7 @@ class Demo {
       return {
         'incident': null,
         'fb_open': 0,
+        'chk_open': 0,
         'air_home': 0,
         'my_abs': _absNow(),
         'blocked': 0,
