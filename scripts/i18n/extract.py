@@ -18,9 +18,7 @@ SRC = (
     [f'web/{f}' for f in ('index.html', 'admin.html', 'public.html', 'funk.html', 'dok.html', 'legal.html', 'hilfe.html',
                           'common.js', 'demo.js', 'voice.js', 'sos.js', 'cc.js', 'docs.js', 'sw.js')]
     + sorted('web/admin/' + f for f in os.listdir(os.path.join(ROOT, 'web', 'admin')) if f.endswith('.js'))  # Skripte der Verwaltung
-    + ['web/api/index.php', 'web/api/fed.php', 'web/api/docs.php', 'web/api/wtime.php', 'web/api/concepts.php',
-       'web/api/air.php', 'web/api/hydro.php', 'web/api/water.php', 'web/api/geo.php', 'web/api/places.php', 'web/api/veh.php', 'web/api/voice.php', 'web/api/mail.php',
-       'web/api/push.php', 'web/api/sos.php', 'web/api/ex.php', 'web/api/anon.php', 'web/api/aar.php', 'web/api/ai.php', 'web/api/dsar.php']
+    + sorted('web/api/' + f for f in os.listdir(os.path.join(ROOT, 'web', 'api')) if f.endswith('.php') and f != 'config.php')  # Server, alle Themen-Dateien
     + sorted('web/einsatz/' + f for f in os.listdir(os.path.join(ROOT, 'web', 'einsatz')) if f.endswith('.js'))  # Skripte der Einsatz-App
 )
 DART_DIR = 'mobile/app/lib'
