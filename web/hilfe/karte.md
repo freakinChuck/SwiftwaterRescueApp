@@ -28,6 +28,8 @@ Der Knopf oben rechts (Ebenen-Symbol) öffnet das Fenster **Ansicht**:
   - Unter **Unwetterwarnungen** stehen die Gefahrentypen, die deine Organisation eingeschaltet hat, mit der Zahl aktueller Warnungen. Jeden Typ schaltest du einzeln ein oder aus, auch wenn gerade keine Warnung besteht; ein Häkchen blendet die Kategorie wieder ein. Die Wahl gilt nur für die Karte und nur auf diesem Gerät.
 - **Feste Standorte** mit ihren Kategorien und «Namen auf der Karte».
 
+Gruppen mit Unterpunkten (**Feste Standorte**, **Geodaten**, **Unwetterwarnungen**, **Fliessgeschwindigkeit je Abschnitt**) sind zugeklappt. Der Pfeil ▸ rechts an der Zeile klappt die Unterpunkte auf (▾); das Häkchen der Gruppe bleibt dabei unverändert. Welche Gruppen aufgeklappt sind, merkt sich das Gerät.
+
 ![Fenster «Ansicht»](img/ansicht.jpg)
 
 Die Auswahl gilt nur für die Karte auf diesem Gerät; die Listen in den Seitenfenstern bleiben vollständig. Ausgeblendete Sicherungsposten begrenzen das Suchgebiet weiterhin.

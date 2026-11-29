@@ -400,6 +400,14 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   /// Objektarten der Geodaten-Ebene, die die Verwaltung anbietet (Issue #182)
   List<J> get geoKinds => jl(st?['geo_kinds']).where((k) => jb(k['live'])).toList();
 
+  /// aufgeklappte Gruppen im Fenster «Ansicht», pro Gerät (view_open; Unterlisten standardmässig zu, viewFold im Web)
+  Set<String> viewOpen = {};
+  void toggleViewOpen(String k) {
+    viewOpen.contains(k) ? viewOpen.remove(k) : viewOpen.add(k);
+    _sp?.setStringList('view_open', viewOpen.toList());
+    notifyListeners();
+  }
+
   /// ausgeblendete Gefahrentypen der Unwetterwarnungen, pro Gerät (mt_off; nur Kartenebene)
   Set<String> mtOff = {};
   void setMtOff(String k, bool off) {
@@ -517,6 +525,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
     }
     geoOff = (p.getStringList('geo_off') ?? []).toSet();
     mtOff = (p.getStringList('mt_off') ?? []).toSet();
+    viewOpen = (p.getStringList('view_open') ?? []).toSet();
     flAll = p.getBool('fl_all') ?? false;
     final b = p.getString('v_base');
     base = _hasMap(b) ? b! : defaultBase;

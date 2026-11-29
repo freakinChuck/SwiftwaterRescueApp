@@ -992,7 +992,9 @@
 "Stufe {0} ({1})": "Level {0} ({1})",
 "Warngebiete im Umkreis berücksichtigen": "Consider warning areas in the vicinity",
 "Auch Gebiete in diesem Abstand um PLS und Einsatzkräfte gelten als betroffen (grob für Regen oder Gewitter flussaufwärts). 0 = nur Gebiete, in denen sie liegen.": "Areas within this distance of the PLS and responders also count as affected (roughly for rain or thunderstorms upstream). 0 = only areas in which they are located.",
-"✓ Antwort in {0} ms: {1} Warnungen in {2} Gebieten.{3}": "✓ Response in {0} ms: {1} warnings in {2} areas.{3}"
+"✓ Antwort in {0} ms: {1} Warnungen in {2} Gebieten.{3}": "✓ Response in {0} ms: {1} warnings in {2} areas.{3}",
+"Zuklappen": "Collapse",
+"Aufklappen": "Expand"
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -1987,7 +1989,9 @@
 "Stufe {0} ({1})": "Niveau {0} ({1})",
 "Warngebiete im Umkreis berücksichtigen": "Tenir compte des zones d'alerte environnantes",
 "Auch Gebiete in diesem Abstand um PLS und Einsatzkräfte gelten als betroffen (grob für Regen oder Gewitter flussaufwärts). 0 = nur Gebiete, in denen sie liegen.": "Les zones situées à cette distance du PLS et des intervenants sont aussi considérées comme concernées (approximation pour la pluie ou les orages en amont). 0 = seulement les zones où ils se trouvent.",
-"✓ Antwort in {0} ms: {1} Warnungen in {2} Gebieten.{3}": "✓ Réponse en {0} ms : {1} alertes dans {2} zones.{3}"
+"✓ Antwort in {0} ms: {1} Warnungen in {2} Gebieten.{3}": "✓ Réponse en {0} ms : {1} alertes dans {2} zones.{3}",
+"Zuklappen": "Replier",
+"Aufklappen": "Déplier"
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -2982,6 +2986,8 @@
 "Stufe {0} ({1})": "Livello {0} ({1})",
 "Warngebiete im Umkreis berücksichtigen": "Considerare le zone di allerta nei dintorni",
 "Auch Gebiete in diesem Abstand um PLS und Einsatzkräfte gelten als betroffen (grob für Regen oder Gewitter flussaufwärts). 0 = nur Gebiete, in denen sie liegen.": "Anche le zone entro questa distanza dal PLS e dalle forze d'intervento sono considerate interessate (indicativo per pioggia o temporali a monte). 0 = solo le zone in cui si trovano.",
-"✓ Antwort in {0} ms: {1} Warnungen in {2} Gebieten.{3}": "✓ Risposta in {0} ms: {1} allerte in {2} zone.{3}"
+"✓ Antwort in {0} ms: {1} Warnungen in {2} Gebieten.{3}": "✓ Risposta in {0} ms: {1} allerte in {2} zone.{3}",
+"Zuklappen": "Comprimi",
+"Aufklappen": "Espandi"
 }
 }

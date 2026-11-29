@@ -37,7 +37,15 @@ function baseSync(){if(!map)return;const inc=st&&st.incident?st.incident.id:0,ch
   if(k!==baseKey){if(baseKey&&baseLayers[baseKey])map.removeLayer(baseLayers[baseKey]);baseKey=k;baseLayers[k].addTo(map)}
   const b=$('#viewBox');if(ch&&b&&!b.hidden)viewBox(true)}
 function viewBox(on){const b=$('#viewBox');if(!b)return;on=on===undefined?b.hidden:on;b.hidden=!on;$('#bView').setAttribute('aria-expanded',on);if(!on)return;
-  b.innerHTML=viewHtml(baseKey,st&&st.incident?viewCats():st?homeCats():null,vis)+(airOn()?`<div class="mut" id="airInfo" style="margin-top:.5rem;font-size:.8rem">${airInfo()}</div>`:'');viewPlaceCats();viewGeoKinds();viewMeteoTypes();viewFlowAll();b.insertAdjacentHTML('beforeend',othView())}
+  b.innerHTML=viewHtml(baseKey,st&&st.incident?viewCats():st?homeCats():null,vis)+(airOn()?`<div class="mut" id="airInfo" style="margin-top:.5rem;font-size:.8rem">${airInfo()}</div>`:'');viewPlaceCats();viewGeoKinds();viewMeteoTypes();viewFlowAll();viewFold();b.insertAdjacentHTML('beforeend',othView())}
+// Gruppen im Fenster «Ansicht» zusammenklappbar (Feedback zu PR #299): Unterlisten standardmässig zu, geöffnete pro Gerät in sw_viewopen.
+// Die Unterlisten werden teils neu aufgebaut (z. B. nach dem Laden der Warnungen), darum steuert eine Klasse vo-<Kategorie> am Fenster die Anzeige (common.css).
+const VIEW_FOLD={place:'vpCats',geo:'vgKinds',meteo:'vmTypes',flow:'vfAll'};
+const viewOpen=(()=>{try{return new Set(JSON.parse(localStorage.getItem('sw_viewopen')||'[]'))}catch(e){return new Set()}})();
+function viewFold(){const b=$('#viewBox');if(!b)return;Object.entries(VIEW_FOLD).forEach(([k,id])=>{const l=b.querySelector(`[data-vk="${k}"]`),o=viewOpen.has(k);b.classList.toggle('vo-'+k,o);
+  if(!l||!$('#'+id))return;l.closest('label').insertAdjacentHTML('beforeend',`<button class="vfold" data-vfold="${k}" aria-expanded="${o}" aria-controls="${id}" aria-label="${o?'Zuklappen':'Aufklappen'}">${o?'▾':'▸'}</button>`)})}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-vfold]');if(!f)return;e.preventDefault();const k=f.dataset.vfold,o=!viewOpen.has(k);o?viewOpen.add(k):viewOpen.delete(k);
+  try{localStorage.setItem('sw_viewopen',JSON.stringify([...viewOpen]))}catch(x){}$('#viewBox').classList.toggle('vo-'+k,o);f.setAttribute('aria-expanded',o);f.setAttribute('aria-label',o?'Zuklappen':'Aufklappen');f.textContent=o?'▾':'▸'});
 // Kategorien fester Standorte im Fenster «Ansicht» unter «Feste Standorte» (nur wenn es welche mit Kategorie gibt)
 // unter «Feste Standorte»: Kategorien (nur wenn es welche gibt) und «Namen auf der Karte» (pcLbl)
 function viewPlaceCats(){const l=$('#viewBox [data-vk="place"]'),old=$('#vpCats');if(old)old.remove();if(!l)return;const cs=placeCatsUsed();if(!cs.length)return;

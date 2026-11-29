@@ -28,13 +28,33 @@ extension _IncBar on _IncPageState {
                         if (cats.isNotEmpty) ...[
                           const Divider(),
                           Text('Auf der Karte', style: Theme.of(c).textTheme.titleSmall),
-                          for (final v in cats) ...[
-                            CheckboxListTile(dense: true, value: s.vis(v.$1), onChanged: (x) => s.setVis([v.$1], x == true), title: Text(v.$2)),
-                            if (v.$1 == 'place') ..._viewPlaceCats(),
-                            if (v.$1 == 'geo') ..._viewGeoKinds(),
-                            if (v.$1 == 'meteo') ..._viewMeteoTypes(),
-                            if (v.$1 == 'flow' && s.flowMapInfo != null) ..._viewFlowAll(),
-                          ],
+                          for (final v in cats) ...() {
+                            // Unterliste der Gruppe, zusammenklappbar (standardmässig zu, s.viewOpen)
+                            final sub = v.$1 == 'place'
+                                ? _viewPlaceCats()
+                                : v.$1 == 'geo'
+                                    ? _viewGeoKinds()
+                                    : v.$1 == 'meteo'
+                                        ? _viewMeteoTypes()
+                                        : v.$1 == 'flow' && s.flowMapInfo != null
+                                            ? _viewFlowAll()
+                                            : <Widget>[];
+                            final open = s.viewOpen.contains(v.$1);
+                            final tile = CheckboxListTile(dense: true, value: s.vis(v.$1), onChanged: (x) => s.setVis([v.$1], x == true), title: Text(v.$2));
+                            return [
+                              if (sub.isEmpty)
+                                tile
+                              else
+                                Row(children: [
+                                  Expanded(child: tile),
+                                  IconButton(
+                                      tooltip: open ? 'Zuklappen' : 'Aufklappen',
+                                      icon: Icon(open ? Icons.expand_less : Icons.expand_more),
+                                      onPressed: () => s.toggleViewOpen(v.$1)),
+                                ]),
+                              if (open) ...sub,
+                            ];
+                          }(),
                           if (cats.length > 1)
                             Wrap(spacing: 8, children: [
                               OutlinedButton(onPressed: () => s.setVis(cats.map((v) => v.$1), true), child: const Text('Alle einblenden')),
