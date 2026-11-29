@@ -186,9 +186,11 @@ Fonti dei dati ADS-B, filtro (elicotteri di soccorso, elicotteri, tutti), chi ve
 
 Raggio e numero delle stazioni di misura al PLS, laghi sì o no, fonti di dati con test.
 
+**Avviso in caso di aumento del livello o della portata**: attiva o disattiva la sorveglianza durante l'intervento (di default attiva). Impostabili: l'**aumento della portata** in % (default 20), l'**aumento del livello** in cm per le stazioni senza portata (default 10), l'**intervallo di tempo** in minuti (default 30), il **raggio a monte** in km (default 30; 0 = nessuna stazione a monte, deflussi discontinui allora nel raggio attorno a ogni PLS come sopra) e **avviso in caso di grado di pericolo superiore** dell'UFAM. I deflussi discontinui si impostano nei [luoghi fissi](#standorte) (proprietà con l'effetto «Deflusso discontinuo»).
+
 ### Luoghi fissi {#standorte}
 
-Luoghi, aree e linee che compaiono sulla mappa in ogni intervento, per esempio punti di varo, magazzini o canali navigabili. Con categorie (mostrate o nascoste di default, prioritarie), proprietà (per esempio «sbarramento fluviale», che limita l'area di ricerca, o un avvertimento) e punti di navigazione (accessi).
+Luoghi, aree e linee che compaiono sulla mappa in ogni intervento, per esempio punti di varo, magazzini o canali navigabili. Con categorie (mostrate o nascoste di default, prioritarie), proprietà (per esempio «sbarramento fluviale», che limita l'area di ricerca, o un avvertimento, o «deflusso discontinuo» per le centrali: avviso su livello e portata, segno 🌊 sulla mappa) e punti di navigazione (accessi).
 
 ![Luoghi fissi](img/admin-standorte.jpg)
 

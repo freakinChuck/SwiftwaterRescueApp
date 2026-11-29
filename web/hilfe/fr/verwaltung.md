@@ -186,9 +186,11 @@ Sources des données ADS-B, filtre (hélicoptères de sauvetage, hélicoptères,
 
 Rayon et nombre de stations de mesure au PLS, lacs oui ou non, sources de données avec test.
 
+**Alerte en cas de hausse du niveau ou du débit** : active ou désactive la surveillance en intervention (par défaut activée). Réglables : la **hausse du débit** en % (défaut 20), la **hausse du niveau** en cm pour les stations sans débit (défaut 10), la **fenêtre de temps** en minutes (défaut 30), le **périmètre en amont** en km (défaut 30 ; 0 = aucune station en amont, éclusées alors dans le rayon autour de chaque PLS comme ci-dessus) et **alerte en cas de degré de danger supérieur** de l'OFEV. Les éclusées se règlent dans les [sites fixes](#standorte) (propriété avec l'effet « Éclusées »).
+
 ### Sites fixes {#standorte}
 
-Lieux, zones et lignes qui figurent sur la carte dans chaque intervention, p. ex. mises à l'eau, dépôts ou chenaux. Avec catégories (affichées ou masquées par défaut, prioritaires), propriétés (p. ex. « barrière fluviale », qui limite la zone de recherche, ou un avertissement) et points de navigation (accès).
+Lieux, zones et lignes qui figurent sur la carte dans chaque intervention, p. ex. mises à l'eau, dépôts ou chenaux. Avec catégories (affichées ou masquées par défaut, prioritaires), propriétés (p. ex. « barrière fluviale », qui limite la zone de recherche, ou un avertissement, ou « éclusées » pour les centrales : indication sur niveau et débit, signe 🌊 sur la carte) et points de navigation (accès).
 
 ![Sites fixes](img/admin-standorte.jpg)
 

@@ -111,6 +111,7 @@ List<Widget> hyList(BuildContext c, IncStore s, MapCtl map) {
   Widget h5(String t) => Padding(padding: const EdgeInsets.only(top: 8, bottom: 2), child: Text(t, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)));
   return [
     if (i != null) ...[
+      ...hyRiseW(c, s), // Warnung bei steigendem Pegel oder Abfluss (Issue #246)
       h5('Beim PLS'),
       if (is_.isNotEmpty)
         ...is_.map(row)
@@ -124,6 +125,46 @@ List<Widget> hyList(BuildContext c, IncStore s, MapCtl map) {
       ...mine.map(row)
     else
       Mut(s.hyMine.isNotEmpty ? 'Stehen schon oben.' : 'Keine gewählt. Im Profil kannst du Messstationen wählen, die du hier und auf der Karte siehst.'),
+  ];
+}
+
+/// Warnung bei steigendem Pegel oder Abfluss (Issue #246, hyRise im Web): st.hydro_rise mit den Warnungen der letzten Stunde (neueste zuerst),
+/// den überwachten Stationen (up = flussaufwärts) und den Schwallbetrieben im Umkreis. Meldungen kommen als alerts, Push sendet der Server.
+J? hyRise(IncStore s) => s.inc != null && s.feat('hydro') && s.st?['hydro_rise'] is Map ? jm(s.st!['hydro_rise']) : null;
+const hyRiseCol = Color(0xFF0077B6);
+
+/// Chip im Kopf des Menüs: neueste Warnung (+ weitere)
+Widget? hydroChip(IncStore s) {
+  final w = jl(hyRise(s)?['warn']);
+  if (w.isEmpty) return null;
+  return Chip2('🌊 ${js(w[0]['t'])}${w.length > 1 ? ' +${w.length - 1}' : ''}', color: hyRiseCol);
+}
+
+/// Warnungen, Schwallbetriebe und überwachte Stationen oben in der Liste
+List<Widget> hyRiseW(BuildContext c, IncStore s) {
+  final r = hyRise(s);
+  if (r == null) return const [];
+  final w = jl(r['warn']), sg = jl(r['surge']), ws = jl(r['st']);
+  return [
+    if (w.isNotEmpty)
+      Container(
+          margin: const EdgeInsets.only(top: 4, bottom: 6),
+          padding: const EdgeInsets.only(left: 8),
+          decoration: const BoxDecoration(border: Border(left: BorderSide(color: hyRiseCol, width: 3))),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: w
+                  .map((x) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('🌊 ${js(x['t'])} · ${fmtT(jn(x['at']))}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        Text(js(x['b'])),
+                      ])))
+                  .toList())),
+    if (sg.isNotEmpty)
+      Mut('🌊 Schwallbetrieb im Umkreis: ${sg.map((p) => '${js(p['name'])} (${_n((jn(p['dist']) ?? 0) / 1000, 1)} km)').join(', ')}. Pegel und Abfluss können plötzlich steigen.'),
+    if (jb(r['on']) && ws.isNotEmpty)
+      Mut('Überwacht auf steigenden Pegel und Abfluss: ${ws.map((x) => '${js(x['name'])}${jb(x['up']) ? ' (flussaufwärts)' : ''}').join(', ')}', size: 11),
   ];
 }
 

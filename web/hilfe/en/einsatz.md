@@ -116,6 +116,15 @@ The **Gauging stations** map button shows water level, discharge and water tempe
 
 ![Gauging stations](img/messstationen.jpg)
 
+**Warning for rising water level or discharge:** During an operation the app watches the stations at the PLS and up to two stations upstream. If the discharge (for stations without discharge, the water level) rises sharply within a short time, or the FOEN reports a higher danger level, a warning appears:
+
+- The **menu header** shows a blue chip 🌊 with the latest warning (and «+n» for further ones).
+- At the top of the **Water level & discharge** card and in the **Gauging stations** window you see the warnings of the last hour, the **surge operations** nearby and the monitored stations.
+- The warning appears in the operation log and as a hint; active participants also receive a push with high level (critical if the operation type sends messages as critical; none at level «None»).
+- A further warning for the same station only follows when the value rises by the threshold once more.
+
+**Surge operations** are power plants that can release water suddenly. If one lies within the radius of the PLS, this is stated in the operation log and in every warning, and it carries the sign 🌊 on the map. The app gives no recommendation on flow speed here; the operation lead assesses the situation.
+
 The markers on the map are coloured according to the danger level. The values at the start and end of an operation are in the operation log.
 
 ## Radio {#funk}

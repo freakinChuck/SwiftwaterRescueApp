@@ -188,6 +188,8 @@ Umkreis und Anzahl der Messstationen beim PLS, Seen ja oder nein, Datenquellen m
 
 **Suchgebiet**: «Faktoren der Abschnitte anwenden» (Vorgabe für jeden Einsatz, dort umschaltbar) und **Zuschlag auf die Driftdistanz** in % (Vorgabe, im Einsatz übersteuerbar).
 
+**Warnung bei steigendem Pegel oder Abfluss**: schaltet die Überwachung im Einsatz ein oder aus (Standard ein). Einstellbar sind der **Anstieg des Abflusses** in % (Standard 20), der **Anstieg des Pegels** in cm für Stationen ohne Abfluss (Standard 10), das **Zeitfenster** in Minuten (Standard 30), der **Umkreis flussaufwärts** in km (Standard 30; 0 = keine Stationen flussaufwärts, Schwallbetriebe dann im Umkreis um jeden PLS wie oben) und **Warnung bei höherer Gefahrenstufe** des BAFU. Schwallbetriebe stellst du bei den [festen Standorten](#standorte) ein (Eigenschaft mit der Wirkung «Schwallbetrieb»).
+
 **Fliessgeschwindigkeit**: Faktoren der Driftgeschwindigkeit (Unter- und Obergrenze), **Zusatzmarge Hauptströmung** (Zuschlag in % auf die Obergrenze, Standard 20 %: in der Flussmitte fliesst das Wasser schneller als der Durchschnitt, den die Kennlinie liefert), Schwellen der Meldungen (Abweichung in %, Horizont = so viele Stunden voraus wird geprüft, Standard 2 h, Anstieg des Abflusses, Gefahrenstufe, neue Vorhersage) und je Einsatztyp Anzeige und Meldungen ein oder aus.
 
 **Kennlinien**: je Station aus den Querprofilen der BAFU-Flussvermessung bzw. aus den Messreihen berechnen («+ Station», «Berechnen» bzw. «Neu berechnen»; das dauert bis eine Minute, der Knopf zählt die Sekunden, danach meldet ein Hinweis das Ergebnis oder den Grund, weshalb es keine Kennlinie gibt), prüfen (Querschnitt des Flussbetts mit dem Wasserspiegel bei tiefem Abfluss (grün, nur in 5 % der Stunden des letzten Jahres tiefer), jetzt (blau) und hoch (rot, höchster Stundenwert des letzten Jahres); umschaltbar auf **Gefahrenstufen**: farbige Bänder je Stufe zwischen den Grenzwerten des BAFU, die Wasserspiegel dazu aus der Kennlinie; darunter das Diagramm v(Q) mit den Stundenwerten als Punkten und der Kennlinie als Linie) oder von Hand übersteuern.
@@ -221,7 +223,7 @@ Ob die Funktion für einen Einsatztyp gilt, steht unter «Funktionen».
 
 ### Feste Standorte {#standorte}
 
-Orte, Bereiche und Linien, die in jedem Einsatz auf der Karte stehen, zum Beispiel Bootseinwasserungen, Magazine oder Fahrrinnen. Mit Kategorien (Standard ein- oder ausgeblendet, priorisiert), Eigenschaften (zum Beispiel «Flusssperre», die das Suchgebiet begrenzt, oder eine Warnung) und Navigationspunkten (Zufahrten).
+Orte, Bereiche und Linien, die in jedem Einsatz auf der Karte stehen, zum Beispiel Bootseinwasserungen, Magazine oder Fahrrinnen. Mit Kategorien (Standard ein- oder ausgeblendet, priorisiert), Eigenschaften (zum Beispiel «Flusssperre», die das Suchgebiet begrenzt, oder eine Warnung, oder «Schwallbetrieb» für Kraftwerke: Hinweis bei Pegel & Abfluss, Zeichen 🌊 auf der Karte) und Navigationspunkten (Zufahrten).
 
 ![Feste Standorte](img/admin-standorte.jpg)
 

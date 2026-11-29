@@ -552,10 +552,11 @@ class _IncMenuState extends State<IncMenu> {
         ('PLS', i['lat'] != null ? s.fc(i['lat'], i['lon']) : ''),
         ('Fliessgeschw.', s.spd(i['flow_ms'])),
       ]),
-      if (rec != 0 || jb(i['public']) || meteoChip(s) != null)
+      if (rec != 0 || jb(i['public']) || meteoChip(s) != null || hydroChip(s) != null)
         Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Wrap(spacing: 6, runSpacing: 4, children: [
+              ?hydroChip(s), // steigender Pegel oder Abfluss (Issue #246)
               ?meteoChip(s), // Unwetterwarnungen (Issue #247)
               if (rec == 1) const Chip2('● wird aufgezeichnet', color: accRed),
               if (rec == 2) const Chip2('❚❚ Aufzeichnung pausiert'),
