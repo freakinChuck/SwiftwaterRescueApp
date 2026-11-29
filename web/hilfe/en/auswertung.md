@@ -14,6 +14,12 @@ For each operation there is, as far as the administration allows:
 
 Depending on the setting, other persons appear anonymously (“Responder 3”), you yourself always with your name. After anonymisation, log and replay are entirely anonymous.
 
+## Open checklists {#checklisten}
+
+Lists «after the end of the operation» and due periodic vehicle inspections appear at the top of «My operations» and as a note in the menu until they are done. **Fill in** opens the list; every change is saved immediately. Periodic inspections are shown to the responsible groups; once done, the next one starts on the next due date (in the calendar under «Vehicle inspections»).
+
+The operation log and the After Action Review (section «Checklists and defects») contain the completed lists and the reported defects.
+
 ## Operation log {#log}
 
 The log shows the course with time and person. **Large mode** shows it full-screen and sorted by time. In the administration the **Anonymous** button hides the names. With the AI assistant there is a summary of the log.

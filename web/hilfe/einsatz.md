@@ -154,7 +154,13 @@ Welche Kanäle du hörst und wo du sprechen darfst, hängt von deiner Spezialrol
 
 ## Fahrzeuge {#fahrzeuge}
 
-Fahrzeuge mit einem Bluetooth-Beacon erscheinen auf der Karte, sobald die native App eines Teilnehmenden sie sieht. Die Liste steht im Fenster «Einsatzkräfte» unter «Fahrzeuge»: wer darin sitzt, was verladen ist (Boot auf dem Anhänger) und wo es zuletzt gesehen wurde. Verladen und abladen geht über das Popup des Fahrzeugs.
+Fahrzeuge mit einem Bluetooth-Beacon erscheinen auf der Karte, sobald die native App eines Teilnehmenden sie sieht. Die Liste steht im Fenster «Einsatzkräfte» unter «Fahrzeuge»: wer darin sitzt, was verladen ist (Boot auf dem Anhänger) und wo es zuletzt gesehen wurde. Verladen und abladen geht über das Popup des Fahrzeugs. Ein Fahrzeug, das nicht einsatzbereit ist (⛔) oder einen einsatzrelevanten Mangel hat (⚠), ist im Symbol, in der Liste und im Popup markiert.
+
+## Checklisten {#checklisten}
+
+Ist die Funktion eingeschaltet, zeigt das Register **Einsatz** die Karte **Checklisten**: die Listen für dich (alle Einsatzkräfte, deine Spezialrolle) und für dein Fahrzeug. Fahrzeuglisten sind gemeinsam für die ganze Besatzung; **Weiteres Fahrzeug** öffnet die Liste eines anderen Fahrzeugs passender Art.
+
+Jede Änderung wird sofort gespeichert: Häkchen setzen, Zahl oder Text eingeben. Mit ⚠ meldest du beim Punkt einen **Mangel** mit Beschreibung; «einsatzrelevant» zeigt ihn allen im Einsatz beim Fahrzeug. Eigene Meldungen lassen sich zurückziehen, solange die Liste offen ist. **Erledigt** schliesst die Liste ab (bei offenen Punkten mit Rückfrage), **Wieder öffnen** macht sie wieder änderbar. Listen «nach Einsatzende» füllst du danach unter [Meine Einsätze](#auswertung/checklisten) aus.
 
 ## Notruf (SOS) {#sos}
 

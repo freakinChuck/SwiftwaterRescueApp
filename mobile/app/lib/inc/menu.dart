@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../org.dart';
 import '../version.dart';
 import 'cc.dart';
+import 'checks.dart';
 import 'ctx.dart';
 import 'docs.dart';
 import 'flow.dart';
@@ -24,7 +25,7 @@ import 'wtime.dart';
 import '../i18n.dart';
 
 /// Rechte mit einem Bereich in der Verwaltung (ADMIN_PERMS in common.js)
-const _adminPerms = ['users', 'uroles', 'groups', 'avail', 'cfg_inc', 'ex_plan', 'cfg_func', 'cfg_ai', 'cfg_map', 'stats', 'cfg_my', 'aar', 'aar_rel', 'aar_cfg', 'aar_arch', 'legal', 'dsar', 'dsar_org', 'anon', 'cfg_conn', 'applog', 'versions', 'docs', 'concepts'];
+const _adminPerms = ['users', 'uroles', 'groups', 'avail', 'cfg_inc', 'ex_plan', 'cfg_func', 'cfg_ai', 'cfg_map', 'stats', 'cfg_my', 'aar', 'aar_rel', 'aar_cfg', 'aar_arch', 'legal', 'dsar', 'dsar_org', 'anon', 'cfg_conn', 'applog', 'versions', 'docs', 'concepts', 'checks'];
 
 /// Arten der Übungselemente (EXK)
 const _exk = {'pls': 'PLS des Einsatzes', 'res': 'Neuer Rettling', 'seen': 'Rettling gesichtet', 'ext': 'Neue externe Einsatzkraft', 'extdel': 'Externe Einsatzkraft entfernen'};
@@ -102,6 +103,8 @@ class _IncMenuState extends State<IncMenu> {
     // offene Feedback-Anfragen zum After Action Review (Issue #103), nur ohne Einsatz; Antwort in «Meine Einsätze» (WebView)
     final fbo = i == null && !s.demo ? (ji(st?['fb_open']) ?? 0) : 0;
     if (fbo > 0) top.add(_fbNote(c, fbo));
+    final cko = i == null && !s.demo ? (ji(st?['chk_open']) ?? 0) : 0; // offene Checklisten (Issue #248)
+    if (cko > 0) top.add(_chkNote(c, cko));
     final un = _updLater ? null : updateNote(s.me?['version'] is Map ? jm(s.me!['version']) : null, js(s.me?['app_min']));
     if (un != null) top.add(_updNote(un));
     Widget body;
@@ -198,6 +201,13 @@ class _IncMenuState extends State<IncMenu> {
           }),
         ]),
         const Mut('Du erhältst keine Aufgebote und keine Alarme.'),
+      ]);
+
+  Widget _chkNote(BuildContext c, int n) => MCard(children: [
+        Row(children: [
+          Expanded(child: Text('✅ Checklisten offen: ${n == 1 ? 'eine Checkliste' : '$n Checklisten'} nach Einsätzen oder zur Kontrolle fällig', style: const TextStyle(fontWeight: FontWeight.w600))),
+          smallBtn('Ausfüllen', () => openWeb(context, s, 'admin.html#meine')),
+        ]),
       ]);
 
   Widget _fbNote(BuildContext c, int n) => MCard(children: [
@@ -631,6 +641,8 @@ class _IncMenuState extends State<IncMenu> {
     }
     final wc = wtCard(c, s); // Wasserzeit (Issue #241)
     if (wc != null) out.add(wc);
+    final ck = chkCard(c, s); // Checklisten (Issue #248)
+    if (ck != null) out.add(ck);
     if (jb(st['can_flow'])) {
       final srv = spdTo(jd(i['flow_ms']), s.spdU); // Eingabe in der Einheit der Person (Issue #259)
       if (_flSrv != srv && !_flFocus.hasFocus) {

@@ -69,6 +69,12 @@ String vehInfo(IncStore s, J v) {
   ].join(' · ');
 }
 
+/// Issue #248: nicht einsatzbereit und einsatzrelevante offene Mängel (nur im Einsatz, vehState)
+bool vehBad(J v) => jb(v['unready']) || jl(v['defects']).isNotEmpty;
+List<String> vehWarn(J v) => [
+      if (jb(v['unready'])) '⛔ ${tr('Nicht einsatzbereit')}${js(v['unready_note']).isNotEmpty ? ': ${js(v['unready_note'])}' : ''}',
+      for (final d in (v['defects'] is List ? v['defects'] as List : const [])) '⚠ $d',
+    ];
 List<String> vehCrew(IncStore s, J v) =>
     (v['crew'] is List ? v['crew'] as List : []).map((u) => s.participants.where((p) => ji(p['user_id']) == ji(u)).firstOrNull).whereType<J>().map((p) => js(p['name'])).toList();
 
@@ -158,6 +164,7 @@ Widget vehChip(IncStore s, J root, List<J> kids) {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text(js(vehKind(s, v)['sym']), style: const TextStyle(fontSize: 15)),
           if (js(v['abbr']).isNotEmpty) Text(' ${js(v['abbr'])}', style: TextStyle(color: fgOn(col), fontSize: 11, fontWeight: FontWeight.bold)),
+          if (vehBad(v)) const Text(' ⚠', style: TextStyle(color: Color(0xFFFFCC80), fontSize: 12, fontWeight: FontWeight.bold)),
         ]));
   }
 
@@ -214,6 +221,7 @@ class _VehTip extends CustomPainter {
 List<String> vehSheetLines(IncStore s, J root, List<J> kids) => [
       for (final v in [root, ...kids]) ...[
         '${js(vehKind(s, v)['sym'])} ${js(v['name'])}: ${vehInfo(s, v)}',
+        ...vehWarn(v),
         if (js(v['descr']).isNotEmpty) js(v['descr']),
         if (vehCrew(s, v).isNotEmpty) 'An Bord: ${vehCrew(s, v).join(', ')}',
       ],
@@ -245,6 +253,7 @@ List<Widget> vehRows(BuildContext context, IncStore s, MapCtl map) {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(js(v['name']), style: const TextStyle(fontWeight: FontWeight.w600)),
             Mut(vehInfo(s, v), size: 12),
+            for (final w in vehWarn(v)) Text(w, style: const TextStyle(color: Color(0xFFD9822B), fontSize: 12, fontWeight: FontWeight.w600)),
             if (crew.isNotEmpty) Mut('An Bord: ${crew.join(', ')}', size: 12),
             if (!kid && ll != null && s.fc(v['lat'], v['lon']).isNotEmpty) Mut(s.fc(v['lat'], v['lon']), size: 12),
             Padding(

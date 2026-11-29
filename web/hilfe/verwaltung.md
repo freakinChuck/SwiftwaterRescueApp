@@ -107,6 +107,23 @@ Vorbereitete Lagen für Gewässerabschnitte (Recht «Einsatzkonzepte verwalten»
 ![Einsatzkonzepte](img/admin-konzepte.jpg)
 ![Einsatzkonzept bearbeiten](img/admin-konzept-dialog.jpg)
 
+### Checklisten {#checklisten}
+
+Vorlagen für Material und Fahrzeuge (Recht «Checklisten und Mängel verwalten», Funktion «Checklisten» je Einsatztyp). Je Vorlage:
+
+- **Zeitpunkt**: beim Annehmen (z. B. persönliche Ausrüstung), vor der Abfahrt, nach Einsatzende (Retablieren, Reinigung; bleibt danach unter «Meine Einsätze», bis sie erledigt ist) oder **periodisch** alle n Tage je Fahrzeug, ohne Einsatz (Fälligkeit im Kalender).
+- **Gilt für**: alle Einsatzkräfte (je Person), bestimmte Spezialrollen (je Person) oder Fahrzeugarten (je Fahrzeug, eine gemeinsame Liste für die Besatzung).
+- **Einsatztypen** (keine gewählt = alle) und bei periodischen Kontrollen die **zuständigen Einsatzgruppen** (keine gewählt = alle mit dem Recht).
+- **Punkte**: Häkchen, Zahl oder Text, höchstens 100, Reihenfolge mit den Pfeilen.
+
+Eine Vorlage, die schon ausgefüllt wurde, lässt sich nur deaktivieren; Log, After Action Review und Mängel behalten sie.
+
+### Mängel {#maengel}
+
+Offene Mängel je Fahrzeug (und «Material ohne Fahrzeug»), gemeldet in den Checklisten oder hier erfasst. Ein Mangel hat eine Beschreibung und kann **einsatzrelevant** sein: dann erscheint er im Einsatz beim Fahrzeug (⚠), alle übrigen nur hier und in der Detailansicht. **Behoben** schliesst ihn mit einer Bemerkung ab, behobene der letzten 90 Tage stehen darunter und lassen sich wieder öffnen.
+
+**Nicht einsatzbereit** kennzeichnet ein Fahrzeug mit Grund; im Einsatz steht es mit ⛔ in der Liste und im Popup, bis es wieder als einsatzbereit markiert wird. Unter jedem Fahrzeug stehen seine periodischen Kontrollen mit Fälligkeit; **Ausfüllen** öffnet die Kontrolle.
+
 ## Planungen {#planungen}
 
 Vorbereitete Übungen, geplante Sekundäreinsätze und freie Ereignisse mit ihren Elementen, Übungsplan und Anmeldungen, Durchführungen mit Log und Replay. Siehe [Übungen und Planungen](#planung/vorbereiten).

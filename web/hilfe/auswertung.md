@@ -14,6 +14,12 @@ Je Einsatz gibt es, soweit die Verwaltung es erlaubt:
 
 Andere Personen erscheinen je nach Einstellung anonym («Einsatzkraft 3»), du selbst immer mit Namen. Nach einer Anonymisierung sind Log und Replay ganz anonym.
 
+## Offene Checklisten {#checklisten}
+
+Listen «nach Einsatzende» und fällige periodische Kontrollen der Fahrzeuge stehen zuoberst in «Meine Einsätze» und als Hinweis im Menü, bis sie erledigt sind. **Ausfüllen** öffnet die Liste; jede Änderung wird sofort gespeichert. Periodische Kontrollen sehen die zuständigen Einsatzgruppen; erledigt, beginnt die nächste mit der nächsten Fälligkeit (im Kalender unter «Fahrzeugkontrollen»).
+
+Im Einsatzlog und im After Action Review (Abschnitt «Checklisten und Mängel») stehen die ausgefüllten Listen und die gemeldeten Mängel.
+
 ## Einsatzlog {#log}
 
 Das Log zeigt den Ablauf mit Zeit und Person. **Gross-Modus** zeigt es bildschirmfüllend und nach Zeit sortiert. In der Verwaltung blendet der Knopf **Anonym** die Namen aus. Mit dem AI-Assistenten gibt es eine Zusammenfassung des Logs.

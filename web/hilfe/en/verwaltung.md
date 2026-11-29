@@ -107,6 +107,23 @@ Prepared situations for stretches of water (permission «Manage operation concep
 ![Operation concepts](img/admin-konzepte.jpg)
 ![Edit operation concept](img/admin-konzept-dialog.jpg)
 
+### Checklists {#checklisten}
+
+Templates for equipment and vehicles (permission «Manage checklists and defects», function «Checklists» per operation type). Per template:
+
+- **When**: on accepting (e.g. personal equipment), before departure, after the end of the operation (restocking, cleaning; then remains under «My operations» until it is done) or **periodic** every n days per vehicle, without an operation (due date in the calendar).
+- **Applies to**: all responders (per person), certain special roles (per person) or vehicle types (per vehicle, one shared list for the crew).
+- **Operation types** (none selected = all) and, for periodic inspections, the **responsible groups** (none selected = everyone with the permission).
+- **Items**: checkbox, number or text, at most 100, order with the arrows.
+
+A template that has already been filled in can only be deactivated; the log, After Action Review and defects keep it.
+
+### Defects {#maengel}
+
+Open defects per vehicle (and «Equipment without vehicle»), reported in the checklists or recorded here. A defect has a description and can be **relevant to operations**: it then appears with the vehicle during an operation (⚠), all others only here and in the detail view. **Fixed** closes it with a note; defects fixed in the last 90 days are listed below and can be reopened.
+
+**Not ready for deployment** marks a vehicle with a reason; during an operation it shows ⛔ in the list and the popup until it is marked as ready again. Below each vehicle are its periodic inspections with due date; **Fill in** opens the inspection.
+
 ## Plans {#planungen}
 
 Prepared exercises, planned secondary operations and free events with their elements, exercise schedule and registrations, runs with log and replay. See [Exercises and planning](#planung/vorbereiten).

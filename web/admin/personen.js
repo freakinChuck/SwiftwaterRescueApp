@@ -136,7 +136,7 @@ async function loadAbs(){const el=$('#sAb');let rs,us,rl;try{[rs,us,rl]=await Pr
   $('#rlA').onclick=()=>ruleDialog(null,us.filter(u=>u.active),loadAbs);ruleBind(el,rl.rules,loadAbs)}
 /* ---------- Kalender (Issue #181): alle terminlichen Angaben (Abwesenheiten, regelmässige Einsatzzeiten, Einsätze, Planungen, Ausbildung) ---------- */
 // Eigene Ansicht #kalender für alle Angemeldeten (wie «Meine Einsätze» ohne Navigation); mit Recht avail «Alle Personen». Zustand je Gerät in sw_calf.
-const CAL_CATS=[['abs','Abwesenheiten','#d9822b'],['on','Einsatzzeiten','#35c27a'],['off','Regelmässig ausgesetzt','#b0663a'],['inc','Einsätze','#ff4d2e'],['plan','Planungen','#1d7fd1'],['skill','Ausbildung','#a78bfa']];
+const CAL_CATS=[['abs','Abwesenheiten','#d9822b'],['on','Einsatzzeiten','#35c27a'],['off','Regelmässig ausgesetzt','#b0663a'],['inc','Einsätze','#ff4d2e'],['plan','Planungen','#1d7fd1'],['skill','Ausbildung','#a78bfa'],['chk','Fahrzeugkontrollen','#14b8a6']];
 const calMode=()=>location.hash.split('?')[0]==='#kalender';
 let CALV=false,CAL={m:null,sel:null,data:null};
 function calF(){let f={};try{f=JSON.parse(localStorage.getItem('sw_calf')||'{}')||{}}catch(e){}return{hide:Array.isArray(f.hide)?f.hide:[],view:f.view==='l'?'l':'m',all:f.all?1:0}}
@@ -167,6 +167,7 @@ function calItems(){const D=CAL.data,[s,e]=calRange(),te=calTs(e),now=Date.now()
       // Öffnen nur für Übungsleiter (Planungen der Verwaltung); Anmelden direkt hier (ex/signup wie im Übungsplan der Einsatz-App)
       href:planner()?'#planungen':null,su:su&&su.open&&su.may?{id:p.id,mine:su.mine}:null,dash:1})});
   D.skills.forEach(k=>out.push({c:'skill',col:'#a78bfa',f:k.exp,t:k.exp,tt:'Ausbildung «'+k.name+'» läuft ab',sub:k.state==='exp'?'abgelaufen':'',href:'./#einstellungen'}));
+  (D.checks||[]).forEach(k=>out.push({c:'chk',col:'#14b8a6',f:k.at,t:k.at,tt:'Kontrolle «'+k.name+'» · '+k.veh,sub:k.over?'überfällig':'',href:'#meine'})); // periodische Checklisten (Issue #248)
   const h=calF().hide;return out.filter(x=>!h.includes(x.c)).sort((a,b)=>a.f-b.f||a.c.localeCompare(b.c))}
 const planner=()=>can('ex_plan');
 // Einträge eines Tages mit Zeitangabe für diesen Tag

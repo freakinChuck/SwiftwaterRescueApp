@@ -52,6 +52,10 @@ async function aarEdit(id,row){let x;try{x=await api('aar/get&id='+id);await aar
   const card=d.firstElementChild,left=document.createElement('div'),side=document.createElement('div');left.className='aarwl';side.className='aarwr';
   left.append(...card.childNodes);card.append(left,side);aarSide(side,x,id,row,()=>chg=true)}
 // Rechte Spalte des Arbeitsplatzes; tab gemerkt pro Gerät (sw_aartab)
+// Checklisten und Mängel (Issue #248, chkDoc): [Titel, Spalten, Zeilen, Breiten] für Ansicht, Word und PDF
+function aarChkT(x){const C=x.chk||{runs:[],defects:[]};
+  return [['Checklisten',['Checkliste','Fahrzeug bzw. Person','Stand','Erledigt'],(C.runs||[]).map(r=>[r.name,r.veh||r.who||'–',r.n+' von '+r.total+' Punkten',r.done_at?aarTm(r.done_at)+(r.done_by?' · '+r.done_by:''):'offen']),[1500,1300,1000,1200]],
+    ['Mängel',['Fahrzeug','Punkt','Mangel','Gemeldet','Stand'],(C.defects||[]).map(d=>[d.veh||'–',(d.list?d.list+': ':'')+(d.item||'–'),d.note+(d.rel?' (einsatzrelevant)':''),aarTm(d.at)+(d.by?' · '+d.by:''),d.fixed_at?'behoben':'offen']),[900,1200,1700,1100,600]]]}
 function aarSide(el,x,id,row,changed){const i=x.inc;let tab='inc',fb=null,q='';try{tab=localStorage.getItem('sw_aartab')||'inc'}catch(e){}
   const title=`${kindOf(i).name} – ${i.message}`,lg=can('stats');
   const kv=r=>`<table class="aarkv">${r.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>`;
@@ -62,7 +66,8 @@ function aarSide(el,x,id,row,changed){const i=x.inc;let tab='inc',fb=null,q='';t
     <h4>Einsatzkräfte (${x.people.length})</h4>${x.people.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Einrückoption</th><th>Spezialrolle</th><th>Eingerückt</th><th>Ausgetreten</th></tr></thead><tbody>${x.people.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.mode||'–')}</td><td>${esc(p.role||'–')}</td><td>${aarTm(p.joined)}</td><td>${p.left_at?aarTm(p.left_at):'–'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="mut">Keine</div>'}
     ${res.length?`<h4>Rettlinge (${res.length})</h4><ul class="aarul">${res.map(r=>`<li><b>${esc(r.name||'Unbekannter Rettling')}</b>${r.descr?' – '+esc(r.descr):''} <span class="mut">${r.rescued_at?'gerettet '+aarTm(r.rescued_at):r.lat!=null?'Fundort bekannt '+aarTm(r.loc_at):'vermisst'}</span></li>`).join('')}</ul>`:''}
     ${x.externals.length?`<h4>Externe Einsatzkräfte (${x.externals.length})</h4><ul class="aarul">${x.externals.map(e=>`<li><b>${esc(e.name)}</b>${e.role?' – '+esc(e.role):''} <span class="mut">${aarTm(e.created)} – ${e.removed?aarTm(e.removed):'Ende'}</span></li>`).join('')}</ul>`:''}
-    ${(x.wt||[]).length?`<h4>Wasserzeiten (${x.wt.length})</h4><div class="tw"><table><thead><tr><th>Name</th><th>Im Wasser</th><th>Dauer</th><th>Kälteschutz, Temperatur</th><th>Richtwert</th></tr></thead><tbody>${x.wt.map(w=>`<tr>${aarWtRow(w).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}`};
+    ${(x.wt||[]).length?`<h4>Wasserzeiten (${x.wt.length})</h4><div class="tw"><table><thead><tr><th>Name</th><th>Im Wasser</th><th>Dauer</th><th>Kälteschutz, Temperatur</th><th>Richtwert</th></tr></thead><tbody>${x.wt.map(w=>`<tr>${aarWtRow(w).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
+    ${aarChkT(x).map(([t,head,rows])=>rows.length?`<h4>${esc(t)} (${rows.length})</h4><div class="tw"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'').join('')}`};
   const FQ=()=>(fb?fb.fields:[]).filter(f=>f.type!=='head');
   const fbHtml=()=>{if(!fb)return'<div class="mut">Wird geladen …</div>';const r=fb.req,a=fb.answers;
     if(!fb.on&&!r&&!a.length)return'<div class="mut">Das Einsatzfeedback ist ausgeschaltet (Auswertung → After Action Review einrichten).</div>';
@@ -229,6 +234,8 @@ function aarModel(x,o){const C=aarC.cfg,A=C.auto,i=x.inc,B=[],act=r=>!r.removed;
     rows:x.externals.map(e=>[e.name,e.role||'–',e.descr||'–',aarTm(e.created)+' – '+(e.removed?aarTm(e.removed):'Ende')])});
   // Wasserzeiten (Issue #241): je Aufenthalt im Wasser mit Kälteschutz, Temperatur und Richtwert
   if(A.wt&&(x.wt||[]).length)B.push({t:'h',x:`Wasserzeiten (${x.wt.length})`},{t:'table',head:['Name','Im Wasser','Dauer','Kälteschutz, Temperatur','Richtwert'],w:[1300,1100,600,1300,1000],rows:x.wt.map(aarWtRow)});
+  // Checklisten und Mängel (Issue #248)
+  if(A.chk)aarChkT(x).forEach(([t,head,rows,w])=>{if(rows.length)B.push({t:'h',x:`${t} (${rows.length})`},{t:'table',head,w,rows})});
   // Einsatzfeedback (Issue #103): je Rückmeldung die beantworteten Fragen der Einrichtung
   const FQ=((C.fb||{}).fields||[]).filter(f=>f.type!=='head'),FA=(x.fb||[]).filter(a=>FQ.some(f=>aarV(f,a.data[f.id])));
   if(A.fb&&FA.length){B.push({t:'h',x:`Feedback der Einsatzkräfte (${FA.length})`});

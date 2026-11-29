@@ -28,6 +28,7 @@ const DSAR_TABLES = ['users' => ['Personen', 'id'], 'uroles' => ['Benutzerrollen
   'doc_user' => ['Favoriten und Lesebestätigungen', 'user_id,doc_id'], 'doc_ack_due' => ['Verlangte Lesebestätigungen', 'doc_id,user_id'], 'doc_sug' => ['Vorschläge zur Dokumentenablage', 'id'], 'doc_ext' => ['Dokumente für Externe', 'id'],
   'doc_view' => ['Eigene Anzeige der Dokumente', 'user_id,kid'], 'place_docs' => ['Dokumente an festen Standorten', 'place_id,doc_id'],
   'concepts' => ['Einsatzkonzepte', 'id'], 'concept_items' => ['Elemente der Einsatzkonzepte', 'id'], 'inc_concepts' => ['Einsatzkonzepte in Einsätzen', 'id'],
+  'checklists' => ['Checklisten (Vorlagen)', 'id'], 'check_runs' => ['Ausgefüllte Checklisten', 'id'], 'chk_defects' => ['Mängel an Material und Fahrzeugen', 'id'],
   'overpass_stats' => ['Statistik Geodaten-Quellen', 'url,src'], 'settings' => ['Einstellungen', 'k']];
 const DSAR_PAGE = 2000; const DSAR_BYTES = 3000000; // Zeilen bzw. Zeichen je Abfrage des Exports (Bilder als Data-URL sind gross)
 function dsarHist($kind, $uid2 = null, $what = '') { global $uid, $me, $now; $h = json_decode((string)setting('dsar_hist', ''), true); $h = is_array($h) ? $h : [];
@@ -89,6 +90,8 @@ function dsarUser($id) { global $db;
     'cc_posts' => ccDsar($id), // zugeteilte Posten in Einsatzkonzepten (Issue #260)
     'jmsg' => $rows("SELECT j.incident_id,m.at,m.text FROM fed_jmsg m JOIN fed_joint j ON j.id=m.joint_id WHERE m.src=0 AND m.uid=? ORDER BY m.at", fn($r) => ['incident_id' => (int)$r['incident_id'], 'at' => (int)$r['at'], 'text' => $r['text']]), // gemeinsamer Kanal (Issue #60)
     'wtime' => $rows("SELECT w.* FROM water_time w JOIN participants p ON p.id=w.part_id WHERE p.user_id=? ORDER BY w.start_at", fn($r) => ['incident_id' => (int)$r['incident_id'], 'start_at' => (int)$r['start_at'], 'end_at' => $t($r['end_at']), 'suit' => wtSuitName($r['suit']), 'temp' => $r['temp'] === null ? null : (float)$r['temp'], 'limit_min' => intdiv((int)$r['lim_s'], 60), 'auto' => (int)$r['auto']]), // Wasserzeit (Issue #241)
+    'checks' => $rows("SELECT * FROM check_runs WHERE user_id=? OR created_by=" . (int)$id . " OR done_by=" . (int)$id . " ORDER BY created", fn($r) => ['incident_id' => $t($r['incident_id']), 'vehicle_id' => $t($r['veh_id']), 'name' => $r['name'], 'own' => (int)$r['user_id'] === (int)$id ? 1 : 0, 'started_at' => (int)$r['created'], 'done_at' => $t($r['done_at']), 'done_by_me' => (int)$r['done_by'] === (int)$id ? 1 : 0]), // Checklisten (Issue #248)
+    'defects' => $rows("SELECT * FROM chk_defects WHERE created_by=? OR fixed_by=" . (int)$id . " ORDER BY created", fn($r) => ['incident_id' => $t($r['incident_id']), 'vehicle_id' => $t($r['veh_id']), 'item' => $r['item'], 'note' => $r['note'], 'reported' => (int)$r['created_by'] === (int)$id ? 1 : 0, 'at' => (int)$r['created'], 'fixed_at' => $t($r['fixed_at']), 'fix_note' => (int)$r['fixed_by'] === (int)$id ? $r['fix_note'] : null]), // Mängel (Issue #248)
     'track' => $rows("SELECT * FROM track WHERE user_id=? ORDER BY incident_id,ts", fn($r) => ['incident_id' => (int)$r['incident_id'], 'ts' => (int)$r['ts'], 'lat' => (float)$r['lat'], 'lon' => (float)$r['lon'], 'vehicle_id' => isset($r['veh_id']) && $r['veh_id'] !== null ? (int)$r['veh_id'] : null]),
     'voice' => $rows("SELECT * FROM voice WHERE user_id=? ORDER BY rec_at", fn($r) => ['id' => (int)$r['id'], 'incident_id' => (int)$r['incident_id'], 'rec_at' => (int)$r['rec_at'], 'dur_s' => round((int)$r['dur_ms'] / 1000, 1), 'channel' => $ch[(int)$r['channel_id']] ?? null,
       'transcript' => $r['transcript'], 'audio' => ($p = voicePath($r)) && is_file($p) ? 1 : 0, 'mime' => $r['mime']]),
@@ -113,7 +116,7 @@ const PURGE_KINDS = ['incident' => ['Einsatz', 'stats'], 'user' => ['Benutzer', 
   'ext_template' => ['Vorlage externe Einsatzkraft', 'cfg_inc'], 'skill' => ['Fähigkeit', 'skills'], 'veh_kind' => ['Fahrzeugart', 'cfg_map'], 'vehicle' => ['Fahrzeug', 'cfg_map'], 'doc' => ['Eintrag der Dokumentenablage', 'docs'], 'doc_folder' => ['Ordner der Dokumentenablage', 'docs'], 'concept' => ['Einsatzkonzept', 'concepts']];
 // Tabellen mit Daten eines Einsatzes (Spalte incident_id); neue Tabellen mit incident_id hier aufnehmen
 const PURGE_INC_TABLES = ['participants', 'incident_log', 'messages', 'track', 'rec_periods', 'air_track', 'rescuees', 'rescuee_marks', 'externals', 'pois', 'inc_hydro',
-  'voice', 'voice_guests', 'voice_conf', 'voice_mute', 'aar', 'aar_img', 'aar_arch', 'aar_arch_img', 'aar_arch_part', 'fb_req', 'fb_ans', 'vehicle_seen', 'veh_links', 'fed_joint', 'doc_ext', 'hydro_note', 'water_time', 'sos', 'inc_concepts'];
+  'voice', 'voice_guests', 'voice_conf', 'voice_mute', 'aar', 'aar_img', 'aar_arch', 'aar_arch_img', 'aar_arch_part', 'fb_req', 'fb_ans', 'vehicle_seen', 'veh_links', 'fed_joint', 'doc_ext', 'hydro_note', 'water_time', 'sos', 'inc_concepts', 'check_runs'];
 function purgeCnt($sql, $p) { global $db; try { $s = $db->prepare($sql); $s->execute($p); return (int)$s->fetchColumn(); } catch (Throwable $e) { return 0; } }
 // Element laden und prüfen; liefert [Name, Folgen (Liste von Sätzen)]
 function purgeInfo($k, $id) {
@@ -162,6 +165,7 @@ function purgeVehicles($ids) { global $db; foreach ($ids as $v) { $v = (int)$v;
   $db->prepare("UPDATE vehicles SET carrier_id=NULL, carrier_at=NULL, carrier_manual=0 WHERE carrier_id=?")->execute([$v]);
   $db->prepare("UPDATE participants SET veh_id=NULL WHERE veh_id=?")->execute([$v]); $db->prepare("UPDATE participants SET veh_cand=NULL WHERE veh_cand=?")->execute([$v]);
   try { $db->prepare("UPDATE track SET veh_id=NULL WHERE veh_id=?")->execute([$v]); } catch (Throwable $e) {}
+  $db->prepare("DELETE FROM chk_defects WHERE veh_id=?")->execute([$v]); $db->prepare("DELETE FROM check_runs WHERE veh_id=?")->execute([$v]); // Checklisten und Mängel (Issue #248)
   $db->prepare("DELETE FROM vehicles WHERE id=?")->execute([$v]); } }
 function purgeDo($k, $id, $name) {
   global $db, $uid, $now;
@@ -170,6 +174,7 @@ function purgeDo($k, $id, $name) {
     try { foreach (['fed_jmsg', 'fed_joint_m'] as $t) $db->prepare("DELETE FROM $t WHERE joint_id IN (SELECT id FROM fed_joint WHERE incident_id=?)")->execute([$id]); } catch (Throwable $e) {} // gemeinsamer Einsatz (Issue #60)
     foreach (PURGE_INC_TABLES as $t) { try { $db->prepare("DELETE FROM $t WHERE incident_id=?")->execute([$id]); } catch (Throwable $e) {} }
     try { $db->prepare("UPDATE ai_usage SET incident_id=NULL WHERE incident_id=?")->execute([$id]); } catch (Throwable $e) {}
+    $db->prepare("UPDATE chk_defects SET incident_id=NULL, run_id=NULL WHERE incident_id=?")->execute([$id]); // Mängel bleiben beim Fahrzeug (Issue #248)
     $db->prepare("UPDATE incidents SET parent_id=NULL WHERE parent_id=?")->execute([$id]); $db->prepare("UPDATE vehicles SET seen_inc=NULL WHERE seen_inc=?")->execute([$id]);
     foreach ($db->query("SELECT id FROM ex_plans WHERE incident_id=" . (int)$id)->fetchAll() as $p) { // vorbereitete Übung wie ex/plan/reset zurücksetzen
       $db->prepare("UPDATE ex_plans SET incident_id=NULL WHERE id=?")->execute([$p['id']]);
