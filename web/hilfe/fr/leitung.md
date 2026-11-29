@@ -30,6 +30,8 @@ Dans le formulaire :
 
 Pour une intervention de suivi (intervention secondaire), vous choisissez l'intervention à laquelle elle se rapporte et reprenez au besoin le PLS, la vitesse du courant et les victimes disparues.
 
+Après **Déclencher l'alarme** ou **Démarrer**, le bouton compte les secondes jusqu'à ce que l'intervention soit en cours (par exemple « Alarme en cours de déclenchement … 3 s »). Cela peut prendre quelques secondes, surtout si des organisations partenaires sont aussi mobilisées. Ne pas appuyer une nouvelle fois ; la nouvelle intervention s'ouvre ensuite.
+
 Si une intervention est déjà en cours, vous trouvez dans l'onglet « Intervention » la carte **Démarrer une autre intervention**.
 
 ## Définir le PLS {#pls}

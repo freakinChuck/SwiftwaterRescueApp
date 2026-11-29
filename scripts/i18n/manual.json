@@ -751,7 +751,13 @@
 "{0} in {1} seit dem PLS": "{0} in {1} since the PLS",
 "{0} nach Alarm": "{0} after alarm",
 "Öffentliche Ansicht, aktuell statt fester Stand": "Public view, current instead of a fixed snapshot",
-"Öffentliche Ansicht, aktuell statt fester Stand, anonym": "Public view, current instead of a fixed snapshot, anonymous"
+"Öffentliche Ansicht, aktuell statt fester Stand, anonym": "Public view, current instead of a fixed snapshot, anonymous",
+"Wird gestartet": "Starting",
+"Alarm wird ausgelöst": "Alarm being triggered",
+"Wird gestartet … {0} s": "Starting … {0} s",
+"Alarm wird ausgelöst … {0} s": "Alarm being triggered … {0} s",
+"Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt": "Handover to background request failed, sending directly",
+"Nicht erlaubt": "Not allowed"
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -1505,7 +1511,13 @@
 "{0} in {1} seit dem PLS": "{0} en {1} depuis le PLS",
 "{0} nach Alarm": "{0} après l'alarme",
 "Öffentliche Ansicht, aktuell statt fester Stand": "Vue publique, actuelle au lieu d'un état figé",
-"Öffentliche Ansicht, aktuell statt fester Stand, anonym": "Vue publique, actuelle au lieu d'un état figé, anonyme"
+"Öffentliche Ansicht, aktuell statt fester Stand, anonym": "Vue publique, actuelle au lieu d'un état figé, anonyme",
+"Wird gestartet": "Démarrage en cours",
+"Alarm wird ausgelöst": "Alarme en cours de déclenchement",
+"Wird gestartet … {0} s": "Démarrage en cours … {0} s",
+"Alarm wird ausgelöst … {0} s": "Alarme en cours de déclenchement … {0} s",
+"Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt": "Transmission à la requête en arrière-plan échouée, envoi direct",
+"Nicht erlaubt": "Non autorisé"
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -2259,6 +2271,12 @@
 "{0} in {1} seit dem PLS": "{0} in {1} dal PLS",
 "{0} nach Alarm": "{0} dopo l'allarme",
 "Öffentliche Ansicht, aktuell statt fester Stand": "Vista pubblica, attuale invece di uno stato fisso",
-"Öffentliche Ansicht, aktuell statt fester Stand, anonym": "Vista pubblica, attuale invece di uno stato fisso, anonima"
+"Öffentliche Ansicht, aktuell statt fester Stand, anonym": "Vista pubblica, attuale invece di uno stato fisso, anonima",
+"Wird gestartet": "Avvio in corso",
+"Alarm wird ausgelöst": "Allarme in corso di attivazione",
+"Wird gestartet … {0} s": "Avvio in corso … {0} s",
+"Alarm wird ausgelöst … {0} s": "Allarme in corso di attivazione … {0} s",
+"Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt": "Passaggio alla richiesta in background non riuscito, invio diretto",
+"Nicht erlaubt": "Non consentito"
 }
 }

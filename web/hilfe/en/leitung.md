@@ -30,6 +30,8 @@ In the form:
 
 For a follow-up operation (secondary operation) you choose the operation it refers to and, if desired, take over PLS, flow speed and missing casualties.
 
+After **Trigger alarm** or **Start**, the button counts the seconds until the operation is running (for example “Alarm being triggered … 3 s”). This can take a few seconds, especially when partner organisations are also called out. Do not tap again; the new operation then opens.
+
 If an operation is already running, you find the card **Start another operation** in the “Operation” tab.
 
 ## Setting the PLS {#pls}

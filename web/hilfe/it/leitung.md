@@ -30,6 +30,8 @@ Nel modulo:
 
 Per un intervento successivo (intervento secondario) scegli l'intervento a cui si riferisce e, se vuoi, riprendi PLS, velocità della corrente e vittime disperse.
 
+Dopo **Attiva l'allarme** o **Avvia**, il pulsante conta i secondi fino all'avvio dell'intervento (per esempio «Allarme in corso di attivazione … 3 s»). Può richiedere alcuni secondi, soprattutto se vengono convocate anche organizzazioni partner. Non toccare di nuovo; poi si apre il nuovo intervento.
+
 Se un intervento è già in corso, nella scheda «Intervento» trovi la scheda **Avvia un altro intervento**.
 
 ## Impostare il PLS {#pls}
