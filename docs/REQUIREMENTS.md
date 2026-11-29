@@ -224,7 +224,7 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 
 ## 14. Funktionen ein-/ausschalten (FU)
 
-- **FU-01** – In der Verwaltung je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen & Bereiche, Externe Einsatzkräfte, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, Feste Standorte, Pegel & Abfluss, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge, Personen im Fahrzeug, Direktanruf, Dokumente, Lagebild, Unwetterwarnungen (#35, #79, #96, #125, #105, #182, #113, #177, #44, #229, #249, #247).
+- **FU-01** – In der Verwaltung je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen & Bereiche, Externe Einsatzkräfte, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, Feste Standorte, Pegel & Abfluss, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge, Personen im Fahrzeug, Direktanruf, Dokumente, Lagebild, Unwetterwarnungen, Totmann (#35, #79, #96, #125, #105, #182, #113, #177, #44, #229, #249, #247, #242).
 - **FU-02** – Gilt sofort, auch im laufenden Einsatz; der Server liefert keine Daten ausgeschalteter Funktionen und lehnt deren Aktionen ab; Daten bleiben erhalten (#35).
 - **FU-03** – Neue Funktionen sind standardmässig eingeschaltet (#35).
 
@@ -580,3 +580,15 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 - **UW-08** – Funktion «Unwetterwarnungen» je Einsatztyp ein-/ausschaltbar; Web, PWA und native App mit demselben Umfang; im Demo-Modus aus (#247).
 - **UW-09** – Im Fenster «Ansicht» lassen sich unter «Unwetterwarnungen» die Gefahrentypen einzeln ein- und ausblenden (nur die in der Verwaltung eingeschalteten, mit der Zahl aktueller Warnungen, auch ohne Warnung); die Wahl gilt pro Gerät und nur für die Kartenebene, Hinweis und Karte im Menü zeigen weiterhin alle betroffenen Warnungen (#247).
 - **UW-10** – Im Fenster «Ansicht» sind die Gruppen mit Unterlisten zuklappbar («Feste Standorte», «Geodaten», «Unwetterwarnungen», «Fliessgeschwindigkeit je Abschnitt»): ein Pfeil rechts an der Zeile klappt die Unterpunkte auf und zu, ohne das Häkchen der Kategorie zu ändern; standardmässig zugeklappt, aufgeklappte Gruppen werden pro Gerät gemerkt, im Web und in der nativen App (#247, Feedback zu PR #299).
+
+## 40. Totmann-Funktion (TM)
+
+- **TM-01** – Die App überwacht Einsatzkräfte bei fehlender Bewegung oder Meldung: überwacht wird, wer eine in der Verwaltung gewählte Spezialrolle oder Einrückoption (nur Optionen mit Standortfreigabe) hat oder bei wem die Wasserzeit läuft; die Wahl pro Rolle verhindert Fehlalarme bei stillstehenden Posten (#242, AG).
+- **TM-02** – Bewegt sich eine überwachte Person über die eingestellte Zeit (Standard 5 min) weniger als die eingestellte Strecke (Standard 20 m), fragt die App sie mit hoher Dringlichkeit «Alles in Ordnung?»; die Genauigkeit des Standorts wird berücksichtigt, die native App nutzt zusätzlich den Bewegungssensor des Geräts, solange die Person überwacht wird (#242).
+- **TM-03** – Antwortet die Person nicht mit «OK» innert der eingestellten Zeit (Standard 60 s), meldet die App dies der Einsatzleitung mit letztem Standort (hohe Dringlichkeit, Einsatzlog, oranger Ring auf der Karte, Leiste mit Zeigen, Navigieren und «Kontakt hergestellt») (#242).
+- **TM-04** – Bleibt auch danach (Standard 60 s) jede Reaktion aus, löst die App automatisch einen Notruf aus wie bei der Funktion «Notruf (SOS)» (#242, #240).
+- **TM-05** – Meldet ein Gerät über die eingestellte Zeit (Standard 5 min) keinen Standort mehr, erhält nur die Einsatzleitung einen milderen Hinweis «Kein Kontakt» (Dringlichkeit einstellbar); es gibt keine Rückfrage und keinen automatischen Notruf, da ein Funkloch die häufigste Ursache ist (#242, AG).
+- **TM-06** – Eine Meldung endet mit «OK» der Person, mit erkannter Bewegung, mit «Kontakt hergestellt» der Einsatzleitung, beim Abmelden oder Entfernen, beim Ende des Einsatzes und beim Deaktivieren des Kontos; während eines laufenden Notrufs erfolgt keine weitere Rückfrage (#242).
+- **TM-07** – Verwaltung → Funktionen → «Totmann»: überwachte Rollen und Einrückoptionen, Wasserzeit, Stillstand und Rückfrage (Zeit, Strecke, Antwortzeit, Zeit bis zum Notruf, Bewegungssensor) sowie «Kein Kontakt» (Ein/Aus, Zeit, Dringlichkeit) (Recht «Funktionen») (#242).
+- **TM-08** – Funktion «Totmann» je Einsatztyp ein-/ausschaltbar, standardmässig aus (AG); Web, PWA und native App mit demselben Umfang (in der App mit Bewegungssensor, auch im Vordergrunddienst von Android); im Demo-Modus aus (#242).
+- **TM-09** – Gespeicherte Totmann-Meldungen (mit letztem Standort und Zeitpunkt) erscheinen im Datenschutzauszug, werden mit dem Einsatz bereinigt und bei der Anonymisierung von Standorten befreit (#242).

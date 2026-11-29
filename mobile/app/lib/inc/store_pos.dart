@@ -146,6 +146,8 @@ extension IncPos on IncStore {
         'water': !otherShown && waterDist(p, nets.values.map((n) => n.net).whereType<RiverNet>()) < waterM ? 1 : 0,
         // Wasserzeit (Issue #241): Abstand zur Gewässerachse, nur mit geladenem Gewässernetz des eigenen Einsatzes
         if (!otherShown && nets.values.any((n) => n.net != null)) 'wd': waterDist(p, nets.values.map((n) => n.net).whereType<RiverNet>()).clamp(0, 9999).round(),
+        // Totmann (Issue #242): Gerät hat sich bewegt (Bewegungssensor, nur solange man überwacht wird)
+        if (manualPos == null && dmMotion && Motion.take()) 'mv': 1,
         'manual': manualPos != null ? 1 : 0
       });
       locStatus = 'Standort wird geteilt (${fmtT(DateTime.now().millisecondsSinceEpoch / 1000)})';

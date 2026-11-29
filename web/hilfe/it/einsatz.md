@@ -156,6 +156,16 @@ Appena qualcuno conferma, la tua barra mostra «visto da …». Passato il peric
 
 > ! La chiamata d'emergenza non sostituisce una chiamata al 112/144/117 se serve aiuto esterno.
 
+## Uomo a terra: «Tutto bene?» {#totmann}
+
+Se la funzione uomo a terra è attivata per il tipo d'intervento, l'app sorveglia i soccorritori scelti dall'organizzazione (determinati ruoli od opzioni d'ingaggio con condivisione della posizione, oppure chi si trova in acqua). Se per alcuni minuti ti muovi appena (predefinito: 5 minuti, meno di 20 m), compare a schermo intero **«Tutto bene?»** con conto alla rovescia e segnale acustico. Tocca **OK – tutto a posto** appena puoi rispondere; anche un movimento rilevato chiude la richiesta. L'app nativa usa inoltre il sensore di movimento del tuo dispositivo.
+
+Se non rispondi (predefinito: 60 secondi), la direzione d'intervento riceve un avviso con la tua ultima posizione. Se non segue alcuna reazione (altri 60 secondi), l'app attiva automaticamente una [chiamata d'emergenza](#sos).
+
+**Direzione d'intervento:** l'avviso compare come barra arancione con il nome e come anello arancione nell'ultima posizione sulla mappa. **Mostra** porta la mappa sulla persona, **Naviga** avvia il percorso. Raggiunta la persona (p. es. via radio o telefono), tocca **Contatto stabilito**; l'avviso termina. Se un dispositivo non trasmette più la posizione per un certo tempo (predefinito: 5 minuti), la direzione d'intervento riceve solo l'avviso più lieve **«Nessun contatto»**, senza richiesta né chiamata d'emergenza, perché di solito si tratta solo di una zona senza copertura.
+
+Gli avvisi terminano anche quando la persona si disiscrive o viene rimossa e quando l'intervento finisce. Sono registrati nel giornale d'intervento.
+
 ## Documenti {#dokumente}
 
 Il pulsante della mappa **📚 Documenti** apre la documentazione della tua organizzazione, anche senza intervento. In cima c'è la ricerca: trova titoli, descrizioni, parole chiave, il testo delle pagine e il testo dei PDF, con il numero di pagina. Sotto ci sono le sezioni che l'amministrazione ha configurato, per esempio conferme di lettura aperte, ★ preferiti, documenti nei luoghi dell'area d'intervento, documenti per questo tipo d'intervento e le cartelle. Se è permesso, disponi le sezioni per te con **Disponi le sezioni**.

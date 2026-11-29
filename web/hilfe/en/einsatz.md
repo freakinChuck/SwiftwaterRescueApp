@@ -156,6 +156,16 @@ As soon as someone acknowledges, your bar shows "seen by …". When the danger i
 
 > ! The emergency call does not replace calling 112/144/117 when outside help is needed.
 
+## Man-down: "Are you OK?" {#totmann}
+
+If the man-down function is switched on for the incident type, the app monitors the responders your organisation has selected for it (certain roles or check-in options with location sharing, or whoever is currently in the water). If you then barely move for a few minutes (default: 5 minutes, less than 20 m), a full screen **"Are you OK?"** appears with a countdown and a tone. Tap **OK – all is well** as soon as you can answer; a detected movement also ends the check-in. The native app additionally uses your device's motion sensor.
+
+If you do not answer (default: 60 seconds), the incident command receives a report with your last location. If there is still no reaction (another 60 seconds), the app automatically triggers an [emergency call](#sos).
+
+**Incident command:** The report appears as an orange bar with the name and an orange ring at the last position on the map. **Show** moves the map to the person, **Navigate** starts the route. Once you have reached the person (e.g. by radio or phone), tap **Contact established**; this ends the report. If a device has not reported a location for some time (default: 5 minutes), the incident command only receives the milder notice **"No contact"**, without a check-in and without an emergency call, as it is usually just a dead spot.
+
+Reports also end when the person leaves or is removed and when the incident ends. They are recorded in the incident log.
+
 ## Documents {#dokumente}
 
 The **📚 Documents** map button opens your organisation's documents, also without an operation. At the top is the search: it finds titles, descriptions, keywords, the text of pages and the text of PDFs, with page number. Below are the sections the administration has set up, for example open read confirmations, ★ favourites, documents at locations in the operation area, documents for this operation type and the folders. If allowed, you arrange the sections for yourself with **Arrange sections**.

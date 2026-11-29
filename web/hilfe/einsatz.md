@@ -192,6 +192,16 @@ Sobald jemand quittiert, siehst du in deiner Leiste «gesehen von …». Ist die
 
 > ! Der Notruf ersetzt keinen Anruf bei 112/144/117, wenn Hilfe von aussen nötig ist.
 
+## Totmann: «Alles in Ordnung?» {#totmann}
+
+Ist die Totmann-Funktion für den Einsatztyp eingeschaltet, überwacht die App Einsatzkräfte, die die Organisation dafür gewählt hat (bestimmte Rollen oder Einrückoptionen mit Standortfreigabe, oder wer gerade im Wasser ist). Bewegst du dich dann einige Minuten kaum (Standard: 5 Minuten, weniger als 20 m), erscheint ein Vollbild **«Alles in Ordnung?»** mit Countdown und Ton. Tippe auf **OK – alles in Ordnung**, sobald du antworten kannst; auch eine erkannte Bewegung beendet die Rückfrage. Die native App nutzt dafür zusätzlich den Bewegungssensor deines Geräts.
+
+Antwortest du nicht (Standard: 60 Sekunden), erhält die Einsatzleitung eine Meldung mit deinem letzten Standort. Bleibt auch dann jede Reaktion aus (weitere 60 Sekunden), löst die App automatisch einen [Notruf](#sos) aus.
+
+**Einsatzleitung:** Die Meldung erscheint als orange Leiste mit dem Namen und einem orangen Ring an der letzten Position auf der Karte. Mit **Zeigen** springt die Karte zur Person, mit **Navigieren** startest du die Route. Hast du die Person erreicht (z. B. per Funk oder Telefon), tippe auf **Kontakt hergestellt**; die Meldung endet damit. Meldet ein Gerät längere Zeit keinen Standort mehr (Standard: 5 Minuten), erhält die Einsatzleitung nur den milderen Hinweis **«Kein Kontakt»**, ohne Rückfrage und ohne Notruf, denn meist ist es nur ein Funkloch.
+
+Meldungen enden auch, wenn sich die Person abmeldet oder entfernt wird und wenn der Einsatz endet. Sie stehen im Einsatzlog.
+
 ## Dokumente {#dokumente}
 
 Der Kartenknopf **📚 Dokumente** öffnet die Unterlagen deiner Organisation, auch ohne Einsatz. Zuoberst steht die Suche: Sie findet Titel, Beschreibung, Schlagwörter, den Text von Seiten und den Text von PDFs, mit Seitenzahl. Darunter stehen die Abschnitte, die die Verwaltung eingerichtet hat, zum Beispiel offene Lesebestätigungen, ★ Favoriten, Dokumente an Standorten im Einsatzgebiet, Dokumente für diesen Einsatztyp und die Ordner. Ist es erlaubt, ordnest du die Abschnitte mit **Abschnitte anordnen** für dich.

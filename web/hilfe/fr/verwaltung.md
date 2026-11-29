@@ -152,6 +152,16 @@ Valeurs indicatives du temps dans l'eau en minutes par **protection thermique** 
 
 Qui est alerté lors d'un appel d'urgence : **direction d'intervention et participants dans le rayon** (rayon en km), **seulement la direction d'intervention** ou **tous les participants**. En outre, la durée d'appui sur le bouton (1–5 s), la durée du compte à rebours d'annulation (0–10 s, 0 = sans) et si un signal sonore retentit dans la conférence en direct. La fonction elle-même s'active et se désactive par type d'intervention sous **Fonctions**.
 
+### Homme mort {#totmann}
+
+La fonction surveille les intervenants en l'absence de mouvement ou de message (utilisation : chapitre « Intervention », « Homme mort »). La fonction est d'abord désactivée pour tous les types d'intervention ; tu l'actives par type d'intervention sous **Fonctions**. Réglages en trois cartes :
+
+- **Qui est surveillé ?** Les rôles spéciaux et options d'engagement (seulement ceux avec partage de position) surveillés, et si cela vaut aussi pour qui est actuellement dans l'eau (temps dans l'eau en cours). Ne choisis que des rôles qui se déplacent pendant l'intervention ; les postes fixes provoqueraient sinon de fausses alertes.
+- **Immobilité et demande de confirmation :** après combien de minutes avec moins de combien de mètres de mouvement la demande « Tout va bien ? » apparaît, combien de temps la personne a pour répondre et combien de temps ensuite jusqu'à l'appel d'urgence automatique ; si le capteur de mouvement de l'application compte.
+- **Pas de contact :** si et après combien de minutes sans position la direction d'intervention reçoit l'avis « Pas de contact », et avec quelle urgence. Il n'y a ni demande ni appel d'urgence.
+
+Droit : « Configurer les fonctions ».
+
 ### Langue {#sprache}
 
 L'app existe en allemand, anglais, français et italien. Ici, vous définissez la **valeur par défaut de l'organisation**. Elle vaut pour les personnes qui n'ont pas choisi de langue elles-mêmes et dont l'appareil n'utilise aucune de ces langues, ainsi que pour les notifications push aux personnes qui n'ont jamais ouvert l'app.

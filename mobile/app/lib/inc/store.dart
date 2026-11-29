@@ -22,6 +22,7 @@ import '../api.dart';
 import '../beacon.dart';
 import '../demo.dart';
 import '../monitor.dart';
+import '../motion.dart';
 import '../notify.dart';
 import '../service.dart';
 import '../sys.dart';
@@ -340,6 +341,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   String? _flMapV;
   bool _flMapBusy = false;
   Set<int>? _sosKnown;
+  bool dmMotion = false; // Totmann (Issue #242): ich werde überwacht und der Bewegungssensor ist eingeschaltet
 
   /// notifyListeners für die Extensions in den Teil-Dateien (dort als @protected nicht erlaubt)
   void _changed() => notifyListeners();
@@ -637,6 +639,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
         notify(js(a['t']), js(a['b']), js(a['tag']), js(a['lvl']));
       }
       _sosPoll(nx);
+      _dmPoll(nx); // Totmann (Issue #242)
       final i = nx['incident'] is Map ? jm(nx['incident']) : null;
       if (i != null) {
         final id = ji(i['id'])!, lv = js(nx['level']).isEmpty ? 'crit' : js(nx['level']);

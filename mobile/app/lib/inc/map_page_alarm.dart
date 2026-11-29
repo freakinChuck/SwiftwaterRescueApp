@@ -81,6 +81,10 @@ extension _IncAlarm on _IncPageState {
                               const SizedBox(height: 8),
                               Text(widget.account.label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
                               ..._sosAlarm(a),
+                              if (dmAskInfo(s, a.key) case final t?) ...[
+                                const SizedBox(height: 12),
+                                Text(t, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
+                              ],
                               const SizedBox(height: 32),
                               // Annehmen direkt im Alarm: eine Taste je Einrückoption
                               for (final x in ms) ...[
@@ -99,7 +103,8 @@ extension _IncAlarm on _IncPageState {
                                         await s.ackAlarm();
                                         if (s.alarm == null && a.key.startsWith('i:')) _sk.currentState?.openDrawer();
                                       },
-                                      child: const Text('Quittieren', style: TextStyle(fontSize: 20)))
+                                      // eigene Totmann-Rückfrage (Issue #242): Quittieren = «OK» an den Server
+                                      child: Text(a.key.startsWith('d:') ? 'OK – alles in Ordnung' : 'Quittieren', style: const TextStyle(fontSize: 20)))
                                   : OutlinedButton(
                                       style: OutlinedButton.styleFrom(
                                           foregroundColor: Colors.white, side: const BorderSide(color: Colors.white, width: 1.5), padding: const EdgeInsets.symmetric(vertical: 16)),

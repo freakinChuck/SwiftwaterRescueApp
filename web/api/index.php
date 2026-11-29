@@ -530,7 +530,7 @@ function psRows($only = null) { global $db, $now; $only = $only === null ? null 
 
   return $rows; }
 const FEATURES = ['area' => 'Suchgebiet', 'res' => 'Rettlinge', 'msg' => 'Nachrichten (mit Kartenmarkierungen)', 'poi' => 'Markierungen & Bereiche', 'ext' => 'Externe Einsatzkräfte',
-                  'rd' => 'Werkzeug «Flussdistanz»', 'pub' => 'Öffentliche Ansicht', 'rec' => 'Aufzeichnung (Replay)', 'nav' => 'Navigation (Ziele an eine Navigations-App übergeben)', 'place' => 'Feste Standorte', 'hydro' => 'Pegel & Abfluss (BAFU)', 'pinfo' => 'Personeninfo (Infofenster beim Antippen einer Einsatzkraft)', 'geo' => 'Geodaten-Ebene (Objekte am Gewässer aus OpenStreetMap, zuschaltbar)', 'voice' => 'Funk (Durchsagen und Live-Konferenz)', 'veh' => 'Fahrzeuge (BLE-Beacons)', 'vehp' => 'Personen im Fahrzeug (Zuordnung über die Beacons)', 'call' => 'Direktanruf (Telefonnummer der Einsatzkräfte)', 'docs' => 'Dokumente (Unterlagen im Einsatz, an festen Standorten, für Externe)', 'wtime' => 'Wasserzeit (Überwachung der Zeit im Wasser)', 'sos' => 'Notruf (SOS-Knopf für Einsatzkräfte)', 'cc' => 'Einsatzkonzepte (vorbereitete Lagen laden, Vorschlag beim PLS)', 'check' => 'Checklisten (Material und Fahrzeuge, Mängel)', 'sitrep' => 'Lagebild (PDF für die Übergabe an Partner)', 'meteo' => 'Unwetterwarnungen (MeteoSchweiz)']; // Helikopter: eigener Hauptschalter und Schalter je Einsatz (airInc), nicht hier
+                  'rd' => 'Werkzeug «Flussdistanz»', 'pub' => 'Öffentliche Ansicht', 'rec' => 'Aufzeichnung (Replay)', 'nav' => 'Navigation (Ziele an eine Navigations-App übergeben)', 'place' => 'Feste Standorte', 'hydro' => 'Pegel & Abfluss (BAFU)', 'pinfo' => 'Personeninfo (Infofenster beim Antippen einer Einsatzkraft)', 'geo' => 'Geodaten-Ebene (Objekte am Gewässer aus OpenStreetMap, zuschaltbar)', 'voice' => 'Funk (Durchsagen und Live-Konferenz)', 'veh' => 'Fahrzeuge (BLE-Beacons)', 'vehp' => 'Personen im Fahrzeug (Zuordnung über die Beacons)', 'call' => 'Direktanruf (Telefonnummer der Einsatzkräfte)', 'docs' => 'Dokumente (Unterlagen im Einsatz, an festen Standorten, für Externe)', 'wtime' => 'Wasserzeit (Überwachung der Zeit im Wasser)', 'sos' => 'Notruf (SOS-Knopf für Einsatzkräfte)', 'dman' => 'Totmann (Rückfrage bei fehlender Bewegung oder Meldung)', 'cc' => 'Einsatzkonzepte (vorbereitete Lagen laden, Vorschlag beim PLS)', 'check' => 'Checklisten (Material und Fahrzeuge, Mängel)', 'sitrep' => 'Lagebild (PDF für die Übergabe an Partner)', 'meteo' => 'Unwetterwarnungen (MeteoSchweiz)']; // Helikopter: eigener Hauptschalter und Schalter je Einsatz (airInc), nicht hier
 // Navigations-Apps (Funktion «nav»): in der Verwaltung einzeln ausschaltbar (nav_off), Standard nav_default, pro Person users.nav_app
 const NAV_APPS = ['google' => 'Google Maps', 'apple' => 'Apple Karten', 'waze' => 'Waze', 'geo' => 'Andere App (nur Android: Auswahl der Karten-Apps)'];
 // Direktanruf (Issue #44): Telefonnummer je Person (users.phone), im Einsatz bei den Einsatzkräften (Funktion «call»). Einstellung phone: show = Nummer anzeigen,
@@ -573,7 +573,7 @@ function navDefault() { $a = navApps(); $d = setting('nav_default', 'google'); r
 const FEATURE_ROUTES = ['incident/doc/ext/save' => 'docs', 'incident/doc/ext/remove' => 'docs', 'incident/mark' => 'res', 'incident/mark/remove' => 'res', 'incident/rescuee/save' => 'res', 'incident/rescuee/locate' => 'res', 'incident/rescuee/rescued' => 'res', 'incident/rescuee/remove' => 'res',
                         'incident/message' => 'msg', 'incident/message/unmark' => 'msg', 'incident/poi' => 'poi', 'incident/poi/remove' => 'poi',
                         'incident/external/save' => 'ext', 'incident/external/remove' => 'ext', 'incident/public' => 'pub', 'incident/record' => 'rec', 'incident/event' => 'area', 'incident/stops' => 'area',
-                        'incident/voice' => 'voice', 'incident/voice/join' => 'voice', 'incident/voice/conf' => 'voice', 'incident/voice/mute' => 'voice', 'incident/voice/channels' => 'voice', 'incident/voice/guest/save' => 'voice', 'incident/voice/guest/remove' => 'voice', 'incident/vehicle/link' => 'veh', 'incident/wtime/start' => 'wtime', 'incident/wtime/stop' => 'wtime', 'incident/wtime/temp' => 'wtime', 'incident/wtime/suit' => 'wtime', 'incident/sos' => 'sos', 'incident/sos/ack' => 'sos',
+                        'incident/voice' => 'voice', 'incident/voice/join' => 'voice', 'incident/voice/conf' => 'voice', 'incident/voice/mute' => 'voice', 'incident/voice/channels' => 'voice', 'incident/voice/guest/save' => 'voice', 'incident/voice/guest/remove' => 'voice', 'incident/vehicle/link' => 'veh', 'incident/wtime/start' => 'wtime', 'incident/dman/ok' => 'dman', 'incident/dman/end' => 'dman', 'incident/wtime/stop' => 'wtime', 'incident/wtime/temp' => 'wtime', 'incident/wtime/suit' => 'wtime', 'incident/sos' => 'sos', 'incident/sos/ack' => 'sos',
                         'incident/concepts' => 'cc', 'incident/concept/load' => 'cc', 'incident/concept/run' => 'cc', 'incident/concept/drop' => 'cc', 'incident/concept/remove' => 'cc', 'incident/concept/dismiss' => 'cc', 'incident/check' => 'check', 'incident/sitrep' => 'sitrep'];
 /* ---------- Fahrzeuge mit BLE-Beacons (Issue #177) ---------- */
 /* ---------- Anonymisierung in Stufen, einstellbar und automatisch (Issue #87) ---------- */
@@ -915,6 +915,7 @@ if ($route === 'public/state') {
 require __DIR__ . '/flow.php'; // Fliessgeschwindigkeit an den Messstationen (Issue #254): Kennlinien, Vorhersage, Abschnitte, Meldungen, flowRoute()
 require __DIR__ . '/docs.php'; // Dokumentenablage (Issue #229): Tabellen, Routen ohne Anmeldung (ext/doc, guest/docs), docRoute()
 require __DIR__ . '/wtime.php'; // Wasserzeit-Überwachung (Issue #241): Tabelle water_time, wtState, wtLoc, wtRoute()
+require __DIR__ . '/dman.php'; // Totmann-Funktion (Issue #242): Tabelle dman, dmState, dmLoc, dmRoute()
 require __DIR__ . '/check.php'; // Checklisten für Material und Fahrzeuge (Issue #248): Tabellen, chkState, chkMine, chkRoute()
 require __DIR__ . '/concepts.php'; // Einsatzkonzepte (Issue #260): Tabellen, ccRoute(), ccCheck/ccState im Polling
 
@@ -1432,6 +1433,7 @@ try { if (!$me['must_change']) mailAuto(); } catch (Throwable $e) { alog('err', 
 flowRoute($route); // Fliessgeschwindigkeit (Issue #254), Routen hydro/flow, hydro/along, hydro/curve*, hydro/reach*
 docRoute($route); // Dokumentenablage (Issue #229), beendet die Anfrage bei eigenen Routen
 wtRoute($route); // Wasserzeit (Issue #241), ebenso
+dmRoute($route); // Totmann (Issue #242), ebenso
 ccRoute($route); // Einsatzkonzepte (Issue #260)
 chkRoute($route); // Checklisten (Issue #248)
 airRoute($route); // Helikopter aus ADS-B-Daten (Issue #73, #107, #130)
@@ -1587,6 +1589,7 @@ switch ($route) {
       $vo['guest_links'] = $vk['guests'] ? array_map(fn($g) => ints($g, ['id', 'ch', 'speak', 'created', 'opened_at']), $s->fetchAll()) : []; } }
   unset($inc['voice_ch'], $inc['voice_anon']);
   $il = incList(); $oth = isset($_GET['oth']) && count($il) > 1 ? array_values(array_map('incOther', array_filter(runningIncidents(), fn($r) => (int)$r['id'] !== $id && in_array((int)$r['id'], array_column($il, 'id'), true)))) : [];
+  [$dm, $dal] = $F['dman'] ? dmState($inc) : [null, []]; unset($inc['dm_chk']); // Totmann (Issue #242)
   [$wt, $wal] = $F['wtime'] ? wtState($inc) : [null, []]; foreach (['wt_temp', 'wt_temp_at', 'wt_temp_by', 'wt_bafu', 'wt_bafu_txt', 'wt_bafu_at'] as $k) unset($inc[$k]); // Wasserzeit (Issue #241)
   $joint = fedJointState($inc, $F, $canRead, $oth); // gemeinsamer Einsatz mit Partnerorganisationen (Issue #60): Lage auf der Karte, gemeinsamer Kanal und Konferenz
   out(['cc' => $F['cc'] ? ccState($inc) : null, 'sos' => sosPub($inc), 'sos_cfg' => feature($inc, 'sos') ? sosCfgPub() : null, 'test_alarm' => testAlarmDue($uid), 'joint' => $joint, 'incident' => $inc, 'incidents' => $il, 'others' => $oth, 'my_inc' => myIncPub(), 'start_plans' => exStartable(), 'kinds' => kindsPub(), 'voice' => $vo, 'pois' => $pois, 'rescuees' => $rescuees, 'externals' => $ext, 'places' => $ipl, 'docs' => docState($inc, $ipl), 'place_cats' => placeCats(), 'place_props' => placeProps(), 'place_near_km' => placeNearKm(), 'stops' => incStops($inc, $ipl), 'geo_kinds' => $F['geo'] ? geoKindsPub() : [], 'ext_templates' => $tpl, 'ext_inc_templates' => $itpl, 'sources' => plsSources($inc, $rescuees),
@@ -1595,7 +1598,7 @@ switch ($route) {
        'groups' => $pg ? $pg['g'] : [], 'marks' => $marks, 'messages' => $msgs, 'msg_marks' => $msgMarks,'me' => part($id) ?: null, 'is_lead' => isLead($id), 'can_manage' => canManage($inc), 'ai' => aiInc($inc), 'can_flow' => $cf, 'can_message' => $F['msg'] && canMessage($inc), 'can_read_messages' => $canRead, 'critical' => critical($inc), 'level' => alarmLvl($inc, $me['exercise_mode']), 'msg_level' => noteLvl($inc, 'msg'), 'end_level' => noteLvl($inc, 'end'), 'alarm' => $alarm, 'absent' => $absent, 'my_abs' => absNow($uid)[$uid] ?? null, 'features' => $F,
        'air' => airAllowed($inc) ? 1 : 0, 'air_inc' => airCfg()['on'] ? (airInc($inc) ? 1 : 0) : null, 'ex_lead' => $xl, 'ex_title' => $inc['plan_id'] && ($xl || planner()) ? (exPlan($inc)['title'] ?? null) : null, 'plan' => $inc['plan_id'] && $inc['kind']['sec'] && ($xp0 = exPlan($inc)) ? ['title' => $xp0['title'], 'doc' => json_decode((string)$xp0['doc'], true) ?: null] : null, // Einsatzplan eines geplanten Sekundäreinsatzes (Issue #164), für alle
  'ex_injects' => $inc['plan_id'] && ($xl || planner()) ? exInjects((int)$inc['plan_id']) : [],
-       'log' => $cf ? array_values(array_filter(logRows($id), fn($l) => $l['kind'] !== 'voice' || $vcm || in_array($l['ch'], $vmids, true))) : null, 'veh' => vehVisible($inc) ? vehState($inc) : null, 'hydro' => $F['hydro'] ? hydroInc($id) : [], 'flow_pred' => $F['hydro'] ? flowIncPred($inc, $F) : null, 'flow_map' => $F['hydro'] ? flowMapInfo() : null, 'flow_area' => flowAreaPub($inc, $F), 'wtime' => $wt, 'checks' => $F['check'] ? chkState($inc) : null, 'alerts' => array_merge($wal, $mal, $hw['alerts'] ?? []), 'hydro_rise' => $hw ? array_diff_key($hw, ['alerts' => 1]) : null, 'meteo' => $F['meteo'] ? meteoState($inc) : null, 'meteo_types' => $F['meteo'] ? meteoTypesOn() : [], 'now' => $now] + mapsFor($inc['kind_id'])); // maps/map_def: Kartenanbieter des Einsatztyps (Issue #106)
+       'log' => $cf ? array_values(array_filter(logRows($id), fn($l) => $l['kind'] !== 'voice' || $vcm || in_array($l['ch'], $vmids, true))) : null, 'veh' => vehVisible($inc) ? vehState($inc) : null, 'hydro' => $F['hydro'] ? hydroInc($id) : [], 'flow_pred' => $F['hydro'] ? flowIncPred($inc, $F) : null, 'flow_map' => $F['hydro'] ? flowMapInfo() : null, 'flow_area' => flowAreaPub($inc, $F), 'wtime' => $wt, 'checks' => $F['check'] ? chkState($inc) : null, 'dman' => $dm, 'alerts' => array_merge($dal, $wal, $mal, $hw['alerts'] ?? []), 'hydro_rise' => $hw ? array_diff_key($hw, ['alerts' => 1]) : null, 'meteo' => $F['meteo'] ? meteoState($inc) : null, 'meteo_types' => $F['meteo'] ? meteoTypesOn() : [], 'now' => $now] + mapsFor($inc['kind_id'])); // maps/map_def: Kartenanbieter des Einsatztyps (Issue #106)
 
  case 'incident/invite/add': // Nachbieten (Issue #90, Einsatzleitung): groups, persons (wenn der Typ das erlaubt) oder all=1; Alarm nur an die neu Aufgebotenen
   $inc = activeIncident(); if (!$inc) fail('Kein aktiver Einsatz'); if (!canManage($inc)) fail('Nur die Einsatzleitung kann nachbieten', 403);
@@ -1670,6 +1673,7 @@ switch ($route) {
   $db->prepare("UPDATE participants SET left_at=?, role_id=NULL WHERE incident_id=? AND user_id=?")->execute([$now, $inc['id'], $uid]);
   if ($p && $p['left_at'] === null && $p['mode'] !== 'declined') logev($inc['id'], $uid, 'leave', 'hat den Einsatz verlassen');
   if ($p) wtClose($inc['id'], $p['id']); // laufende Wasserzeit endet (Issue #241)
+  dmEndAll($inc, $uid); // Totmann (Issue #242)
   sosEndAll($inc, $uid, $uid, ' (Einsatz verlassen)');
   if (!exLead($inc)) voiceKick($inc['id'], 'u' . $uid); // Live-Konferenz (Issue #113): ohne Teilnahme kein Funk (die Übungsleitung bleibt)
   out(['ok' => true]);
@@ -1728,6 +1732,7 @@ switch ($route) {
   if (isset($in['batt']) && feature($inc, 'veh')) vehBatt($in['batt']);
   $vf = $dt >= 4 && empty($in['manual']) && hav((float)$p['lat'], (float)$p['lon'], $la, $lo) / $dt >= VEHICLE_MS; // fährt (auch auf dem Wasser)
   wtLoc($inc, $p, $in, $vf); // Wasserzeit (Issue #241): automatisch erkennen über wd (Abstand zur Gewässerachse)
+  dmLoc($inc, $p, $la, $lo, $in); // Totmann (Issue #242): Anker der Bewegung, mv = Bewegungssensor der nativen App
   $sk = array_key_exists('beacons', $in) || $p['veh_id'] !== null ? vehReport($inc, $p, $la, $lo, isset($in['acc']) ? min(10000, max(0, (float)$in['acc'])) : null, array_key_exists('beacons', $in) ? (is_array($in['beacons']) ? array_slice($in['beacons'], 0, 50) : []) : null, $vf, !empty($in['water'])) : [];
   out(['ok' => true] + ($sk ? ['skip' => (object)$sk] : []));
 
@@ -1934,6 +1939,7 @@ switch ($route) {
   $s = $db->prepare("SELECT name FROM users WHERE id=?"); $s->execute([$t]);
   logev($inc['id'], $uid, 'kick', 'hat ' . ($s->fetch()['name'] ?? '?') . ' aus dem Einsatz entfernt');
   wtClose($inc['id'], $p['id']); // laufende Wasserzeit endet (Issue #241)
+  dmEndAll($inc, (int)$p['user_id']); // Totmann (Issue #242)
   voiceKick($inc['id'], 'u' . $t); // auch aus der Live-Konferenz (Issue #113)
   sosEndAll($inc, $t, $uid, ' (aus dem Einsatz entfernt)');
   out(['ok' => true]);
@@ -2023,6 +2029,7 @@ switch ($route) {
   $db->prepare("UPDATE incidents SET ended_at=? WHERE id=?")->execute([$now, $inc['id']]);
   logev($inc['id'], $uid, 'end', 'hat den Einsatz beendet');
   wtClose($inc['id']); // laufende Wasserzeiten enden mit dem Einsatz (Issue #241)
+  dmEndAll($inc); // Totmann (Issue #242)
   sosEndAll($inc, null, $uid, ' (Einsatzende)'); // Notruf (Issue #240)
   voiceCloseAll($inc['id']); voiceEnd($inc); // Funk (Issue #113): Konferenzräume schliessen, Aufbewahrung der Durchsagen gemäss Einsatztyp
   fedJointEnd($inc); // gemeinsamer Einsatz (Issue #60): beendet die auslösende Organisation, enden die verknüpften Einsätze der Partner mit
@@ -2084,7 +2091,7 @@ switch ($route) {
   if (!$inc) fail('Einsatz nicht gefunden', 404);
   if (!(int)$inc['recorded']) fail('Für diesen Einsatz gibt es keine Aufzeichnung');
   foreach (['track', 'rec_periods', 'air_track', 'vehicle_seen'] as $t) $db->prepare("DELETE FROM $t WHERE incident_id=?")->execute([$inc['id']]);
-  if ($inc['ended_at'] !== null) $db->prepare("UPDATE sos SET lat=NULL, lon=NULL WHERE incident_id=?")->execute([$inc['id']]);
+  if ($inc['ended_at'] !== null) { $db->prepare("UPDATE sos SET lat=NULL, lon=NULL WHERE incident_id=?")->execute([$inc['id']]); $db->prepare("UPDATE dman SET lat=NULL, lon=NULL WHERE incident_id=?")->execute([$inc['id']]); } // Totmann (Issue #242) wie der Notruf
   $db->prepare("UPDATE incidents SET record=0, recorded=0, rp_anon=NULL WHERE id=?")->execute([$inc['id']]); // läuft der Einsatz noch, endet auch die Aufzeichnung
   logev($inc['id'], $uid, 'rec', 'löscht die Aufzeichnung' . ($inc['ended_at'] === null ? ' (Aufzeichnung beendet)' : ''));
   out(['ok' => true]);
@@ -2422,6 +2429,7 @@ switch ($route) {
       $db->prepare("UPDATE participants SET left_at=?, role_id=NULL WHERE incident_id=? AND user_id=?")->execute([$now, $inc['id'], $id]);
       logev($inc['id'], $uid, 'kick', 'hat ' . $u['name'] . ' aus dem Einsatz entfernt (Konto deaktiviert)');
       wtClose($inc['id'], $p['id']); // Wasserzeit (Issue #241)
+      dmEndAll($inc, $id); // Totmann (Issue #242)
     }
     voiceKick($inc['id'], 'u' . $id); // Live-Konferenz (Issue #113)
   }

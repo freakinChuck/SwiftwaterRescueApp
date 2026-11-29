@@ -24,6 +24,7 @@ import 'accounts.dart';
 import 'api.dart';
 import 'beacon.dart';
 import 'monitor.dart';
+import 'motion.dart';
 import 'sys.dart';
 
 const _minGapMs = 5000, _beatMs = 15000, _retryS = 10;
@@ -198,9 +199,12 @@ class Tracker {
         try {
           // Fahrzeuge (Issue #177): Beacons des letzten Scans; water nur, wenn ein Boot in der Nähe ist (sonst lädt die App kein Gewässernetz)
           final bs = await Beacons.forReport(a);
-          final wd = (await accState(a.id)).j['wt_auto'] == true ? await Beacons.waterD(a, p.latitude, p.longitude) : null; // Wasserzeit (Issue #241)
+          final aj = (await accState(a.id)).j;
+          Motion.want(aj['dm_mv'] == true); // Totmann (Issue #242)
+          final mv = aj['dm_mv'] == true && Motion.take() ? 1 : null;
+          final wd = aj['wt_auto'] == true ? await Beacons.waterD(a, p.latitude, p.longitude) : null; // Wasserzeit (Issue #241)
           final r = await a.api.call('incident/location',
-              body: {'lat': p.latitude, 'lon': p.longitude, 'acc': p.accuracy, 'water': await Beacons.water(a, p.latitude, p.longitude), 'manual': 0, 'wd': ?wd, 'beacons': ?bs, if (bs != null) 'batt': ?Beacons.battFor(a)},
+              body: {'lat': p.latitude, 'lon': p.longitude, 'acc': p.accuracy, 'water': await Beacons.water(a, p.latitude, p.longitude), 'manual': 0, 'wd': ?wd, 'mv': ?mv, 'beacons': ?bs, if (bs != null) 'batt': ?Beacons.battFor(a)},
               timeout: const Duration(seconds: 15));
           if (r['shared'] == false) {
             _off.add(key);

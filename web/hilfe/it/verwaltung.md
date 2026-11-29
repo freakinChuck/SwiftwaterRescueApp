@@ -152,6 +152,16 @@ Valori indicativi del tempo in acqua in minuti per **protezione termica** (nessu
 
 Chi viene allertato da una chiamata d'emergenza: **direzione d'intervento e partecipanti nel raggio** (raggio in km), **solo la direzione d'intervento** o **tutti i partecipanti**. Inoltre per quanto tempo va premuto il pulsante (1–5 s), la durata del conto alla rovescia per annullare (0–10 s, 0 = nessuno) e se nella conferenza dal vivo suona un segnale acustico. La funzione stessa si attiva e disattiva per tipo d'intervento sotto **Funzioni**.
 
+### Uomo a terra {#totmann}
+
+La funzione sorveglia i soccorritori in assenza di movimento o di segnalazioni (uso: capitolo «Intervento», «Uomo a terra»). All'inizio la funzione è disattivata per tutti i tipi d'intervento; la attivi per tipo d'intervento sotto **Funzioni**. Impostazioni in tre schede:
+
+- **Chi viene monitorato?** I ruoli speciali e le opzioni d'ingaggio (solo quelle con condivisione della posizione) sorvegliati, e se vale anche per chi si trova in acqua (tempo in acqua in corso). Scegli solo ruoli che si muovono durante l'intervento; altrimenti i posti fissi causerebbero falsi allarmi.
+- **Immobilità e richiesta di conferma:** dopo quanti minuti con meno di quanti metri di movimento compare la richiesta «Tutto bene?», quanto tempo ha la persona per rispondere e quanto dopo fino alla chiamata d'emergenza automatica; se conta il sensore di movimento dell'app.
+- **Nessun contatto:** se e dopo quanti minuti senza posizione la direzione d'intervento riceve l'avviso «Nessun contatto», e con quale urgenza. Non c'è né richiesta né chiamata d'emergenza.
+
+Diritto: «Configurare le funzioni».
+
 ### Lingua {#sprache}
 
 L'app esiste in tedesco, inglese, francese e italiano. Qui imposti l'**impostazione predefinita dell'organizzazione**. Vale per le persone che non hanno scelto una lingua e il cui dispositivo non usa nessuna di queste lingue, nonché per le notifiche push a persone che non hanno mai aperto l'app.
