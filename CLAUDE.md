@@ -84,4 +84,4 @@ Routinearbeit läuft über die Projekt-Agenten in `.claude/agents/` auf einem g�
 - Parallele Einsätze: Der Demo-Modus bleibt bei einem Einsatz; die Überwachung der nativen App meldet Nachrichten und Durchsagen nur für den eigenen (sonst den neusten) Einsatz.
 - Nativ fehlen: Vektorkarten (`vector_map_tiles` braucht flutter_map 7), Gross-Modus des Logs, AI-Chat, AI-Modus «Begleitend», PushToTalk-Framework und CallKit.
 - Gewässerwahl am PLS: nächstgelegener Wasserlauf, nicht korrigierbar. Auswahlschritt wäre sinnvoll.
-- Offen/Ideen: PLS auf Markierung verschieben, Einsatzarchiv-Export, Sperre für entfernte Personen.
+- Offen/Ideen: PLS auf Markierung verschieben, Sperre für entfernte Personen.

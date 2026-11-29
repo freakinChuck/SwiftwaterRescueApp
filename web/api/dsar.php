@@ -180,7 +180,7 @@ function purgeDo($k, $id, $name) {
       $db->prepare("UPDATE ex_plans SET incident_id=NULL WHERE id=?")->execute([$p['id']]);
       $db->prepare("UPDATE ex_injects SET released=NULL, released_by=NULL, rescuee_id=NULL, ext_id=NULL WHERE plan_id=?")->execute([$p['id']]);
       $db->prepare("DELETE FROM ex_signups WHERE plan_id=?")->execute([$p['id']]); }
-    $db->prepare("DELETE FROM incidents WHERE id=?")->execute([$id]);
+    $db->prepare("DELETE FROM incidents WHERE id=?")->execute([$id]); archPurge($id); // gesichertes Einsatzarchiv (Issue #250)
   } elseif ($k === 'user') {
     foreach (['user_uroles', 'push_subs', 'inc_group_members', 'absences', 'avail_rules', 'sessions', 'push_native', 'user_skills', 'ex_signups', 'fb_ans', 'doc_user', 'doc_ack_due', 'doc_view'] as $t) $db->prepare("DELETE FROM $t WHERE user_id=?")->execute([$id]); docSugUser($id);
     foreach ($db->query("SELECT id,leads,invite FROM ex_plans")->fetchAll() as $p) { // aus Übungsleitung und Aufgebot vorbereiteter Übungen entfernen
@@ -243,7 +243,7 @@ function dsarRoute($route) { global $a, $b, $d, $db, $e, $f, $h, $id, $in, $k, $
  case 'dsar/org': need('dsar_org'); $tb = [];
   foreach (DSAR_TABLES as $t => [$l]) { try { $n = (int)$db->query("SELECT COUNT(*) FROM $t")->fetchColumn(); } catch (Throwable $e) { $n = null; } $tb[] = ['t' => $t, 'label' => $l, 'n' => $n]; }
   $f = in_array($in['fmt'] ?? '', ['pdf', 'zip'], true) ? $in['fmt'] : 'pdf'; dsarHist('org', null, $f . (!empty($in['voice']) ? '+voice' : '') . (!empty($in['arch']) ? '+arch' : ''));
-  out(['meta' => dsarMeta(), 'tables' => $tb, 'hidden' => DSAR_HIDE, 'secret' => DSAR_SECRET, 'skipped' => ['ai_cache' => 'Zwischenspeicher der AI-Antworten', 'veh_cand' => 'Zwischenstand des automatischen Fahrzeugverbunds', 'aar_arch_part' => 'gesicherte PDFs, als eigene Dateien', 'fed_nonce' => 'Einmalwerte signierter Anfragen der Partner (nur Minuten gültig)'],
+  out(['meta' => dsarMeta(), 'tables' => $tb, 'hidden' => DSAR_HIDE, 'secret' => DSAR_SECRET, 'skipped' => ['ai_cache' => 'Zwischenspeicher der AI-Antworten', 'veh_cand' => 'Zwischenstand des automatischen Fahrzeugverbunds', 'aar_arch_part' => 'gesicherte PDFs, als eigene Dateien', 'fed_nonce' => 'Einmalwerte signierter Anfragen der Partner (nur Minuten gültig)', 'archive' => 'vor dem Anonymisieren gesicherte Einsatzarchive (Dateien je Einsatz, Export in der Einsatzstatistik)'],
     'people' => array_map(fn($r) => ints($r, ['id', 'active', 'last_login']), $db->query("SELECT id,name,username,active,last_login FROM users WHERE COALESCE(purged,0)=0 ORDER BY name")->fetchAll()),
     'voice' => array_map(fn($r) => ints($r, ['id', 'incident_id']), array_values(array_filter(dsarQ("SELECT id,incident_id,file,mime FROM voice WHERE file IS NOT NULL ORDER BY id"), fn($v) => ($p = voicePath($v)) && is_file($p)))),
     'arch' => array_map(fn($r) => ints($r, ['incident_id', 'pdf_at']), dsarQ("SELECT incident_id,pdf_at,pdf_name FROM aar_arch WHERE pdf_at IS NOT NULL ORDER BY incident_id"))]);
