@@ -45,6 +45,8 @@ extension _IncLayers on _IncPageState {
 
   List<Widget> _layers(BuildContext c) {
     final i = s.inc, out = <Widget>[];
+    // Unwetterwarnungen (Issue #247): Warngebiete zuunterst, ⚠ öffnet die Warnungen des Gebiets
+    out.addAll(meteoLayers(s, (name, ws) => _sheet(name, const [mtSrc], extra: (c) => ws.map((w) => mtRow(s, w)).toList())));
     // feste Standorte
     if (s.vis('place')) {
       final pl = s.places.where((p) => placeShown(s, p) && !s.poiHide.contains('f${p['id']}')).toList();

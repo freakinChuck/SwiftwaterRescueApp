@@ -19,11 +19,11 @@ let baseLayers={},baseKey=null;
 const viewHide=(()=>{let h;try{h=new Set(JSON.parse(localStorage.getItem('sw_view')||'[]'))}catch(e){h=new Set()}
   try{const d=new Set(JSON.parse(localStorage.getItem('sw_viewdef')||'[]'));let ch=0;VIEW_OFF.forEach(k=>{if(!d.has(k)){h.add(k);d.add(k);ch=1}});if(ch){localStorage.setItem('sw_viewdef',JSON.stringify([...d]));localStorage.setItem('sw_view',JSON.stringify([...h]))}}catch(e){VIEW_OFF.forEach(k=>h.add(k))}return h})();
 const vis=k=>k==='mm'?mmVisible():!viewHide.has(k);
-const viewCats=()=>VIEW.filter(v=>v[0]==='air'?!!(st&&st.air):v[0]==='veh'?!!(st&&st.veh):v[0]==='geo'?feat('geo')&&geoKinds().length:(!v[2]||feat(v[2]))); // Fahrzeuge nur, wenn der Server sie liefert (Sichtbarkeit) // Helikopter nur, wenn für diese Person freigegeben
+const viewCats=()=>VIEW.filter(v=>v[0]==='air'?!!(st&&st.air):v[0]==='veh'?!!(st&&st.veh):v[0]==='geo'?feat('geo')&&geoKinds().length:v[0]==='meteo'?mtOn():(!v[2]||feat(v[2]))); // Fahrzeuge nur, wenn der Server sie liefert (Sichtbarkeit) // Helikopter nur, wenn für diese Person freigegeben
 // ohne Einsatz: feste Standorte, Helikopter um die festen Standorte (Issue #130) und persönliche Messstationen (Issue #125), soweit vorhanden
-const homeCats=()=>{const c=VIEW.filter(([k])=>k==='place'?feat('place')&&(st.places||[]).length:k==='air'?!!st.air_home:k==='hydro'?feat('hydro')&&hyMine().length:k==='flow'?feat('hydro')&&!!st.flow_map:k==='geo'?feat('geo')&&geoKinds().length:k==='veh'?!!(st.veh&&st.veh.list.some(v=>v.lat!=null)):false);return c.length?c:null};
+const homeCats=()=>{const c=VIEW.filter(([k])=>k==='place'?feat('place')&&(st.places||[]).length:k==='air'?!!st.air_home:k==='meteo'?!!st.meteo_home:k==='hydro'?feat('hydro')&&hyMine().length:k==='flow'?feat('hydro')&&!!st.flow_map:k==='geo'?feat('geo')&&geoKinds().length:k==='veh'?!!(st.veh&&st.veh.list.some(v=>v.lat!=null)):false);return c.length?c:null};
 function setVis(keys,on){keys.forEach(k=>{if(k==='mm')setMmVisible(on,true);else on?viewHide.delete(k):viewHide.add(k)});try{localStorage.setItem('sw_view',JSON.stringify([...viewHide]))}catch(e){}
-  drawMap();autoFit();airPoll();geoSync();const hs=$('#hydShow');if(hs)hs.checked=vis('hydro');const b=$('#viewBox');if(b)b.querySelectorAll('[data-vk]').forEach(c=>c.checked=vis(c.dataset.vk));const i=$('#airInfo');if(i)i.innerHTML=airInfo()}
+  drawMap();autoFit();airPoll();meteoPoll();geoSync();const hs=$('#hydShow');if(hs)hs.checked=vis('hydro');const b=$('#viewBox');if(b)b.querySelectorAll('[data-vk]').forEach(c=>c.checked=vis(c.dataset.vk));const i=$('#airInfo');if(i)i.innerHTML=airInfo()}
 // im Einsatz gilt die Wahl bis zum Einsatzende (sw_base_<Einsatz>), ohne Einsatz sw_base
 function setBase(k){if(!MAP_PROVIDERS[k]||k===baseKey)return;map.removeLayer(baseLayers[baseKey]);baseKey=k;baseLayers[k].addTo(map);try{localStorage.setItem(baseInc?'sw_base_'+baseInc:'sw_base',k)}catch(e){}}
 // Kartenanbieter (Issue #106): Liste aus incident/state (maps, map_def = Standard des Einsatztyps bzw. ohne Einsatz der globale). Beim ersten Mal in einem Einsatz
@@ -37,7 +37,15 @@ function baseSync(){if(!map)return;const inc=st&&st.incident?st.incident.id:0,ch
   if(k!==baseKey){if(baseKey&&baseLayers[baseKey])map.removeLayer(baseLayers[baseKey]);baseKey=k;baseLayers[k].addTo(map)}
   const b=$('#viewBox');if(ch&&b&&!b.hidden)viewBox(true)}
 function viewBox(on){const b=$('#viewBox');if(!b)return;on=on===undefined?b.hidden:on;b.hidden=!on;$('#bView').setAttribute('aria-expanded',on);if(!on)return;
-  b.innerHTML=viewHtml(baseKey,st&&st.incident?viewCats():st?homeCats():null,vis)+(airOn()?`<div class="mut" id="airInfo" style="margin-top:.5rem;font-size:.8rem">${airInfo()}</div>`:'');viewPlaceCats();viewGeoKinds();viewFlowAll();b.insertAdjacentHTML('beforeend',othView())}
+  b.innerHTML=viewHtml(baseKey,st&&st.incident?viewCats():st?homeCats():null,vis)+(airOn()?`<div class="mut" id="airInfo" style="margin-top:.5rem;font-size:.8rem">${airInfo()}</div>`:'');viewPlaceCats();viewGeoKinds();viewMeteoTypes();viewFlowAll();viewFold();b.insertAdjacentHTML('beforeend',othView())}
+// Gruppen im Fenster «Ansicht» zusammenklappbar (Feedback zu PR #299): Unterlisten standardmässig zu, geöffnete pro Gerät in sw_viewopen.
+// Die Unterlisten werden teils neu aufgebaut (z. B. nach dem Laden der Warnungen), darum steuert eine Klasse vo-<Kategorie> am Fenster die Anzeige (common.css).
+const VIEW_FOLD={place:'vpCats',geo:'vgKinds',meteo:'vmTypes',flow:'vfAll'};
+const viewOpen=(()=>{try{return new Set(JSON.parse(localStorage.getItem('sw_viewopen')||'[]'))}catch(e){return new Set()}})();
+function viewFold(){const b=$('#viewBox');if(!b)return;Object.entries(VIEW_FOLD).forEach(([k,id])=>{const l=b.querySelector(`[data-vk="${k}"]`),o=viewOpen.has(k);b.classList.toggle('vo-'+k,o);
+  if(!l||!$('#'+id))return;l.closest('label').insertAdjacentHTML('beforeend',`<button class="vfold" data-vfold="${k}" aria-expanded="${o}" aria-controls="${id}" aria-label="${o?'Zuklappen':'Aufklappen'}">${o?'▾':'▸'}</button>`)})}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-vfold]');if(!f)return;e.preventDefault();const k=f.dataset.vfold,o=!viewOpen.has(k);o?viewOpen.add(k):viewOpen.delete(k);
+  try{localStorage.setItem('sw_viewopen',JSON.stringify([...viewOpen]))}catch(x){}$('#viewBox').classList.toggle('vo-'+k,o);f.setAttribute('aria-expanded',o);f.setAttribute('aria-label',o?'Zuklappen':'Aufklappen');f.textContent=o?'▾':'▸'});
 // Kategorien fester Standorte im Fenster «Ansicht» unter «Feste Standorte» (nur wenn es welche mit Kategorie gibt)
 // unter «Feste Standorte»: Kategorien (nur wenn es welche gibt) und «Namen auf der Karte» (pcLbl)
 function viewPlaceCats(){const l=$('#viewBox [data-vk="place"]'),old=$('#vpCats');if(old)old.remove();if(!l)return;const cs=placeCatsUsed();if(!cs.length)return;
@@ -52,7 +60,7 @@ function drawNote(){const n=$('#areaNote');if(!n)return;const pick=window.markPi
   if(more){n.setAttribute('role','button');n.setAttribute('aria-expanded',areaOpen);n.tabIndex=0}else{n.removeAttribute('role');n.removeAttribute('aria-expanded');n.removeAttribute('tabindex')}
   n.innerHTML=pick?esc(pick):!more?esc(areaInfo):areaOpen?areaLines.map(l=>`<div class="ln">${esc(l)}</div>`).join('')+'<div class="tg">▴ weniger</div>':`${esc(areaShort)} <span class="tg">▸ Details</span>`;
   n.hidden=!(areaInfo||pick)}
-function drawMap(){const n=$('#areaNote');selfSync();pinfoDraw();drawMsgMarks();drawPois();geoSync();drawRes();drawAir();drawHydro();drawFlow();drawVeh();drawOthers();if(!st||!st.incident){areaIn=null;if(n)n.hidden=true;return}const i=st.incident;['pls','area','pp','rm'].forEach(k=>layers[k]&&map.removeLayer(layers[k]));
+function drawMap(){const n=$('#areaNote');selfSync();pinfoDraw();drawMsgMarks();drawPois();geoSync();drawRes();drawAir();drawHydro();drawMeteo();drawFlow();drawVeh();drawOthers();if(!st||!st.incident){areaIn=null;if(n)n.hidden=true;return}const i=st.incident;['pls','area','pp','rm'].forEach(k=>layers[k]&&map.removeLayer(layers[k]));
   layers.pls=L.layerGroup(plsList().map(p=>navOn(L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:`<div class="pls${p.on?'':' off'}"></div>`,iconSize:[22,22],iconAnchor:[11,11]})}).bindTooltip(esc(p.label+' · '+fmtDT(p.at))),p.lat,p.lon,p.label)));if(vis('pls'))layers.pls.addTo(map);
   try{layers.area=drawArea(i);if(layers.area&&vis('area'))layers.area.addTo(map)}catch(e){console.error('Suchgebiet',e);areaEta=null;areaInfo='Fehler Suchgebiet: '+e.message;areaLines=[areaInfo];areaShort=''}drawNote();checkArea();
   // Einsatzelemente gruppieren, wenn sie im Bild < 40 px auseinanderliegen

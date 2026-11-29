@@ -132,7 +132,7 @@ Vorbereitete Übungen, geplante Sekundäreinsätze und freie Ereignisse mit ihre
 
 ### Funktionen {#funktionen}
 
-Je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen, Externe, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, feste Standorte, Pegel & Abfluss, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge. Ausgeschaltete Funktionen verschwinden sofort aus der Einsatz-App, auch im laufenden Einsatz; die bisherigen Daten bleiben erhalten.
+Je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen, Externe, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, feste Standorte, Pegel & Abfluss, Unwetterwarnungen, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge. Ausgeschaltete Funktionen verschwinden sofort aus der Einsatz-App, auch im laufenden Einsatz; die bisherigen Daten bleiben erhalten.
 
 ![Funktionen je Einsatztyp](img/admin-funktionen.jpg)
 
@@ -205,6 +205,19 @@ Umkreis und Anzahl der Messstationen beim PLS, Seen ja oder nein, Datenquellen m
 - «Neu zeichnen»: oberes und unteres Ende am Gewässer antippen. Die Punkte werden auf die Flussvermessung gesetzt (höchstens 1.5 km daneben); angrenzende Abschnitte werden gekürzt bzw. verlängert, die Strecke bleibt lückenlos.
 - «+ Abschnitt»: Anfang und Ende antippen; überdeckte Abschnitte werden gekürzt oder geteilt.
 - Escape bricht das Antippen ab bzw. schliesst die Karte. Alles gilt sofort.
+
+### Unwetterwarnungen {#unwetter}
+
+Amtliche Unwetterwarnungen von MeteoSchweiz (über MeteoAlarm), Recht «Karte und Daten». Einstellbar sind:
+
+- **Gefahrentypen**: Gewitter, Regen, Hochwasser, Regen und Hochwasser und Wind sind vorgewählt; Schnee und Glätte, Nebel, Hitze, Kälte, Waldbrand und Lawinen sind aus.
+- **Ab Gefahrenstufe**: 2 (mässig) bis 5 (sehr gross).
+- **Auch ohne Einsatz**: Die Warnungen erscheinen auch dann auf der Karte, wenn kein Einsatz läuft.
+- **Meldungen**: Eine neue oder höhere Warnung für einen Einsatz erscheint im Einsatzlog und als Hinweis; bei eingeschaltetem Häkchen erhalten die aktiven Teilnehmenden zusätzlich einen Push.
+- **Umkreis** (0 bis 30 km): Warngebiete in diesem Abstand um den PLS und die Einsatzkräfte zählen ebenfalls als betroffen (zum Beispiel für das Einzugsgebiet oberhalb).
+- **Datenquelle** mit Lizenz, Link «Bedingungen für die Weitergabe» und **Testen**; darunter Stand des letzten Abrufs und **Jetzt abrufen**. Die Warnungen werden höchstens alle 10 Minuten abgerufen.
+
+Ob die Funktion für einen Einsatztyp gilt, steht unter «Funktionen».
 
 ### Feste Standorte {#standorte}
 

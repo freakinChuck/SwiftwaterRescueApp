@@ -14,7 +14,7 @@ extension _IncBar on _IncPageState {
               // ohne Einsatz (homeCats): feste Standorte, persönliche Messstationen und Geodaten-Ebene (Issue #182)
               final cats = s.inc != null
                   ? s.viewCats()
-                  : s.viewCats().where((v) => (v.$1 == 'place' && s.places.isNotEmpty) || (v.$1 == 'hydro' && s.hyMine.isNotEmpty) || (v.$1 == 'flow' && s.flowMapInfo != null) || v.$1 == 'geo' || (v.$1 == 'veh' && vehList(s).any((x) => llOf(x) != null))).toList();
+                  : s.viewCats().where((v) => (v.$1 == 'place' && s.places.isNotEmpty) || (v.$1 == 'hydro' && s.hyMine.isNotEmpty) || (v.$1 == 'flow' && s.flowMapInfo != null) || v.$1 == 'geo' || v.$1 == 'meteo' || (v.$1 == 'veh' && vehList(s).any((x) => llOf(x) != null))).toList();
               return SafeArea(
                   child: ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * .75),
@@ -28,12 +28,33 @@ extension _IncBar on _IncPageState {
                         if (cats.isNotEmpty) ...[
                           const Divider(),
                           Text('Auf der Karte', style: Theme.of(c).textTheme.titleSmall),
-                          for (final v in cats) ...[
-                            CheckboxListTile(dense: true, value: s.vis(v.$1), onChanged: (x) => s.setVis([v.$1], x == true), title: Text(v.$2)),
-                            if (v.$1 == 'place') ..._viewPlaceCats(),
-                            if (v.$1 == 'geo') ..._viewGeoKinds(),
-                            if (v.$1 == 'flow' && s.flowMapInfo != null) ..._viewFlowAll(),
-                          ],
+                          for (final v in cats) ...() {
+                            // Unterliste der Gruppe, zusammenklappbar (standardmässig zu, s.viewOpen)
+                            final sub = v.$1 == 'place'
+                                ? _viewPlaceCats()
+                                : v.$1 == 'geo'
+                                    ? _viewGeoKinds()
+                                    : v.$1 == 'meteo'
+                                        ? _viewMeteoTypes()
+                                        : v.$1 == 'flow' && s.flowMapInfo != null
+                                            ? _viewFlowAll()
+                                            : <Widget>[];
+                            final open = s.viewOpen.contains(v.$1);
+                            final tile = CheckboxListTile(dense: true, value: s.vis(v.$1), onChanged: (x) => s.setVis([v.$1], x == true), title: Text(v.$2));
+                            return [
+                              if (sub.isEmpty)
+                                tile
+                              else
+                                Row(children: [
+                                  Expanded(child: tile),
+                                  IconButton(
+                                      tooltip: open ? 'Zuklappen' : 'Aufklappen',
+                                      icon: Icon(open ? Icons.expand_less : Icons.expand_more),
+                                      onPressed: () => s.toggleViewOpen(v.$1)),
+                                ]),
+                              if (open) ...sub,
+                            ];
+                          }(),
                           if (cats.length > 1)
                             Wrap(spacing: 8, children: [
                               OutlinedButton(onPressed: () => s.setVis(cats.map((v) => v.$1), true), child: const Text('Alle einblenden')),
@@ -83,6 +104,24 @@ extension _IncBar on _IncPageState {
         for (final k in s.geoKinds)
           sub(CheckboxListTile(dense: true, value: !s.geoOff.contains(js(k['k'])), onChanged: (x) => s.setGeoOff(js(k['k']), x != true), title: Text('${js(k['icon'])} ${js(k['name'])}'.trim()))),
       sub(Mut(geo.info(mc.camera), size: 12)),
+    ];
+  }
+
+  /// unter «Unwetterwarnungen»: je eingeschalteten Gefahrentyp ein Häkchen mit der Anzahl aktueller Warnungen, auch ohne Warnung schaltbar (viewMeteoTypes)
+  List<Widget> _viewMeteoTypes() {
+    Widget sub(Widget w) => Padding(padding: const EdgeInsets.only(left: 24), child: w);
+    final ws = s.vis('meteo') && s.mtData != null ? jl(s.mtData!['warn']) : null;
+    return [
+      for (final t in (s.st?['meteo_types'] as List? ?? const []))
+        if (t is List && t.length == 2)
+          sub(CheckboxListTile(
+              dense: true,
+              value: !s.mtOff.contains('${t[0]}'),
+              onChanged: (x) {
+                s.setMtOff('${t[0]}', x != true);
+                if (x == true && !s.vis('meteo')) s.setVis(['meteo'], true);
+              },
+              title: Text('${t[1]}${ws != null ? ' (${ws.where((w) => js(w['type']) == '${t[0]}').length})' : ''}'))),
     ];
   }
 

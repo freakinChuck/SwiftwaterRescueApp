@@ -69,6 +69,7 @@ $('#joinBan').onclick=joinOpen;const an=$('#areaNote');an.onclick=()=>{if(an.cla
   // Grundkarte: Auswahl im Fenster «Ansicht» (setBase); Anbieter vom Server (Issue #106), ohne Einsatz gemerkt in sw_base, im Einsatz je Einsatz (baseSync)
   mapsSet(me.maps,me.map_def);baseLayers={};baseKey=null;baseInc=null;baseSync();
   // Nachrichten-Markierungen als eigene, ausblendbare Ebene (Fenster «Ansicht» oder Häkchen im Nachrichten-Fenster, pro Gerät gemerkt)
+  mtLayer=L.layerGroup().addTo(map);mtKey=''; // Unwetterwarnungen (Issue #247), unter allen anderen Ebenen
   msgLayer=L.layerGroup();msgLayerKey='';if(mmVisible())msgLayer.addTo(map);poiLayer=L.layerGroup().addTo(map);poiKey='';resLayer=L.layerGroup().addTo(map);resKey='';
   airLayer=L.layerGroup().addTo(map);airLayer._air=new Map();airData=null;map.on('rotate',()=>airRot(map,airLayer)); // Helikopter (Issue #73)
   hyLayer=L.layerGroup().addTo(map);hyLayerKey='';flLayer=L.layerGroup().addTo(map);flKey=''; // Fliessgeschwindigkeit je Abschnitt (Issue #254)

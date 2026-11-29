@@ -53,6 +53,10 @@ body.jb #followChip{top:calc(7.6rem + env(safe-area-inset-top))}
 .mhead{padding:.1rem 0 .2rem}.mhead .mt{font-size:1.05rem;line-height:1.35;overflow-wrap:anywhere}
 .mkv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.15rem .7rem;margin:.4rem 0;font-size:.86rem}.mkv dt{color:var(--mut)}.mkv dd{margin:0;overflow-wrap:anywhere}
 .mchips{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}.mchip{font-size:.78rem;border:1px solid var(--line);border-radius:999px;padding:.05rem .5rem;white-space:nowrap}.mchip.rec{border-color:#e05cb0;color:#f39ad0}.mchip.pub{border-color:var(--ex);color:#8cc4f2}
+/* Unwetterwarnungen (Issue #247): Stufen 2–5 in den Farben von MeteoSchweiz */
+.mchip.mtc{font-weight:600;color:#111;border-color:transparent}.mtc.g2,.mtl.g2,.mtk.g2{background:#e6b800}.mtc.g3,.mtl.g3,.mtk.g3{background:#f08a00}.mtc.g4,.mtl.g4,.mtk.g4{background:#d0021b;color:#fff}.mtc.g5,.mtl.g5,.mtk.g5{background:#7a0010;color:#fff}
+.mtk{width:22px;height:22px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-size:12px;color:#111;box-shadow:0 1px 4px #0008}
+.mtli{display:flex;gap:.5rem;align-items:flex-start;margin:.35rem 0}.mtl{min-width:1.4rem;height:1.4rem;border-radius:4px;display:grid;place-items:center;font-weight:700;color:#111}.mtds{font-size:.8rem;margin-top:.2rem}.mtpop .mtli{color:#222}
 .mtabs{position:sticky;top:-.8rem;z-index:2;display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none;background:var(--panel);margin:.5rem -.8rem .2rem;padding:.45rem .8rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.mtabs::-webkit-scrollbar{display:none}
 .mtabs button{flex:0 0 auto;padding:.4rem .8rem;border-radius:999px;font-size:.9rem;background:none;display:inline-flex;align-items:center;gap:.35rem}.mtabs button[aria-selected=true]{background:var(--ex);border-color:var(--ex);color:#fff;font-weight:600}.mtabs .cnt{position:static;margin:0}
 .mtab[hidden]{display:none}.mcard{border:1px solid var(--line);border-radius:8px;padding:.6rem .7rem;margin:.6rem 0;background:#0c1c2566}.mcard h4{margin:0 0 .35rem;font-size:.95rem}.mcard.dng{border-color:#ff4d2e88}.mcard>.mut+.mut{margin-top:.3rem}
@@ -225,6 +229,7 @@ body.fc #wtSelf{top:calc(6.9rem + env(safe-area-inset-top))}body.jb #wtSelf{top:
 <script src="einsatz/basis.js?v=0"></script>
 <script src="einsatz/haupt.js?v=0"></script>
 <script src="einsatz/lage.js?v=0"></script>
+<script src="einsatz/meteo.js?v=0"></script><!-- Unwetterwarnungen (Issue #247) -->
 <script src="einsatz/karte.js?v=0"></script>
 <script src="einsatz/menue.js?v=0"></script>
 <script src="einsatz/aufgebot.js?v=0"></script>

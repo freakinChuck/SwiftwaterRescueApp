@@ -35,6 +35,7 @@ import 'voice.dart';
 
 part 'store_alarm.dart';
 part 'store_hydro.dart';
+part 'store_meteo.dart';
 part 'store_pos.dart';
 
 /// Kategorien auf der Karte (VIEW in common.js): Schlüssel, Bezeichnung, Funktion
@@ -53,6 +54,7 @@ const viewCatsAll = [
   ('veh', 'Fahrzeuge', 'veh'),
   ('hydro', 'Messstationen', 'hydro'),
   ('flow', 'Fliessgeschwindigkeit je Abschnitt', 'hydro'), // Issue #254
+  ('meteo', 'Unwetterwarnungen (MeteoSchweiz)', 'meteo'), // Issue #247
   ('geo', 'Geodaten (OpenStreetMap)', 'geo'), // Issue #182, zuerst ausgeblendet
 ];
 
@@ -329,6 +331,10 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   int _hyAt = 0;
   String _hyKey = '';
   bool _hyBusy = false;
+  J? mtData; // Unwetterwarnungen (Issue #247, store_meteo.dart): Antwort der Route meteo
+  int _mtAt = 0;
+  bool _mtBusy = false;
+  String _mtMode = '';
   bool flAll = false;
   List<J> flMap = [];
   String? _flMapV;
@@ -389,10 +395,26 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   List<(String, String, String)> viewCats() =>
-      viewCatsAll.where((v) => v.$1 == 'air' ? jb(st?['air']) : v.$1 == 'geo' ? feat('geo') && geoKinds.isNotEmpty : v.$1 == 'veh' ? (st?['veh'] is Map) : (v.$3.isEmpty || feat(v.$3))).toList(); // Fahrzeuge nur, wenn der Server sie liefert (Issue #177)
+      viewCatsAll.where((v) => v.$1 == 'air' ? jb(st?['air']) : v.$1 == 'geo' ? feat('geo') && geoKinds.isNotEmpty : v.$1 == 'veh' ? (st?['veh'] is Map) : v.$1 == 'meteo' ? mtOn : (v.$3.isEmpty || feat(v.$3))).toList(); // Fahrzeuge nur, wenn der Server sie liefert (Issue #177)
 
   /// Objektarten der Geodaten-Ebene, die die Verwaltung anbietet (Issue #182)
   List<J> get geoKinds => jl(st?['geo_kinds']).where((k) => jb(k['live'])).toList();
+
+  /// aufgeklappte Gruppen im Fenster «Ansicht», pro Gerät (view_open; Unterlisten standardmässig zu, viewFold im Web)
+  Set<String> viewOpen = {};
+  void toggleViewOpen(String k) {
+    viewOpen.contains(k) ? viewOpen.remove(k) : viewOpen.add(k);
+    _sp?.setStringList('view_open', viewOpen.toList());
+    notifyListeners();
+  }
+
+  /// ausgeblendete Gefahrentypen der Unwetterwarnungen, pro Gerät (mt_off; nur Kartenebene)
+  Set<String> mtOff = {};
+  void setMtOff(String k, bool off) {
+    off ? mtOff.add(k) : mtOff.remove(k);
+    _sp?.setStringList('mt_off', mtOff.toList());
+    notifyListeners();
+  }
 
   /// ausgeblendete Objektarten der Geodaten-Ebene, pro Gerät (geo_off)
   Set<String> geoOff = {};
@@ -502,6 +524,8 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
       p.setBool('v_def_geo', true);
     }
     geoOff = (p.getStringList('geo_off') ?? []).toSet();
+    mtOff = (p.getStringList('mt_off') ?? []).toSet();
+    viewOpen = (p.getStringList('view_open') ?? []).toSet();
     flAll = p.getBool('fl_all') ?? false;
     final b = p.getString('v_base');
     base = _hasMap(b) ? b! : defaultBase;
@@ -514,6 +538,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
     }
     _sp?.setStringList('v_hide', viewHide.toList());
     notifyListeners();
+    if (keys.contains('meteo')) unawaited(meteoPoll()); // Unwetterwarnungen erst laden, wenn eingeblendet (Issue #247)
   }
 
   /// Im Einsatz gilt die Wahl bis zum Einsatzende (`v_base_<Konto>_<Einsatz>`), ohne Einsatz `v_base`
@@ -665,6 +690,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
       selfLeft = false;
       _baseSync();
       hyPoll();
+      unawaited(meteoPoll());
       unawaited(flMapSync());
       _poiHideLoad();
       _calcArea();
