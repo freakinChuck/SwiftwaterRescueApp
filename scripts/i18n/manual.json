@@ -699,7 +699,13 @@
 "Faktor zwischen 0 und 2": "Factor between 0 and 2",
 "Zusatzmarge zwischen 0 und 100 %": "Additional margin between 0 and 100 %",
 "Diesen Abschnitt mit «Neu zeichnen» zeichnen, um ihn zu teilen (zu wenige Punkte)": "Draw this section with «Redraw» to split it (too few points)",
-"Standardfaktoren der Abschnitte gespeichert": "Default section factors saved"
+"Standardfaktoren der Abschnitte gespeichert": "Default section factors saved",
+"Wird gestartet": "Starting",
+"Alarm wird ausgelöst": "Alarm being triggered",
+"Wird gestartet … {0} s": "Starting … {0} s",
+"Alarm wird ausgelöst … {0} s": "Alarm being triggered … {0} s",
+"Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt": "Handover to background request failed, sending directly",
+"Nicht erlaubt": "Not allowed"
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -1401,7 +1407,13 @@
 "Faktor zwischen 0 und 2": "Facteur entre 0 et 2",
 "Zusatzmarge zwischen 0 und 100 %": "Marge supplémentaire entre 0 et 100 %",
 "Diesen Abschnitt mit «Neu zeichnen» zeichnen, um ihn zu teilen (zu wenige Punkte)": "Dessiner ce tronçon avec «Redessiner» pour le diviser (trop peu de points)",
-"Standardfaktoren der Abschnitte gespeichert": "Facteurs par défaut des tronçons enregistrés"
+"Standardfaktoren der Abschnitte gespeichert": "Facteurs par défaut des tronçons enregistrés",
+"Wird gestartet": "Démarrage en cours",
+"Alarm wird ausgelöst": "Alarme en cours de déclenchement",
+"Wird gestartet … {0} s": "Démarrage en cours … {0} s",
+"Alarm wird ausgelöst … {0} s": "Alarme en cours de déclenchement … {0} s",
+"Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt": "Transmission à la requête en arrière-plan échouée, envoi direct",
+"Nicht erlaubt": "Non autorisé"
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -2103,6 +2115,12 @@
 "Faktor zwischen 0 und 2": "Fattore tra 0 e 2",
 "Zusatzmarge zwischen 0 und 100 %": "Margine aggiuntivo tra 0 e 100 %",
 "Diesen Abschnitt mit «Neu zeichnen» zeichnen, um ihn zu teilen (zu wenige Punkte)": "Disegnare questo tratto con «Ridisegna» per dividerlo (punti insufficienti)",
-"Standardfaktoren der Abschnitte gespeichert": "Fattori standard dei tratti salvati"
+"Standardfaktoren der Abschnitte gespeichert": "Fattori standard dei tratti salvati",
+"Wird gestartet": "Avvio in corso",
+"Alarm wird ausgelöst": "Allarme in corso di attivazione",
+"Wird gestartet … {0} s": "Avvio in corso … {0} s",
+"Alarm wird ausgelöst … {0} s": "Allarme in corso di attivazione … {0} s",
+"Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt": "Passaggio alla richiesta in background non riuscito, invio diretto",
+"Nicht erlaubt": "Non consentito"
 }
 }

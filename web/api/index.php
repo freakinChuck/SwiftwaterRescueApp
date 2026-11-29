@@ -57,7 +57,8 @@ function netCheck($url, $hostOnly = false) { $p = $hostOnly ? ['host' => $url, '
 function out($d, $c = 200) { if ($c < 400 && isset(APPLOG_ROUTES[$GLOBALS['route'] ?? ''])) alogRoute($d); // Ereignis fürs Applikationslog (Issue #139)
   http_response_code($c); echo json_encode($d, JSON_UNESCAPED_UNICODE);
   if (!empty($GLOBALS['pushQ']) || !empty($GLOBALS['AFTER'])) { // Web-Push erst nach der Antwort senden (Issue #67), damit z. B. «Alarm auslösen» nicht auf die Push-Dienste wartet
-    ignore_user_abort(true); if (function_exists('fastcgi_finish_request')) fastcgi_finish_request(); elseif (function_exists('litespeed_finish_request')) litespeed_finish_request(); else flush(); // cyon läuft mit LiteSpeed
+    ignore_user_abort(true); if (function_exists('fastcgi_finish_request')) fastcgi_finish_request(); elseif (function_exists('litespeed_finish_request')) litespeed_finish_request(); // cyon läuft mit LiteSpeed
+    else { try { if (!empty($GLOBALS['pushQ'])) pushBg(); } catch (Throwable $e) {} flush(); } // IIS (php-cgi): Pushes an eine Hintergrundanfrage übergeben (pushBg in push.php)
     try { if (!empty($GLOBALS['pushQ'])) pushFlush(); } catch (Throwable $e) { alog('err', 'push', 'Senden fehlgeschlagen: ' . $e->getMessage(), ['file' => basename($e->getFile()), 'line' => $e->getLine()]); }
     // Nachlauf (after): Arbeiten, auf die niemand warten soll, z. B. Pegel und Abfluss beim BAFU abfragen (Issue #125)
     foreach ($GLOBALS['AFTER'] ?? [] as $f) { try { set_time_limit(60); $f(); } catch (Throwable $e) { alog('err', 'api', 'Nachlauf fehlgeschlagen: ' . $e->getMessage(), ['file' => basename($e->getFile()), 'line' => $e->getLine()]); } } }
@@ -953,6 +954,8 @@ if (!$me && $tok !== '') { $st = $db->prepare("SELECT $ucols, s.id sid, s.last_s
     unset($me['sid'], $me['last_seen'], $me['app_ver']); } }
 // signierte Anfrage eines Partnerservers (fed/*): ohne Konto, nur die Routen in fedServe
 if (!$me && strncmp($route, 'fed/', 4) === 0 && !empty($_SERVER['HTTP_X_FED_KEY'])) { $FED = fedAuth(); $me = ['id' => 0, 'username' => '', 'name' => 'System', 'photo' => null, 'exercise_mode' => 0, 'must_change' => 0, 'pw_weak' => 0, 'coord_sys' => null, 'speed_unit' => null, 'nav_app' => null, 'place_view' => null, 'ai_modes' => null, 'hydro' => null, 'beacon' => 0, 'phone' => null]; }
+// Pushes einer anderen Anfrage senden (IIS ohne fastcgi_finish_request, pushBg in push.php): ohne Konto, mit Signatur; erst hier, weil pushFlush Konstanten von oben braucht (LANGS)
+if (!$me && $route === 'push/bg') pushBgRun($in);
 if (!$me) fail('Nicht angemeldet', 401);
 if ($uid0 = (int)($me['id'] ?? 0)) { $hl = (string)($_SERVER['HTTP_X_LANG'] ?? ''); if (langOk($hl) && $hl !== (string)($me['lang_ui'] ?? '')) $db->prepare("UPDATE users SET lang_ui=? WHERE id=?")->execute([$hl, $uid0]); } // angezeigte Sprache für Push (Issue #66)
 unset($me['lang_ui']);

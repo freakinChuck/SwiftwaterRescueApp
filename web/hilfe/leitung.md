@@ -30,6 +30,8 @@ Im Formular:
 
 Bei einem Folgeeinsatz (Sekundäreinsatz) wählst du den Einsatz, auf den er sich bezieht, und übernimmst auf Wunsch PLS, Fliessgeschwindigkeit und vermisste Rettlinge.
 
+Nach **Alarm auslösen** bzw. **Starten** zählt der Knopf die Sekunden, bis der Einsatz läuft (zum Beispiel «Alarm wird ausgelöst … 3 s»). Das kann einige Sekunden dauern, vor allem wenn auch Partnerorganisationen aufgeboten werden. Nicht nochmals tippen; danach öffnet sich der neue Einsatz.
+
 Läuft schon ein Einsatz, findest du im Register «Einsatz» die Karte **Weiteren Einsatz starten**.
 
 ## PLS setzen {#pls}

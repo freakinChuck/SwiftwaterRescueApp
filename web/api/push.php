@@ -26,6 +26,33 @@ function pushEncrypt($payload, $p256dh, $auth) { // RFC 8291: ein Datensatz, aes
   return $salt . pack('N', 4096) . chr(65) . $ep . $ct . $tag; }
 // Benachrichtigung für Personen vormerken; gesendet wird in out() nach der Antwort. $msg: t (Titel), b (Text), tag (wie die Quittierschlüssel der App), crit
 function pushTo($userIds, $msg) { global $pushQ; if ((!pushOk() && !fcmOk()) || !$userIds) return; foreach (array_unique(array_map('intval', $userIds)) as $u) $pushQ[] = [$u, $msg]; }
+// Ohne fastcgi_finish_request/litespeed_finish_request (IIS mit php-cgi) kann out() die Antwort nicht vor dem Senden beenden; z. B. «Alarm auslösen»
+// wartete dann auf alle Push-Dienste. pushBg() übergibt die Warteschlange deshalb einer zweiten Anfrage an den eigenen Server (Route push/bg, pushBgRun,
+// signiert mit settings.bg_key) und wartet höchstens PUSH_BG_MS: Die zweite Anfrage sendet weiter, auch wenn niemand mehr auf sie wartet (ignore_user_abort).
+// Verbunden wird immer mit der eigenen Adresse (SERVER_ADDR, unter IIS LOCAL_ADDR), auch bei einem fremden Host-Header (dann scheitert TLS bzw. IIS kennt die Site nicht).
+// Scheitert die Übergabe, sendet out() wie bisher selbst. config.php 'push_bg' => false schaltet die Übergabe aus.
+const PUSH_BG_MS = 700;
+function bgKey() { $k = setting('bg_key', ''); if (strlen($k) < 32) { $k = bin2hex(random_bytes(32)); setSetting('bg_key', $k); } return $k; }
+function pushBg() { global $pushQ, $cfg; if (!$pushQ || ($cfg['push_bg'] ?? true) === false || !function_exists('curl_init')) return false;
+  $ip = (string)($_SERVER['SERVER_ADDR'] ?? $_SERVER['LOCAL_ADDR'] ?? '127.0.0.1'); $port = (int)($_SERVER['SERVER_PORT'] ?? 0); $host = strtolower((string)preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+  if (!filter_var($ip, FILTER_VALIDATE_IP) || !$port || !preg_match('/^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)$/', $host)) return false;
+  $tls = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
+  $q = json_encode($pushQ, JSON_UNESCAPED_UNICODE); $t = time(); $body = json_encode(['t' => $t, 'q' => $q, 'sig' => hash_hmac('sha256', $t . '.' . $q, bgKey())]);
+  $url = ($tls ? 'https' : 'http') . '://' . $host . ':' . $port . ($_SERVER['SCRIPT_NAME'] ?? '/api/index.php') . '?r=push/bg';
+  $h = curl_init($url);
+  curl_setopt_array($h, CURL_CA + [CURLOPT_RESOLVE => [trim($host, '[]') . ':' . $port . ':' . (str_contains($ip, ':') ? '[' . $ip . ']' : $ip)], CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body,
+    CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_CONNECTTIMEOUT_MS => 500, CURLOPT_TIMEOUT_MS => PUSH_BG_MS, CURLOPT_NOSIGNAL => true]);
+  $r = curl_exec($h); $e = curl_errno($h); $c = (int)curl_getinfo($h, CURLINFO_HTTP_CODE); $sent = curl_getinfo($h, CURLINFO_SIZE_UPLOAD) >= strlen($body);
+  // übergeben: Anfrage ganz gesendet und Zeit abgelaufen (die zweite Anfrage sendet noch) oder schon fertig
+  $ok = ($e === CURLE_OPERATION_TIMEDOUT && $sent) || ($c === 200 && (json_decode((string)$r, true)['ok'] ?? 0));
+  if (!$ok) { alog('warn', 'push', 'Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt', ['http' => $c ?: null, 'curl' => $e ?: null]); return false; }
+  $pushQ = []; return true; }
+// Route push/bg (vor der Anmeldung, nur mit gültiger Signatur): sendet die Warteschlange einer anderen Anfrage
+function pushBgRun($in) { global $pushQ, $now; ignore_user_abort(true); set_time_limit(120);
+  $t = (int)($in['t'] ?? 0); $q = (string)($in['q'] ?? '');
+  if (abs($now - $t) > 60 || !hash_equals(hash_hmac('sha256', $t . '.' . $q, bgKey()), (string)($in['sig'] ?? ''))) fail('Nicht erlaubt', 403);
+  $pushQ = array_values(array_filter((array)json_decode($q, true), fn($x) => is_array($x) && count($x) === 2 && is_int($x[0]) && is_array($x[1])));
+  pushFlush(); out(['ok' => 1]); }
 // Push in der Sprache der Person (Issue #66): t/b übersetzt, up = Titel gross schreiben
 function pushLang($q, $ids) { global $db; $in = implode(',', array_fill(0, count($ids), '?')); $dl = langDefault(); $ul = [];
   try { $s = $db->prepare("SELECT id, lang, lang_ui FROM users WHERE id IN ($in)"); $s->execute($ids); foreach ($s->fetchAll() as $r) $ul[(int)$r['id']] = langOk($r['lang']) ? $r['lang'] : (langOk($r['lang_ui']) ? $r['lang_ui'] : $dl); } catch (Throwable $e) {}

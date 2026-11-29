@@ -11,6 +11,9 @@ return [
   // der App (Firebase-Konsole → Projekteinstellungen → Dienstkonten → Neuen privaten Schlüssel generieren). Datei ausserhalb des Webroots oder in api/data/ ablegen, nie committen.
   // Ohne diesen Eintrag erhalten die Apps keinen Push und überwachen den Server nur per Polling.
   // 'fcm' => __DIR__ . '/data/firebase-service-account.json',
+  // Optional: Unter IIS (php-cgi) sendet eine zweite Anfrage an den eigenen Server die Pushes, damit z. B. «Alarm auslösen» nicht auf die Push-Dienste wartet.
+  // Erreicht der Server sich selbst nicht, sendet er wie früher direkt (Hinweis im Applikationslog). false schaltet die Übergabe ganz aus.
+  // 'push_bg' => false,
   // Optional (Issue #274): Der Server ruft nur öffentliche Adressen ab. Dienste im internen Netz (eigener AI-Server wie Ollama, LiveKit, PostGIS-API,
   // Partnerorganisation, Postfach) hier freigeben: Hosts bzw. IP-Adressen genau so, wie sie in der Verwaltung eingetragen sind.
   // 'net_allow' => ['ollama.intern', '10.0.0.5'],

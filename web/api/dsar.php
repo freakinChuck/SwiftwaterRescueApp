@@ -6,7 +6,7 @@
 // PDF und ZIP entstehen im Browser (wie das After Action Review). Nie dabei: Passwörter, Schlüssel und Zugangstoken (DSAR_HIDE, DSAR_SECRET).
 // Jeder Auszug steht im Verlauf (Einstellung dsar_hist, höchstens DSAR_HIST) und im Applikationslog, ohne Inhalte.
 const DSAR_HIST = 200;
-const DSAR_SECRET = ['ai_key', 'mail_in_key', 'mail_in_pass', 'pgapi_key', 'postgis_pass', 'vapid', 'voice_lk_secret', 'voice_tr_key']; // Einstellungen: Wert wird nie ausgegeben
+const DSAR_SECRET = ['ai_key', 'bg_key', 'mail_in_key', 'mail_in_pass', 'pgapi_key', 'postgis_pass', 'vapid', 'voice_lk_secret', 'voice_tr_key']; // Einstellungen: Wert wird nie ausgegeben
 const DSAR_HIDE = ['users' => ['pass_hash', 'token', 'totp_secret', 'totp_new', 'totp_rec'], 'sessions' => ['token'], 'push_subs' => ['endpoint', 'p256dh', 'auth'], 'push_native' => ['token'], 'voice_guests' => ['token'], 'incidents' => ['public_token'], 'ex_plans' => ['public_token'], 'fed_partners' => ['secret'], 'doc_ext' => ['token']];
 // Tabellen des Datenexports: Tabelle => [Bezeichnung, Sortierung]. Neue Tabellen hier aufnehmen (sonst fehlen sie im Export). Nicht dabei: ai_cache (Zwischenspeicher der AI-Antworten),
 // veh_cand (Zwischenstand des automatischen Verbunds), aar_arch_part (gesicherte PDFs, als eigene Dateien über dsar/file).
