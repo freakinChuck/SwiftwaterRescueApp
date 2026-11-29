@@ -112,8 +112,8 @@ Prepared situations for stretches of water (permission «Manage operation concep
 Templates for equipment and vehicles (permission «Manage checklists and defects», function «Checklists» per operation type). Per template:
 
 - **When**: on accepting (e.g. personal equipment), before departure, after the end of the operation (restocking, cleaning; then remains under «My operations» until it is done) or **periodic** every n days per vehicle, without an operation (due date in the calendar).
-- **Applies to**: all responders (per person), certain special roles (per person) or vehicle types (per vehicle, one shared list for the crew).
-- **Operation types** (none selected = all) and, for periodic inspections, the **responsible groups** (none selected = everyone with the permission).
+- **Applies to**: all responders (per person), certain special roles (per person) or vehicle types (per vehicle, one shared list for the crew). Special roles are grouped by category (primary operations, secondary operations, free events) and only the categories of the selected operation types are shown.
+- **Operation types** (at the top of the dialog, before «Applies to»; none selected = all) and, for periodic inspections, the **responsible groups** (none selected = everyone with the permission).
 - **Items**: checkbox, number or text, at most 100, order with the arrows.
 
 A template that has already been filled in can only be deactivated; the log, After Action Review and defects keep it.

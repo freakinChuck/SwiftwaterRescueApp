@@ -112,8 +112,8 @@ Situazioni preparate per tratti di corsi d'acqua (diritto «Gestire i concetti d
 Modelli per materiale e veicoli (diritto «Gestire liste di controllo e difetti», funzione «Liste di controllo» per tipo di intervento). Per modello:
 
 - **Momento**: all'accettazione (p. es. equipaggiamento personale), prima della partenza, dopo la fine dell'intervento (ripristino, pulizia; resta poi sotto «I miei interventi» finché non è completata) o **periodico** ogni n giorni per veicolo, senza intervento (scadenza nel calendario).
-- **Vale per**: tutti i soccorritori (per persona), determinati ruoli speciali (per persona) o tipi di veicolo (per veicolo, una lista comune per l'equipaggio).
-- **Tipi di intervento** (nessuno scelto = tutti) e, per i controlli periodici, i **gruppi d'intervento responsabili** (nessuno scelto = tutti con il diritto).
+- **Vale per**: tutti i soccorritori (per persona), determinati ruoli speciali (per persona) o tipi di veicolo (per veicolo, una lista comune per l'equipaggio). I ruoli speciali sono raggruppati per categoria (interventi primari, secondari, eventi liberi) e compaiono solo le categorie dei tipi di intervento scelti.
+- **Tipi di intervento** (in alto nel dialogo, prima di «Vale per»; nessuno scelto = tutti) e, per i controlli periodici, i **gruppi d'intervento responsabili** (nessuno scelto = tutti con il diritto).
 - **Punti**: casella di spunta, numero o testo, al massimo 100, ordine con le frecce.
 
 Un modello già compilato può solo essere disattivato; il log, l'After Action Review e i difetti lo conservano.

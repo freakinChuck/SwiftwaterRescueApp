@@ -112,8 +112,8 @@ Situations préparées pour des tronçons de cours d'eau (droit « Gérer les co
 Modèles pour le matériel et les véhicules (droit «Gérer les listes de contrôle et les défauts», fonction «Listes de contrôle» par type d'intervention). Par modèle :
 
 - **Moment** : à l'acceptation (p. ex. équipement personnel), avant le départ, après la fin de l'intervention (remise en état, nettoyage ; reste ensuite sous «Mes interventions» jusqu'à ce qu'elle soit terminée) ou **périodique** tous les n jours par véhicule, hors intervention (échéance dans le calendrier).
-- **S'applique à** : tous les intervenants (par personne), certains rôles spéciaux (par personne) ou types de véhicules (par véhicule, une liste commune pour l'équipage).
-- **Types d'intervention** (aucun choisi = tous) et, pour les contrôles périodiques, les **groupes d'intervention responsables** (aucun choisi = toutes les personnes avec le droit).
+- **S'applique à** : tous les intervenants (par personne), certains rôles spéciaux (par personne) ou types de véhicules (par véhicule, une liste commune pour l'équipage). Les rôles spéciaux sont groupés par catégorie (interventions primaires, secondaires, événements libres) et seules les catégories des types d'intervention choisis apparaissent.
+- **Types d'intervention** (en haut du dialogue, avant «S'applique à» ; aucun choisi = tous) et, pour les contrôles périodiques, les **groupes d'intervention responsables** (aucun choisi = toutes les personnes avec le droit).
 - **Points** : case à cocher, nombre ou texte, 100 au maximum, ordre avec les flèches.
 
 Un modèle déjà rempli ne peut être que désactivé ; le journal, l'After Action Review et les défauts le conservent.

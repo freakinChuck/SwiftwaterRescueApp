@@ -928,7 +928,8 @@
 "Wird gestartet … {0} s": "Starting … {0} s",
 "Alarm wird ausgelöst … {0} s": "Alarm being triggered … {0} s",
 "Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt": "Handover to background request failed, sending directly",
-"Nicht erlaubt": "Not allowed"
+"Nicht erlaubt": "Not allowed",
+"Für die gewählten Einsatztypen gibt es keine Spezialrollen.": "There are no special roles for the selected incident types."
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -1859,7 +1860,8 @@
 "Wird gestartet … {0} s": "Démarrage en cours … {0} s",
 "Alarm wird ausgelöst … {0} s": "Alarme en cours de déclenchement … {0} s",
 "Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt": "Transmission à la requête en arrière-plan échouée, envoi direct",
-"Nicht erlaubt": "Non autorisé"
+"Nicht erlaubt": "Non autorisé",
+"Für die gewählten Einsatztypen gibt es keine Spezialrollen.": "Il n'y a pas de rôles spéciaux pour les types d'intervention sélectionnés."
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -2790,6 +2792,7 @@
 "Wird gestartet … {0} s": "Avvio in corso … {0} s",
 "Alarm wird ausgelöst … {0} s": "Allarme in corso di attivazione … {0} s",
 "Übergabe an Hintergrundanfrage fehlgeschlagen, Senden direkt": "Passaggio alla richiesta in background non riuscito, invio diretto",
-"Nicht erlaubt": "Non consentito"
+"Nicht erlaubt": "Non consentito",
+"Für die gewählten Einsatztypen gibt es keine Spezialrollen.": "Non ci sono ruoli speciali per i tipi di intervento selezionati."
 }
 }

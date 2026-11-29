@@ -553,7 +553,7 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 ## 38. Checklisten (CL)
 
 - **CL-01** – Die Verwaltung legt Vorlagen für Checklisten an (Verwaltung → Einsatz → «Checklisten», Recht «Checklisten und Mängel verwalten»): Name, Beschreibung, Punkte als Häkchen, Zahl oder Text (höchstens 100), Reihenfolge, deaktivierbar (#248).
-- **CL-02** – Eine Vorlage gilt für alle Einsatzkräfte oder bestimmte Spezialrollen (je Person) oder für Fahrzeugarten (je Fahrzeug, eine gemeinsame Liste der Besatzung) und für gewählte Einsatztypen (keine = alle) (#248).
+- **CL-02** – Eine Vorlage gilt für alle Einsatzkräfte oder bestimmte Spezialrollen (je Person) oder für Fahrzeugarten (je Fahrzeug, eine gemeinsame Liste der Besatzung) und für gewählte Einsatztypen (keine = alle); im Dialog stehen die Einsatztypen vor «Gilt für», die Spezialrollen sind nach Kategorie gruppiert und auf die der gewählten Einsatztypen beschränkt (#248).
 - **CL-03** – Zeitpunkte: beim Annehmen, vor der Abfahrt, nach Einsatzende oder periodisch alle n Tage je Fahrzeug ohne Einsatz (#248).
 - **CL-04** – Im Einsatz zeigt das Register «Einsatz» eine Karte mit den Listen der eigenen Person und des eigenen Fahrzeugs, dazu auf Wunsch die Listen weiterer Fahrzeuge passender Art; jede Änderung speichert sofort; «Erledigt» schliesst die Liste ab, «Wieder öffnen» macht sie änderbar (#248).
 - **CL-05** – Zu jedem Punkt lässt sich ein Mangel mit Bemerkung melden und, solange die Liste offen ist, von der meldenden Person zurückziehen (#248).

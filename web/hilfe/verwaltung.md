@@ -112,8 +112,8 @@ Vorbereitete Lagen für Gewässerabschnitte (Recht «Einsatzkonzepte verwalten»
 Vorlagen für Material und Fahrzeuge (Recht «Checklisten und Mängel verwalten», Funktion «Checklisten» je Einsatztyp). Je Vorlage:
 
 - **Zeitpunkt**: beim Annehmen (z. B. persönliche Ausrüstung), vor der Abfahrt, nach Einsatzende (Retablieren, Reinigung; bleibt danach unter «Meine Einsätze», bis sie erledigt ist) oder **periodisch** alle n Tage je Fahrzeug, ohne Einsatz (Fälligkeit im Kalender).
-- **Gilt für**: alle Einsatzkräfte (je Person), bestimmte Spezialrollen (je Person) oder Fahrzeugarten (je Fahrzeug, eine gemeinsame Liste für die Besatzung).
-- **Einsatztypen** (keine gewählt = alle) und bei periodischen Kontrollen die **zuständigen Einsatzgruppen** (keine gewählt = alle mit dem Recht).
+- **Gilt für**: alle Einsatzkräfte (je Person), bestimmte Spezialrollen (je Person) oder Fahrzeugarten (je Fahrzeug, eine gemeinsame Liste für die Besatzung). Bei Spezialrollen sind sie nach Kategorie (Primäreinsätze, Sekundäreinsätze, Freie Ereignisse) gruppiert und zeigen nur die Kategorien der gewählten Einsatztypen.
+- **Einsatztypen** (stehen oben im Dialog, vor «Gilt für»; keine gewählt = alle) und bei periodischen Kontrollen die **zuständigen Einsatzgruppen** (keine gewählt = alle mit dem Recht).
 - **Punkte**: Häkchen, Zahl oder Text, höchstens 100, Reihenfolge mit den Pfeilen.
 
 Eine Vorlage, die schon ausgefüllt wurde, lässt sich nur deaktivieren; Log, After Action Review und Mängel behalten sie.
