@@ -38,6 +38,8 @@ function meteoIn($v) { if (!is_array($v)) fail('Ungültige Einstellung'); $c = m
   $o['types'] = []; foreach (METEO_TYPES as $k => $_) $o['types'][$k] = isset($v['types'][$k]) ? (empty($v['types'][$k]) ? 0 : 1) : $c['types'][$k];
   $o['src'] = []; foreach (METEO_SOURCES as $k => $_) $o['src'][$k] = isset($v['src'][$k]) ? (empty($v['src'][$k]) ? 0 : 1) : $c['src'][$k];
   return $o; }
+// eingeschaltete Gefahrentypen [[Schlüssel, Bezeichnung]] fürs Fenster «Ansicht» (je Typ ein- und ausblendbar, Feedback zu PR #299)
+function meteoTypesOn() { $c = meteoCfg(); $o = []; foreach (METEO_TYPES as $k => $t) if (!empty($c['types'][$k])) $o[] = [$k, $t[1]]; return $o; }
 function meteoOn() { return (bool)array_filter(featuresAll(), fn($f) => $f['meteo'] ?? 0); } // ohne Einsatz: für einen der Einsatztypen an
 function meteoFile() { $dir = __DIR__ . '/data/meteo'; if (!is_dir($dir)) @mkdir($dir, 0775, true); return $dir; }
 // Stand der Quelle in api/data/meteo/status.json (wie hydroStat)

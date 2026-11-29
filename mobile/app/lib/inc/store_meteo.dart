@@ -17,6 +17,7 @@ extension IncMeteo on IncStore {
       _mtAt = 0;
     }
     if (!mtOn || !vis('meteo')) {
+      _mtAt = 0; // beim Wiedereinblenden sofort neu laden
       if (mtData != null) {
         mtData = null;
         _changed();

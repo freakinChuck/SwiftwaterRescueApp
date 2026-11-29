@@ -95,7 +95,7 @@ List<Widget> meteoLayers(IncStore s, void Function(String area, List<J> ws) onTa
   final d = s.mtData;
   if (!s.mtOn || !s.vis('meteo') || d == null) return const [];
   final areas = jm(d['areas']), by = <String, List<J>>{};
-  for (final w in jl(d['warn'])) {
+  for (final w in jl(d['warn']).where((w) => !s.mtOff.contains(js(w['type'])))) {
     for (final a in (w['ak'] as List? ?? const [])) {
       by.putIfAbsent('$a', () => []).add(w);
     }

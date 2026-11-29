@@ -574,3 +574,4 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 - **UW-06** – Ohne Einsatz zeigt die Karte die Warnungen, wenn die Verwaltung «Auch ohne Einsatz» eingeschaltet hat (#247).
 - **UW-07** – Verwaltung → Karte & Daten → «Unwetterwarnungen»: Gefahrentypen, Mindeststufe, Anzeige ohne Einsatz, Meldungen, Umkreis, Datenquelle mit Lizenz und Link auf die Bedingungen für die Weitergabe, Testen, Stand und «Jetzt abrufen» (Recht «Karte und Daten») (#247).
 - **UW-08** – Funktion «Unwetterwarnungen» je Einsatztyp ein-/ausschaltbar; Web, PWA und native App mit demselben Umfang; im Demo-Modus aus (#247).
+- **UW-09** – Im Fenster «Ansicht» lassen sich unter «Unwetterwarnungen» die Gefahrentypen einzeln ein- und ausblenden (nur die in der Verwaltung eingeschalteten, mit der Zahl aktueller Warnungen, auch ohne Warnung); die Wahl gilt pro Gerät und nur für die Kartenebene, Hinweis und Karte im Menü zeigen weiterhin alle betroffenen Warnungen (#247).

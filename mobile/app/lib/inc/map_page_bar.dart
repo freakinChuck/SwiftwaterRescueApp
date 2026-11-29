@@ -32,6 +32,7 @@ extension _IncBar on _IncPageState {
                             CheckboxListTile(dense: true, value: s.vis(v.$1), onChanged: (x) => s.setVis([v.$1], x == true), title: Text(v.$2)),
                             if (v.$1 == 'place') ..._viewPlaceCats(),
                             if (v.$1 == 'geo') ..._viewGeoKinds(),
+                            if (v.$1 == 'meteo') ..._viewMeteoTypes(),
                             if (v.$1 == 'flow' && s.flowMapInfo != null) ..._viewFlowAll(),
                           ],
                           if (cats.length > 1)
@@ -83,6 +84,24 @@ extension _IncBar on _IncPageState {
         for (final k in s.geoKinds)
           sub(CheckboxListTile(dense: true, value: !s.geoOff.contains(js(k['k'])), onChanged: (x) => s.setGeoOff(js(k['k']), x != true), title: Text('${js(k['icon'])} ${js(k['name'])}'.trim()))),
       sub(Mut(geo.info(mc.camera), size: 12)),
+    ];
+  }
+
+  /// unter «Unwetterwarnungen»: je eingeschalteten Gefahrentyp ein Häkchen mit der Anzahl aktueller Warnungen, auch ohne Warnung schaltbar (viewMeteoTypes)
+  List<Widget> _viewMeteoTypes() {
+    Widget sub(Widget w) => Padding(padding: const EdgeInsets.only(left: 24), child: w);
+    final ws = s.vis('meteo') && s.mtData != null ? jl(s.mtData!['warn']) : null;
+    return [
+      for (final t in (s.st?['meteo_types'] as List? ?? const []))
+        if (t is List && t.length == 2)
+          sub(CheckboxListTile(
+              dense: true,
+              value: !s.mtOff.contains('${t[0]}'),
+              onChanged: (x) {
+                s.setMtOff('${t[0]}', x != true);
+                if (x == true && !s.vis('meteo')) s.setVis(['meteo'], true);
+              },
+              title: Text('${t[1]}${ws != null ? ' (${ws.where((w) => js(w['type']) == '${t[0]}').length})' : ''}'))),
     ];
   }
 

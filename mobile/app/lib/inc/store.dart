@@ -400,6 +400,14 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   /// Objektarten der Geodaten-Ebene, die die Verwaltung anbietet (Issue #182)
   List<J> get geoKinds => jl(st?['geo_kinds']).where((k) => jb(k['live'])).toList();
 
+  /// ausgeblendete Gefahrentypen der Unwetterwarnungen, pro Gerät (mt_off; nur Kartenebene)
+  Set<String> mtOff = {};
+  void setMtOff(String k, bool off) {
+    off ? mtOff.add(k) : mtOff.remove(k);
+    _sp?.setStringList('mt_off', mtOff.toList());
+    notifyListeners();
+  }
+
   /// ausgeblendete Objektarten der Geodaten-Ebene, pro Gerät (geo_off)
   Set<String> geoOff = {};
   void setGeoOff(String k, bool off) {
@@ -508,6 +516,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
       p.setBool('v_def_geo', true);
     }
     geoOff = (p.getStringList('geo_off') ?? []).toSet();
+    mtOff = (p.getStringList('mt_off') ?? []).toSet();
     flAll = p.getBool('fl_all') ?? false;
     final b = p.getString('v_base');
     base = _hasMap(b) ? b! : defaultBase;
