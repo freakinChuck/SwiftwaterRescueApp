@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Release (Issue #175), aufgerufen von .github/workflows/release.yml: neue Version bestimmen und Release Notes in web/changes.json schreiben.
 #   release.py <patch|minor|major>   (Umgebung: NOTES = zusätzliche Punkte, je Zeile einer; GH_TOKEN, GITHUB_REPOSITORY für die erzeugten Notes)
-# Version: Datei VERSION. Gibt es den Tag v<VERSION> noch nicht (erstes Release), wird VERSION selbst veröffentlicht, sonst erhöht.
+# Version: neuster Tag vX.Y.Z, erhöht nach <bump> (höchstens bis zu einer grösseren Datei VERSION); ohne Tag (erstes Release) VERSION selbst.
+#   release.py --next <version>      schreibt die nächste Patch-Version in VERSION (nach dem Release, für die Builds von main)
 # Punkte: NOTES plus die Titel der gemergten PRs seit dem letzten Tag (GitHub «generate-notes»); steht die Version schon in changes.json
 # (von Hand vorbereitet), bleiben deren Punkte und NOTES kommt dazu. Ausgabe für GITHUB_OUTPUT: version, prev; Datei release-notes.md für den GitHub-Release.
 import datetime, json, os, re, subprocess, sys
@@ -12,15 +13,28 @@ def sh(*a, check=True):
         sys.exit(f'{" ".join(a)}: {r.stderr.strip()}')
     return r.stdout.strip() if r.returncode == 0 else ''
 
+if len(sys.argv) > 2 and sys.argv[1] == '--next':
+    ma, mi, pa = map(int, sys.argv[2].split('.'))
+    open('VERSION', 'w', encoding='utf-8').write(f'{ma}.{mi}.{pa + 1}\n')
+    with open(os.environ.get('GITHUB_OUTPUT', '/dev/null'), 'a') as f:
+        f.write(f'next={ma}.{mi}.{pa + 1}\n')
+    sys.exit(0)
+
 bump = sys.argv[1] if len(sys.argv) > 1 else 'minor'
 cur = open('VERSION', encoding='utf-8').read().strip()
 if not re.fullmatch(r'\d+\.\d+\.\d+', cur):
     sys.exit(f'VERSION ungültig: {cur!r}')
 tags = sh('git', 'tag', '--list', 'v[0-9]*').split()
 prev = sh('git', 'describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'HEAD', check=False)
-if f'v{cur}' in tags:
-    ma, mi, pa = map(int, cur.split('.'))
+ver = lambda s: tuple(map(int, s.split('.')))
+rel = sorted((t[1:] for t in tags if re.fullmatch(r'v\d+\.\d+\.\d+', t)), key=ver)
+if rel:
+    # Erhöht wird ab dem neusten Release-Tag. Nach einem Release steht in VERSION schon die nächste Patch-Version (release.yml,
+    # «Nächste Version»), damit App Store Connect Builds von main annimmt; eine von Hand höher gesetzte VERSION gilt, wenn sie grösser ist.
+    ma, mi, pa = ver(rel[-1])
     new = {'major': f'{ma + 1}.0.0', 'minor': f'{ma}.{mi + 1}.0', 'patch': f'{ma}.{mi}.{pa + 1}'}[bump]
+    if ver(cur) > ver(new):
+        new = cur
 else:
     new = cur
 if f'v{new}' in tags:
