@@ -32,6 +32,10 @@ on:
         description: Nur iOS bauen und nach TestFlight laden (ohne Prüfung und Android, auch ausserhalb von main)
         type: boolean
         default: false
+      tag:
+        description: Release-Tag vX.Y.Z nur für iOS nochmals bauen, hochladen und im App Store einreichen (Workflow-Dateien von diesem Branch, z. B. nach einem Fehler beim Einreichen)
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -48,7 +52,7 @@ defaults:
 
 jobs:
   check:
-    if: ${{ !inputs.ios_only }}
+    if: ${{ !inputs.ios_only && !inputs.tag }}
     runs-on: ubuntu-latest
     outputs:
       build: ${{ steps.build.outputs.build }}
@@ -175,14 +179,16 @@ jobs:
 
   ios:
     needs: check
-    # ohne Prüfung bei ios_only (Job «check» übersprungen)
-    if: ${{ !cancelled() && (inputs.ios_only || needs.check.result == 'success') }}
+    # ohne Prüfung bei ios_only und tag (Job «check» übersprungen)
+    if: ${{ !cancelled() && (inputs.ios_only || inputs.tag || needs.check.result == 'success') }}
     uses: ./.github/workflows/ios.yml
     with:
-      # Upload nach TestFlight auf main, bei Release-Tags vX.Y.Z und bei ios_only (beliebiger Branch)
-      upload: ${{ inputs.ios_only || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') }}
-      # Issue #264: nur Release-Tags vX.Y.Z gehen zusätzlich in den App Store (Prüfung, dann veröffentlicht); main bleibt in TestFlight
-      submit: ${{ !inputs.ios_only && startsWith(github.ref, 'refs/tags/v') }}
+      # Upload nach TestFlight auf main, bei Release-Tags vX.Y.Z, bei ios_only (beliebiger Branch) und mit tag
+      upload: ${{ inputs.ios_only || inputs.tag != '' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') }}
+      # Issue #264: nur Release-Tags vX.Y.Z gehen zusätzlich in den App Store (Prüfung, dann veröffentlicht); main bleibt in TestFlight.
+      # Mit tag: dieser Tag nochmals, mit den Workflow-Dateien des gestarteten Branches (der Tag selbst hat womöglich einen fehlerhaften Stand)
+      submit: ${{ inputs.tag != '' || (!inputs.ios_only && startsWith(github.ref, 'refs/tags/v')) }}
+      ref: ${{ inputs.tag }}
       # dieselbe Build-Nummer wie Android (Issue #230); leer bei ios_only, dann bestimmt ios.yml sie mit derselben Formel
       build: ${{ needs.check.outputs.build }}
     secrets: inherit

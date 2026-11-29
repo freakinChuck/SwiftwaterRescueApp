@@ -18,6 +18,10 @@ on:
         description: Build-Nummer (von mobile.yml, gleich wie Android); leer = BUILD_BASE plus Laufnummer
         type: string
         default: ''
+      ref:
+        description: Release-Tag vX.Y.Z, der gebaut wird (Version aus dem Tag, Workflow-Dateien vom aufrufenden Stand); leer = aufrufender Stand
+        type: string
+        default: ''
 
 env:
   FLUTTER_VERSION: '3.47.9'
@@ -36,6 +40,8 @@ jobs:
     runs-on: ${{ vars.IOS_RUNNER || 'xcode-27' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - name: Xcode wählen
         shell: bash
         working-directory: .
@@ -53,10 +59,15 @@ jobs:
       - name: Version
         id: ver
         shell: bash
+        env:
+          TAG: ${{ inputs.ref }}
         run: |
           # Gemeinsame Version (Issue #175): Datei VERSION im Hauptordner, bei einem Release-Tag vX.Y.Z (bzw. älter mobile-vX.Y.Z) die Nummer des Tags
           v=$(tr -d ' \r\n' < ../../VERSION)
-          if [[ "$GITHUB_REF" == refs/tags/mobile-v* ]]; then v="${GITHUB_REF#refs/tags/mobile-v}"; elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; fi
+          if [ -n "$TAG" ]; then
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Eingabe tag «$TAG» ist kein Release-Tag vX.Y.Z"; exit 1; }
+            v="${TAG#v}"
+          elif [[ "$GITHUB_REF" == refs/tags/mobile-v* ]]; then v="${GITHUB_REF#refs/tags/mobile-v}"; elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; fi
           echo "name=$v" >> "$GITHUB_OUTPUT"
           # Build-Nummer (Issue #230): von mobile.yml übergeben (gleich wie Android), sonst BUILD_BASE plus Laufnummer (von mobile.yml, auch als workflow_call);
           # App Store Connect verlangt je Version eine höhere Nummer als die zuletzt hochgeladene
