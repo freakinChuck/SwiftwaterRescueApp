@@ -46,8 +46,8 @@ In den Einstellungen der App gibt es dazu Folgendes:
 |---|---|
 | `main.dart` | Start (öffnet das zuletzt verwendete Backend, Issue #166), Navigation, Abfrage bei offener App (iOS, Android ohne Dienst) |
 | `home.dart` | Kontenliste, Anmeldung, Einstellungen |
-| `inc/store.dart` | Einsatz-App: Zustand, Polling `incident/state` (4 s), Aktionen, Ansicht, Standort teilen, Alarm |
-| `inc/map_page.dart` | Kartenseite: Ebenen, Kartenknöpfe, Seitenfenster, Punktwahl/Bereich zeichnen, Alarm-Vollbild, Startansicht |
+| `inc/store.dart` | Einsatz-App: Zustand, Polling `incident/state` (4 s), Aktionen, Ansicht; Teil-Dateien (`part`, Extensions auf `IncStore`): `store_hydro.dart` Pegel und Fliessgeschwindigkeit, `store_alarm.dart` Alarme, Hinweise, Notruf, `store_pos.dart` Suchgebiet und Standort teilen |
+| `inc/map_page.dart` | Kartenseite: Zustand, Startansicht, Punktwahl/Bereich zeichnen, `build`; Teil-Dateien (`part`, Extensions auf `_IncPageState`): `map_page_info.dart` Info-Blatt und Personeninfo, `map_page_layers.dart` Ebenen, `map_page_bar.dart` Fenster «Ansicht», Kartenknöpfe, Kopfzeile, Seitenfenster, `map_page_alarm.dart` Alarm-Vollbild, `map_page_pw.dart` Passwort ändern. Felder, Overrides und `MapCtl` bleiben in der Klasse; Extensions rufen `_upd` statt `setState` (bzw. in `IncStore` `_changed` statt `notifyListeners`), da diese `@protected` sind |
 | `inc/menu.dart` | ☰-Menü mit Registern, Einsatz starten, vorbereitete Übungen |
 | `inc/people.dart`, `msgs.dart`, `res.dart`, `pois.dart`, `rd.dart` | Seitenfenster Einsatzkräfte, Nachrichten, Rettlinge (mit «PLS setzen»), Markierungen & Bereiche (mit festen Standorten), Flussdistanz |
 | `inc/hydro.dart` | Pegel & Abfluss (Issue #165): Messstationen auf der Karte, Seitenfenster «Messstationen», Menükarte, Auswahl im Profil |

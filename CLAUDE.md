@@ -57,7 +57,7 @@ Routinearbeit läuft über die Projekt-Agenten in `.claude/agents/` auf einem g�
 - Nicht delegieren: Entwurf und Umsetzung von Code, Sicherheitsfragen, Entscheide, Deployments aufs Test- oder Produktivsystem. Ergebnisse der Agenten vor dem Commit kurz prüfen (`git diff`).
 
 ## Grosse Dateien
-- Die Hauptdateien sind sehr gross (`api/index.php`, `common.js`, `docs/TECHNIK.md`, `mobile/app/lib/inc/map_page.dart`). Nie ganz lesen: zuerst mit `grep` (Funktions-, Routen- oder Variablenname) die Stelle suchen, dann nur den Bereich mit `offset`/`limit` lesen. Ebenso Wörterbücher (`web/i18n/*.json`), `web/changes.json` und `docs/REQUIREMENTS.md` nur gezielt durchsuchen.
+- Die Hauptdateien sind sehr gross (`api/index.php`, `common.js`, `docs/TECHNIK.md`; `mobile/app/lib/inc/map_page*.dart` und `store*.dart` sind in `part`-Dateien aufgeteilt, siehe `mobile/README.md`). Nie ganz lesen: zuerst mit `grep` (Funktions-, Routen- oder Variablenname) die Stelle suchen, dann nur den Bereich mit `offset`/`limit` lesen. Ebenso Wörterbücher (`web/i18n/*.json`), `web/changes.json` und `docs/REQUIREMENTS.md` nur gezielt durchsuchen.
 
 ## Konventionen im Code
 - Hinweise und Fehler mit `toast(text, kind)`, Rückfragen mit `if(!await ask('Frage?\n\nErklärung'))return;`, Formulare mit `dlg`, Text zum Kopieren `showCopy`. **Nie `alert()`, `confirm()` oder `prompt()`.**

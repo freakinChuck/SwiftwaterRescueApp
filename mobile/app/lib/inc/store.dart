@@ -33,6 +33,10 @@ import 'rd.dart' show durS;
 import 'util.dart';
 import 'voice.dart';
 
+part 'store_alarm.dart';
+part 'store_hydro.dart';
+part 'store_pos.dart';
+
 /// Kategorien auf der Karte (VIEW in common.js): Schlüssel, Bezeichnung, Funktion
 const viewCatsAll = [
   ('app', 'Einsatzkräfte mit App', ''),
@@ -316,6 +320,24 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
     return sw;
   }
 
+  // Felder der Teil-Dateien store_hydro.dart und store_alarm.dart (Extensions haben keine Felder)
+  Map<String, J> hyData = {};
+  Map<String, J> hyFlow = {}; // Fliessgeschwindigkeit je Station (hydro/flow, Issue #254)
+  bool hyFlowOk = false;
+  String? hyErr;
+  List<J>? hyAll; // alle Stationen (Suche im Profil), einmal geladen
+  int _hyAt = 0;
+  String _hyKey = '';
+  bool _hyBusy = false;
+  bool flAll = false;
+  List<J> flMap = [];
+  String? _flMapV;
+  bool _flMapBusy = false;
+  Set<int>? _sosKnown;
+
+  /// notifyListeners für die Extensions in den Teil-Dateien (dort als @protected nicht erlaubt)
+  void _changed() => notifyListeners();
+
   // ---------- Hilfen ----------
   int get uid => ji(me?['id']) ?? acc.uid;
   J? get inc => st?['incident'] is Map ? jm(st!['incident']) : null;
@@ -565,121 +587,6 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
     _sp?.setInt('msgseen_${acc.id}_${_poiInc ?? 0}', id);
   }
 
-  // ---------- Pegel & Abfluss (Issue #125, nativ seit Issue #165) ----------
-  // Messstationen des BAFU: die des Einsatzes (st.hydro, zu Beginn und am Ende erfasst) und die persönlichen (me.hydro, im Profil gewählt).
-  // Aktuelle Werte über hydro (Server mit Cache), höchstens alle 5 Minuten und sofort, wenn sich die Stationen ändern (hyPoll).
-  Map<String, J> hyData = {};
-  Map<String, J> hyFlow = {}; // Fliessgeschwindigkeit je Station (hydro/flow, Issue #254)
-  bool hyFlowOk = false;
-  String? hyErr;
-  List<J>? hyAll; // alle Stationen (Suche im Profil), einmal geladen
-  int _hyAt = 0;
-  String _hyKey = '';
-  bool _hyBusy = false;
-
-  List<String> get hyMine => me?['hydro'] is List ? (me!['hydro'] as List).map((e) => '$e').toList() : <String>[];
-  List<J> get hyInc => inc != null ? jl(st?['hydro']) : <J>[];
-  List<String> get hyIds => {...hyInc.map((r) => js(r['station'])), ...hyMine}.where((x) => x.isNotEmpty).toList();
-  J? hyStation(String id) => hyData[id] ?? hyInc.where((r) => js(r['station']) == id).firstOrNull ?? hyAll?.where((x) => js(x['id']) == id).firstOrNull;
-
-  /// Kartenknopf «Messstationen» (hyBtn): im Einsatz bei eingeschalteter Funktion, ohne Einsatz, sobald man eigene Stationen hat
-  bool get hyBtn => feat('hydro') && (inc != null || hyMine.isNotEmpty);
-
-  Future<void> hyPoll({bool force = false}) async {
-    if (!feat('hydro')) return;
-    final ids = hyIds, k = ids.join(',');
-    if (ids.isEmpty) {
-      if (_hyKey.isNotEmpty) {
-        _hyKey = '';
-        hyData = {};
-        notifyListeners();
-      }
-      return;
-    }
-    if (_hyBusy || (!force && k == _hyKey && DateTime.now().millisecondsSinceEpoch - _hyAt < 300000)) return;
-    _hyBusy = true;
-    try {
-      final d = await api.call('hydro', body: {'ids': ids});
-      hyData = {for (final x in jl(d['stations'])) js(x['id']): x};
-      hyErr = d['err'] == null ? null : js(d['err']);
-      try {
-        final f = await api.call('hydro/flow', body: {'ids': ids});
-        hyFlow = {for (final e in jm(f['flow']).entries) e.key: jm(e.value)};
-        hyFlowOk = true;
-      } catch (_) {} // ältere Server ohne hydro/flow
-    } on ApiError catch (e) {
-      hyErr = e.offline ? 'Keine Verbindung zum Server' : e.message;
-    } catch (e) {
-      hyErr = '$e';
-    } finally {
-      _hyBusy = false;
-      _hyKey = k;
-      _hyAt = DateTime.now().millisecondsSinceEpoch;
-      if (!closed) notifyListeners();
-    }
-  }
-
-  /// alle Stationen für die Suche im Profil
-  Future<List<J>> hyLoadAll() async => hyAll ??= jl((await api.call('hydro', body: {}))['stations']);
-
-  /// persönliche Messstationen speichern (me/settings mit hydro, höchstens 20)
-  Future<void> hySave(List<String> l) async {
-    final old = me?['hydro'];
-    me?['hydro'] = l;
-    notifyListeners();
-    try {
-      await api.call('me/settings', body: {'hydro': l});
-      await hyPoll(force: true);
-    } catch (e) {
-      me?['hydro'] = old;
-      fail(e);
-      notifyListeners();
-    }
-  }
-
-  /// «Ganzer Flusslauf» (Fenster «Ansicht» unter «Fliessgeschwindigkeit je Abschnitt», pro Gerät fl_all): alle Abschnitte der Verwaltung
-  /// über hydro/reaches/map, neu geladen, wenn sich st.flow_map.v ändert; auch ohne Einsatz
-  bool flAll = false;
-  List<J> flMap = [];
-  String? _flMapV;
-  bool _flMapBusy = false;
-  J? get flowMapInfo => st?['flow_map'] is Map ? jm(st!['flow_map']) : null;
-  bool get flAllOn => flAll && feat('hydro') && vis('flow') && flowMapInfo != null;
-  void setFlAll(bool on) {
-    flAll = on;
-    _sp?.setBool('fl_all', on);
-    if (on && !vis('flow')) setVis(['flow'], true);
-    notifyListeners();
-    unawaited(flMapSync());
-  }
-
-  Future<void> flMapSync() async {
-    final m = flowMapInfo, v = js(m?['v']);
-    if (!flAllOn || m == null || v == _flMapV || _flMapBusy) return;
-    _flMapBusy = true;
-    try {
-      final j = await api.call('hydro/reaches/map');
-      flMap = jl(j['reaches']);
-      _flMapV = v;
-      notifyListeners();
-    } catch (_) {
-    } finally {
-      _flMapBusy = false;
-    }
-  }
-
-  /// Vorhersage der Fliessgeschwindigkeit beim PLS (st.flow_pred, Issue #254)
-  J? get flowPred => inc != null && st?['flow_pred'] is Map ? jm(st!['flow_pred']) : null;
-
-  /// Meldung «relevante Veränderung» in der offenen App (flowNote): gleicher Schlüssel wie der Push `h:<Meldung>`, nur an die Empfänger, nicht älter als 1 h
-  void _flowNote() {
-    final n = flowPred?['note'];
-    if (n is! Map || !jb(n['me']) || DateTime.now().millisecondsSinceEpoch / 1000 - (jd(n['at']) ?? 0) > 3600) return;
-    notify(js(n['title']).isNotEmpty ? js(n['title']) : 'Fliessgeschwindigkeit', js(n['text']), 'h:${n['id']}', js(n['lvl']).isNotEmpty ? js(n['lvl']) : 'normal');
-  }
-
-  int get unread => msgs.where((m) => (ji(m['id']) ?? 0) > msgSeen && ji(m['from_user']) != uid).length;
-
   // ---------- Polling ----------
   Future<void> poll() async {
     if (_polling || closed || mustChange) return;
@@ -828,339 +735,6 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
     final r = m['recipients'];
     if (r == null || r == '') return true;
     return msgIds(m).isEmpty || msgIds(m).contains(uid);
-  }
-
-  // ---------- Alarme und Hinweise ----------
-  /// Alarmstufe (Issue #90): crit Vollbild mit Dauerton, high Vollbild mit einmaligem Ton, normal Hinweis mit Ton, low still, none nichts.
-  /// Issue #226: Alarm eines Einsatzes (i:) und Testalarm (t:) immer als Vollbild mit den Einrückoptionen, auch bei normal, low und none;
-  /// Ton und Meldung des Geräts folgen weiter der Stufe (_showAlarm).
-  void notify(String t, String b, String key, String lvl, {int? kind, String? ksnd}) {
-    final ia = RegExp(r'^[it]:').hasMatch(key);
-    if (lvl == 'none' && !ia) return;
-    if (_acked.contains(key)) return;
-    if (ia || lvl == 'crit' || lvl == 'high') {
-      if (alarm?.key == key || alarmQ.any((q) => q.key == key)) return;
-      alarmQ.add(AlarmItem(t, b, key, lvl, kind, ksnd));
-      _showAlarm();
-      return;
-    }
-    _ack(key);
-    toasts.add(Toast(b, 'info', t));
-    if (lvl != 'low') {
-      SystemSound.play(SystemSoundType.alert);
-      HapticFeedback.mediumImpact();
-    }
-    if (!_visible) showNote(acc.id, key, demo ? 'DEMO – $t' : t, b, lvl, sub: acc.label);
-  }
-
-  void _showAlarm() {
-    if (alarm != null || alarmQ.isEmpty) return;
-    alarm = alarmQ.removeAt(0);
-    final a = alarm!;
-    // Meldung des Geräts mit Weckton (kritisch) bzw. Alarmton; dieselbe Kennung wie die Überwachung, also nie doppelt.
-    // Tiefere Stufen (Issue #226) wie bisher ihre Hinweise: normal sichtbar mit kurzem Ton, sonst Meldung; low nur still als Meldung; none nur das Vollbild
-    final up = a.lvl == 'crit' || a.lvl == 'high';
-    markTag(acc.id, a.key);
-    if (!up && a.lvl == 'normal' && _visible) {
-      SystemSound.play(SystemSoundType.alert);
-      HapticFeedback.mediumImpact();
-    } else if (up || (a.lvl != 'none' && !_visible)) {
-      showNote(acc.id, a.key, demo ? 'DEMO – ${a.title}' : a.title, a.body, a.lvl, sub: acc.label, kind: a.kind, ksnd: a.ksnd);
-    }
-    if (a.lvl == 'crit' && Platform.isIOS) HapticFeedback.heavyImpact();
-    notifyListeners();
-  }
-
-  /// Alarm quittiert: Weckton aus, Meldung schliessen, nächsten zeigen
-  Future<void> ackAlarm() async {
-    final a = alarm;
-    if (a == null) return;
-    final sid = int.tryParse(RegExp(r'^x:(\d+)$').firstMatch(a.key)?.group(1) ?? '');
-    if (sid != null) unawaited(api.call('incident/sos/ack', body: {'id': sid}).then((_) => poll(), onError: (_) {})); // Notruf (Issue #240) quittieren
-    _ack(a.key);
-    alarm = null;
-    await cancelNote(acc.id, a.key);
-    await alarmStop();
-    _showAlarm();
-    notifyListeners();
-  }
-
-  void _ack(String k) {
-    _acked.add(k);
-    markTag(acc.id, k);
-    final l = _acked.toList();
-    _sp?.setStringList('ack_${acc.id}', l.length > 300 ? l.sublist(l.length - 300) : l);
-  }
-
-  /// Fahrzeuge (Issue #177): im Einsatz mit Fahrzeugen einmal um Bluetooth bitten (Android 12+: «Geräte in der Nähe»), damit die App die Beacons sieht
-  static bool _btAsked = false;
-  void _askBt(J nx) {
-    final v = nx['veh'];
-    if (_btAsked || nx['incident'] is! Map || v is! Map || jl(v['list']).isEmpty) return;
-    final m = nx['me'];
-    if (m is! Map || m['left_at'] != null || m['mode'] == 'declined') return;
-    _btAsked = true;
-    requestBluetooth();
-  }
-
-  /// «Fahrzeuge jetzt scannen»: sofort nach Beacons suchen und melden. Im Einsatz mit geteiltem Standort sofort mit einer Standortmeldung,
-  /// sonst über beacon/report (manual, ohne Person; nur wenn die Verwaltung Meldungen ausserhalb von Einsätzen erlaubt).
-  /// Ergebnis: gefundene Fahrzeuge ([{id, rssi, name}]) und Text zum Stand der Meldung.
-  Future<({List<J> found, String msg, bool ok})> scanVehicles() async {
-    if (demo) return (found: <J>[], msg: 'Im Demo-Modus gibt es keine Beacons.', ok: false);
-    final bt = await requestBluetooth();
-    if (bt != 2) {
-      return (
-        found: <J>[],
-        msg: switch (bt) {
-          3 => 'iOS findet Beacons nur mit dem genauen Standort (Einstellungen → Swiftwater Rescue → Standort → «Genauer Standort»).',
-          1 => Platform.isIOS ? 'Die App darf den Standort nicht nutzen, ohne ihn sieht iOS keine Beacons.' : 'Die App darf Bluetooth nicht nutzen («Geräte in der Nähe» erlauben).',
-          _ => 'Bluetooth ist aus.',
-        },
-        ok: false
-      );
-    }
-    final found = await Beacons.scanNow(acc);
-    if (!found.any((b) => b['id'] != null)) return (found: found, msg: 'Kein Fahrzeug in der Nähe gefunden.', ok: true);
-    if (sharing && manualPos == null && _lastPos != null) {
-      await _sendPos(_lastPos!);
-      return (found: found, msg: 'Mit deinem Standort im Einsatz gemeldet.', ok: true);
-    }
-    try {
-      final n = await Beacons.reportNow(acc, found);
-      return (found: found, msg: n > 0 ? 'Standort gemeldet (ohne deinen Namen).' : 'Nicht gemeldet: Es gibt schon eine neuere Sichtung.', ok: true);
-    } catch (e) {
-      return (found: found, msg: 'Nicht gemeldet: ${e is ApiError ? e.message : '$e'.replaceFirst('Exception: ', '')}', ok: false);
-    }
-  }
-
-  // ---------- Notruf (SOS, Issue #240) ----------
-  Set<int>? _sosKnown;
-
-  /// laufende Notrufe: neue an mich als kritischer Alarm `x:<id>` (Vollbild), Kamera auf die Person, Ton in der Konferenz; beendete schliessen den Alarm
-  void _sosPoll(J nx) {
-    final l = nx['incident'] is Map && nx['sos'] is List ? jl(nx['sos']) : <J>[], ids = l.map((x) => ji(x['id'])!).toSet(), first = _sosKnown == null;
-    final known = _sosKnown ?? <int>{};
-    for (final x in l) {
-      final id = ji(x['id'])!;
-      if (!known.contains(id) && !jb(x['mine'])) {
-        if (!first) {
-          events.add('sos:$id');
-          if (jb(jm(nx['sos_cfg'] ?? {})['conf'])) unawaited(vx.sosTone());
-        }
-      }
-      if (jb(x['to_me']) && x['ack_by'] == null) notify('SOS', '${js(x['name'])} braucht Hilfe (Notruf)', 'x:$id', 'crit');
-    }
-    for (final id in known.difference(ids)) {
-      final k = 'x:$id';
-      alarmQ.removeWhere((q) => q.key == k);
-      if (alarm?.key == k) {
-        _ack(k);
-        alarm = null;
-        unawaited(cancelNote(acc.id, k).then((_) => alarmStop()));
-        _showAlarm();
-        toast('Notruf beendet', 'info');
-      }
-    }
-    _sosKnown = ids;
-  }
-
-  Future<void> sosSend() async {
-    final p = selfAt;
-    final r = await act('incident/sos', {'on': 1, if (p != null) 'lat': p.latitude, if (p != null) 'lon': p.longitude});
-    if (r != null) toast('Notruf gesendet', 'ok');
-  }
-
-  Future<void> sosEnd(int? id) async => act('incident/sos', {'on': 0, 'id': ?id}, 'Notruf beendet');
-
-  Future<void> sosAck(int? id) async {
-    final k = 'x:$id';
-    if (alarm?.key == k) return ackAlarm();
-    _ack(k);
-    alarmQ.removeWhere((q) => q.key == k);
-    await act('incident/sos/ack', {'id': id});
-  }
-
-  void toast(String text, [String kind = 'ok']) => toasts.add(Toast(text, kind));
-
-  /// neu zeichnen (z. B. Einsatzkonzepte, Issue #260: Vorschau und Auswahl in cc.dart)
-  void ping() => notifyListeners();
-  void fail(Object e) => toasts.add(Toast(e is ApiError ? e.message : '$e', 'err'));
-
-  /// Aktion ausführen: Fehler als Hinweis, danach neu laden. Rückgabe: Antwort oder null bei Fehler.
-  Future<J?> act(String route, [J? body, String? ok]) async {
-    try {
-      final r = await api.call(route, body: body ?? {});
-      if (ok != null) toast(ok);
-      await poll();
-      return r;
-    } catch (e) {
-      fail(e);
-      await poll();
-      return null;
-    }
-  }
-
-  // ---------- Suchgebiet ----------
-  /// Alle PLS (plsList): der des Einsatzes und die eigenen der Rettlinge; on = zählt fürs Suchgebiet
-  List<({double lat, double lon, num? at, String label, bool on, J? res})> plsList() {
-    final i = inc;
-    if (i == null) return [];
-    final src = jl(st?['sources']), l = <({double lat, double lon, num? at, String label, bool on, J? res})>[];
-    if (jd(i['lat']) != null) l.add((lat: jd(i['lat'])!, lon: jd(i['lon'])!, at: jn(i['pls_at']), label: 'PLS des Einsatzes', on: src.any((s) => !jb(s['own'])), res: null));
-    for (final r in rescuees.where((r) => jd(r['pls_lat']) != null)) {
-      l.add((lat: jd(r['pls_lat'])!, lon: jd(r['pls_lon'])!, at: jn(r['pls_at']), label: 'PLS «${js(r['name'])}»', on: resSt(r) == 'miss', res: r));
-    }
-    return l;
-  }
-
-  String resSt(J r) => r['rescued_at'] != null ? 'ok' : (r['lat'] != null ? 'loc' : 'miss');
-
-  void _calcArea() {
-    final i = inc;
-    if (i == null) {
-      area = null;
-      return;
-    }
-    final id = ji(i['id']);
-    if (_netsInc != id) {
-      nets.clear();
-      _netsInc = id;
-    }
-    if (!feat('area')) {
-      area = null;
-      return;
-    }
-    final posts = <({LatLng p, String name})>[];
-    for (final p in [...participants.where((p) => p['lat'] != null && p['left_at'] == null), ...externals.where((x) => x['lat'] != null)]) {
-      if (jb(roleOf(p['role_id'])?['is_post'])) posts.add((p: llOf(p)!, name: js(p['name'])));
-    }
-    // ETA (Issue #258): Gewässernetz bis zu Markierungen, Bereichen, Linien und Externen (höchstens 30 km vom PLS) und festen Standorten bis place_near_km laden
-    final nearM = (jd(st?['place_near_km']) ?? 10) * 1000;
-    final far = <({LatLng p, double max})>[
-      for (final p in pois) for (final q in poiPts(p)) (p: q, max: 30000.0),
-      for (final x in externals) if (llOf(x) != null) (p: llOf(x)!, max: 30000.0),
-      for (final f in places) for (final q in [?llOf(f), ...placePts(f)]) (p: q, max: nearM),
-    ];
-    area = searchArea(jl(st?['sources']), nets, jd(i['flow_ms']), now, posts, (s, r) => overpassNet(api, {'around': [r, s.latitude, s.longitude]}), () {
-      _calcArea();
-      notifyListeners();
-    }, rescuees, jl(st?['stops']), far, st?['flow_area'] is Map ? (st!['flow_area'] as Map).cast<String, dynamic>() : null); // Flusssperren (Issue #182), Geschwindigkeit je Abschnitt
-  }
-
-  void _checkArea() {
-    final i = inc, a = area, m = myPart;
-    if (i == null || a == null || a.polys.isEmpty || !joined || m == null) return;
-    final id = ji(i['id'])!;
-    if (_areaLogged.contains(id)) return;
-    final pos = _lastPos ?? llOf(m);
-    if (pos == null) return;
-    if (a.polys.any((pl) => inPoly(pos, pl))) {
-      _areaLogged.add(id);
-      api.call('incident/event', body: {'kind': 'area'}).catchError((_) {
-        _areaLogged.remove(id);
-        return <String, dynamic>{};
-      });
-    }
-  }
-
-  // ---------- eigener Standort ----------
-  /// Im Einsatz mit Einrückoption ohne Standortfreigabe: kein blauer Punkt, keine Abfrage (selfHidden)
-  bool get selfHidden {
-    final m = myInc; // Issue #167: nach der eigenen Teilnahme, auch wenn ein anderer Einsatz angezeigt wird
-    return m != null && !shares(js(m['mode']));
-  }
-
-  /// teilt den Standort: nach der eigenen Teilnahme, auch wenn ein anderer Einsatz angezeigt wird (Issue #167)
-  bool get sharing => myInc != null && shares(js(myInc!['mode']));
-
-  LatLng? get selfPartPos {
-    if (inc == null) return null;
-    final m = participants.where((p) => ji(p['user_id']) == uid && p['lat'] != null && p['left_at'] == null && p['mode'] != 'declined').firstOrNull;
-    return m == null ? null : llOf(m);
-  }
-
-  /// eigener Standort für Karte und Anzeige (selfAt)
-  LatLng? get selfAt => selfHidden ? null : (manualPos ?? (devPos != null ? LatLng(devPos!.latitude, devPos!.longitude) : selfPartPos));
-
-  Future<void> _syncPos() async {
-    if (!_visible || selfHidden) {
-      _stopPos();
-      return;
-    }
-    if (_posSub != null) return;
-    final lvl = await requestLocation();
-    if (lvl == locNone) {
-      locErr = 'nicht freigegeben (Standort in den Einstellungen der App erlauben)';
-      return;
-    }
-    locErr = '';
-    if (_posSub != null || !_visible) return;
-    _posSub = Geolocator.getPositionStream(
-            // dieselben Einstellungen wie track.dart: unter iOS gibt es nur einen Strom, und wer ihn zuerst öffnet, bestimmt sie (Issue #183)
-            locationSettings: locSettings(android: const Duration(seconds: 3)))
-        .listen((p) {
-      devPos = p;
-      locErr = '';
-      if (manualPos == null) {
-        final q = LatLng(p.latitude, p.longitude);
-        if (DateTime.now().millisecondsSinceEpoch - _lastSent > 3000) {
-          _sendPos(q);
-        } else {
-          _lastPos = q;
-        }
-      }
-      notifyListeners();
-    }, onError: (e) {
-      locErr = 'nicht verfügbar ($e)';
-      notifyListeners();
-    });
-    _hb ??= Timer.periodic(const Duration(seconds: 5), (_) {
-      final p = manualPos ?? _lastPos;
-      if (p != null && DateTime.now().millisecondsSinceEpoch - _lastSent > 10000) _sendPos(p);
-    });
-  }
-
-  void _stopPos() {
-    _posSub?.cancel();
-    _posSub = null;
-    _hb?.cancel();
-    _hb = null;
-    if (selfHidden) devPos = null;
-  }
-
-  Future<void> _sendPos(LatLng p) async {
-    _lastPos = p;
-    if (!sharing) return;
-    _lastSent = DateTime.now().millisecondsSinceEpoch;
-    try {
-      final bs = manualPos == null ? await Beacons.forReport(acc) : null; // Fahrzeuge (Issue #177)
-      await api.call('incident/location', body: {
-        'lat': p.latitude,
-        'lon': p.longitude,
-        'beacons': ?bs,
-        if (bs != null) 'batt': ?Beacons.battFor(acc), // Batteriestand (Issue #224)
-        if (manualPos == null && devPos != null) 'acc': devPos!.accuracy,
-        // Gewässer nur, wenn der angezeigte Einsatz der eigene ist (sonst ist das Gewässernetz eines anderen geladen, Issue #167)
-        'water': !otherShown && waterDist(p, nets.values.map((n) => n.net).whereType<RiverNet>()) < waterM ? 1 : 0,
-        // Wasserzeit (Issue #241): Abstand zur Gewässerachse, nur mit geladenem Gewässernetz des eigenen Einsatzes
-        if (!otherShown && nets.values.any((n) => n.net != null)) 'wd': waterDist(p, nets.values.map((n) => n.net).whereType<RiverNet>()).clamp(0, 9999).round(),
-        'manual': manualPos != null ? 1 : 0
-      });
-      locStatus = 'Standort wird geteilt (${fmtT(DateTime.now().millisecondsSinceEpoch / 1000)})';
-      if (!demo) unawaited(locResult(acc, myIncId));
-    } catch (e) {
-      locStatus = 'Standort senden fehlgeschlagen: $e';
-      if (!demo) unawaited(locResult(acc, myIncId, err: e is ApiError ? e.message : '$e'));
-    }
-    _checkArea();
-  }
-
-  /// Standort manuell setzen (Test), null = wieder Gerätestandort
-  void setManual(LatLng? p) {
-    manualPos = p;
-    if (p != null) _sendPos(p);
-    notifyListeners();
   }
 
   // ---------- Lebenszyklus ----------
