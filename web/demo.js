@@ -23,7 +23,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
   try{Object.defineProperty(window,'localStorage',{configurable:true,get:()=>store})}catch(e){console.warn('Demo: localStorage nicht umgeleitet',e)}
   const now=()=>Math.floor(Date.now()/1000);
   // ---------- feste Daten ----------
-  let FEAT={area:1,res:1,msg:1,poi:1,ext:1,rd:1,pub:0,rec:1,nav:1,place:1,hydro:1,pinfo:1,geo:0,veh:1,vehp:1,call:0,wtime:0,sos:1,cc:1}; // öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern, Wasserzeit (#241) nicht simuliert
+  let FEAT={area:1,res:1,msg:1,poi:1,ext:1,rd:1,pub:0,rec:1,nav:1,place:1,hydro:1,pinfo:1,geo:0,veh:1,vehp:1,call:0,wtime:0,sos:1,cc:1,sitrep:1}; // öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern, Wasserzeit (#241) nicht simuliert
   let KINDS=[{id:1,name:'Einsatz',color:'#ff4d2e',alarm:'high',alarm_name:'Hoch',mode_up:0,msg_lvl:'normal',end_lvl:'normal',rec:0,air:1,grp_off:[],grp_def:[],persons:0,open_all:0,plans:0,snd:'horn2',can:1,no_grp:0,features:FEAT},
                {id:2,name:'Übung',color:'#1d7fd1',alarm:'normal',alarm_name:'Normal',mode_up:1,msg_lvl:'normal',end_lvl:'normal',rec:1,air:1,grp_off:[],grp_def:[],persons:0,open_all:0,plans:0,snd:'horn2',can:1,no_grp:0,features:FEAT}];
   let ROLES=[{id:1,name:'Einsatzleitung',color:'#d62828',is_lead:1,is_post:0,can_message:1},{id:2,name:'Rettungsboot',color:'#1d7fd1',is_lead:0,is_post:0,can_message:1},
@@ -391,6 +391,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
       if(b.id){const f=PLACES.find(x=>x.id===+b.id)||fail('Standort nicht gefunden',404),off=i.stop_off||[],x=!!b.off;if(x!==off.includes(f.id)){i.stop_off=x?[...off,f.id]:off.filter(v=>v!==f.id);
         logev(ME_ID,'stop','berücksichtigt die Flusssperre «'+f.name+(x?'» im Suchgebiet nicht mehr':'» wieder im Suchgebiet'))}}return{ok:true}},
     'incident/open':b=>{needLead();I().open_join=b.on?1:0;return{ok:true}},
+    'incident/sitrep':b=>{needLead('Nur die Einsatzleitung kann ein Lagebild erstellen');logev(ME_ID,'sitrep',b.anon?'erstellt ein Lagebild (PDF, Namen anonym)':'erstellt ein Lagebild (PDF)');return{ok:true}}, // Lagebild (Issue #249): PDF im Browser, hier nur der Log-Eintrag
     'incident/invite/add':()=>fail('Im Demo-Modus sind bereits alle Personen aufgeboten.'),
     'incident/air/set':b=>{needLead();const on=b.on?1:0;if(on!==I().air){I().air=on;logev(ME_ID,'air',on?'schaltet die Helikopter ein':'schaltet die Helikopter aus')}return{ok:true}},
     'incident/sos':b=>{const i=needInc();if(!featOf(kindOf(i)).sos)fail('Die Funktion «Notruf» ist ausgeschaltet',403);

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<script src="i18n.js?v=0"></script><!-- Mehrsprachigkeit (Issue #66), vor allen anderen Skripten -->
+<title>Swiftwater Rescue – Lagebild</title>
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="common.css?v=0">
+<style>
+/* Lagebild als PDF (Issue #249) für die native App (openWeb, Adresse lagebild.html?inc=<Einsatz>): lädt den Stand, berechnet das Suchgebiet wie die Einsatz-App und erzeugt das PDF mit einsatz/lagebild.js */
+#lbHead{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;padding-top:calc(.6rem + env(safe-area-inset-top));border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
+#lbHead h1{font-size:1.05rem;margin:0;flex:1;min-width:0}
+#lb{padding:.6rem 1rem calc(1rem + env(safe-area-inset-bottom));max-width:700px;margin:0 auto}
+#lb label.row{display:flex;gap:.5rem;align-items:center;margin:.6rem 0}
+#lb label.row input{flex:0 0 auto}
+</style>
+</head><body>
+<div id="lbHead"><a class="btn" href="./">‹ Zur Einsatz-App</a><h1>Lagebild (PDF)</h1></div>
+<div id="lb"><p class="mut">Wird geladen …</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script><!-- nur für die Berechnung des Suchgebiets (common.js), keine Karte -->
+<script src="common.js?v=0"></script>
+<script src="einsatz/lagebild.js?v=0"></script>
+<script>
+// Angemeldet über sw_token (die App setzt ihn in der WebView); ohne Anmeldung zurück zur Einsatz-App. Speichern über saveBlob (in der App: teilen über share_plus).
+let me=null; // fmtSpd liest die Einheit der Geschwindigkeit aus me
+(async()=>{const el=document.getElementById('lb');if(!token){location.href='./';return}
+  INC_SEL=+new URLSearchParams(location.search).get('inc')||0;
+  const say=h=>el.innerHTML=h;
+  try{const m=await api('me');me=m.me||m;const[R,M,s]=await Promise.all([api('roles'),api('modes'),api('incident/state')]);const i=s.incident;
+    if(!i)return say('<p class="mut">Es läuft kein Einsatz.</p>');
+    if(!s.can_manage)return say('<p class="mut">Nur die Einsatzleitung kann ein Lagebild erstellen.</p>');
+    if(s.features&&s.features.sitrep===0)return say('<p class="mut">Die Funktion «Lagebild» ist für diesen Einsatztyp ausgeschaltet.</p>');
+    if(s.maps)mapsSet(s.maps,s.map_def);
+    say(`<p><b translate="no">${esc(kindOf(i).name)}: ${esc(i.message)}</b></p><p class="mut">Fester Stand für die Übergabe an Polizei, Feuerwehr oder Einsatzzentrale: Karte mit Legende, PLS in LV95 und WGS84, Fliessgeschwindigkeit und Driftdistanz, Rettlinge, Einsatzkräfte je Spezialrolle, Aufträge und die letzten 20 Log-Einträge. Die Karte zeigt das ganze Einsatzgebiet.</p>
+      <label class="row"><input type="checkbox" id="lbAnon"> <span>Namen anonym (nur Spezialrolle bzw. Einrückoption)</span></label>
+      <div class="row"><button class="pri" id="lbGo" disabled>Suchgebiet wird berechnet …</button></div><p class="mut" id="lbSt"></p>`);
+    // Suchgebiet wie in der Einsatz-App (Gewässernetz über den Server), warten bis alle Netze geladen sind (höchstens 25 s)
+    const nets=new Map(),on=k=>!s.features||s.features[k]!==0,posts=[...(s.participants||[]).filter(p=>p.lat!=null&&!p.left_at),...(on('ext')?s.externals||[]:[])].filter(p=>(R.find(r=>r.id==p.role_id)||{}).is_post);
+    const calc=()=>searchArea(on('area')?s.sources||[]:[],nets,i.flow_ms,s.now,posts,(q,r)=>overpassNet('overpass',{around:[r,q.lat,q.lon]},'overpass/put'),()=>{},on('res')?s.rescuees:[],s.stops||[],null,s.flow_area);
+    let a=calc();const t0=Date.now();while([...nets.values()].some(n=>n.loading)&&Date.now()-t0<25000){await new Promise(r=>setTimeout(r,500));a=calc()}
+    const b=document.getElementById('lbGo');b.disabled=false;b.textContent='Lagebild (PDF) erstellen';
+    b.onclick=async()=>{b.disabled=true;const st=document.getElementById('lbSt');st.textContent='Wird erstellt …';
+      try{const D=lbData(s,R,M,{polys:a.polys,lines:a.lines,circles:a.circles,info:a.info},MAP_PROVIDERS[baseSaved('sw_base_'+i.id)],null,[...nets.values()].flatMap(n=>n.ways||[]).map(w=>w.geometry),me.name,me.org_info);
+        await lbMake(D,{anon:document.getElementById('lbAnon').checked});st.textContent=''}catch(e){st.textContent='';fail(e)}finally{b.disabled=false}}}
+  catch(e){say(`<p class="mut">${esc(e.message||'Fehler')}</p>`)}})();
+</script>
+</body></html>

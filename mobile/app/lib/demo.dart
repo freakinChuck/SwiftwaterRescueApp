@@ -66,6 +66,7 @@ const _feat = {
   'wtime': 0, // Wasserzeit (Issue #241) im Demo nicht simuliert
   'sos': 1,
   'cc': 1,
+  'sitrep': 0, // Lagebild (Issue #249): nativ über die Web-Fassung, im Demo nicht verfügbar
 }; // öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern
 _J _kind(int id, String name, String color, String alarm, String an, int modeUp, int rec) => {
   'id': id,
@@ -1961,6 +1962,10 @@ class Demo {
         return {'ok': true};
       case 'incident/open':
         _needLead().openJoin = b['on'] == true || b['on'] == 1 ? 1 : 0;
+        return {'ok': true};
+      case 'incident/sitrep': // Lagebild (Issue #249): nativ über die Web-Fassung (im Demo nicht verfügbar), hier nur der Log-Eintrag wie der Server
+        _needLead('Nur die Einsatzleitung kann ein Lagebild erstellen');
+        _logev(_meId, 'sitrep', b['anon'] == true || b['anon'] == 1 ? 'erstellt ein Lagebild (PDF, Namen anonym)' : 'erstellt ein Lagebild (PDF)');
         return {'ok': true};
       case 'incident/invite/add':
         _fail('Im Demo-Modus sind bereits alle Personen aufgeboten.');

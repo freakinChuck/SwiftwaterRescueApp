@@ -224,7 +224,7 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 
 ## 14. Funktionen ein-/ausschalten (FU)
 
-- **FU-01** – In der Verwaltung je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen & Bereiche, Externe Einsatzkräfte, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, Feste Standorte, Pegel & Abfluss, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge, Personen im Fahrzeug, Direktanruf, Dokumente (#35, #79, #96, #125, #105, #182, #113, #177, #44, #229).
+- **FU-01** – In der Verwaltung je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen & Bereiche, Externe Einsatzkräfte, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, Feste Standorte, Pegel & Abfluss, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge, Personen im Fahrzeug, Direktanruf, Dokumente, Lagebild (#35, #79, #96, #125, #105, #182, #113, #177, #44, #229, #249).
 - **FU-02** – Gilt sofort, auch im laufenden Einsatz; der Server liefert keine Daten ausgeschalteter Funktionen und lehnt deren Aktionen ab; Daten bleiben erhalten (#35).
 - **FU-03** – Neue Funktionen sind standardmässig eingeschaltet (#35).
 
@@ -250,6 +250,7 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 - **LO-18** – Einsatzfeedback konfigurierbar (Auswertung → «After Action Review einrichten»): ein/aus, eigene Fragen mit denselben Feldarten wie das Review (ohne Bilder), Einleitung, Frist, Antworten ohne Namen, automatische Anforderung beim Einsatzende je Einsatztyp; die Antworten stehen als eigener, abschaltbarer Abschnitt im Dokument (#103).
 - **LO-19** – AAR-Arbeitsplatz: Erfassen und Bearbeiten des Reviews auf einer Vollbildseite mit dem Formular und daneben den Einsatzdaten (Einsatzkräfte, Rettlinge, Externe, Log und Replay), dem Einsatzfeedback (Stand, Anfordern, Übersicht der Auswahlantworten, alle Antworten) und dem Einsatzlog mit Suche; Speichern lässt die Seite offen (#103).
 - **LO-20** – Anonymisierung des Einsatzfeedbacks: «Freitexte entfernen» löscht die Antworten, «Teilnahmen lösen» löst sie vom Konto (#103).
+- **LO-21** – Lagebild (PDF): Die Einsatzleitung erstellt im Register «Leitung» jederzeit einen festen Stand für die Übergabe an Partner (Polizei, Feuerwehr, Einsatzzentrale). Inhalt: Kopf mit Einsatz, Typ, Alarm, Stand und Organisation mit Logo; Karte (ganzes Einsatzgebiet oder aktuelle Ansicht) aus der Grundkarte mit PLS, Suchgebiet, Einsatzkräften, Externen, Markierungen und Rettlingen, Massstab, Nordpfeil und Legende (ohne Kacheln als Skizze); PLS in LV95 und WGS84, Fliessgeschwindigkeit und Driftdistanz; Rettlinge mit Status, Einsatzkräfte je Spezialrolle mit Anzahl, Aufträge, Markierungen und die letzten 20 Log-Einträge. Wahlweise anonym (nur Spezialrolle bzw. Einrückoption, «Rettling n»). Ist die öffentliche Ansicht eingeschaltet, steht ihr Link als Live-Ansicht im PDF. Das Erstellen steht im Einsatzlog. Je Einsatztyp ausschaltbar; in der nativen App über die Web-Seite «lagebild.html» (#249).
 - Einsatzarchiv-Export (**offen**).
 
 ## 16. Aufzeichnung und Replay (AR)
