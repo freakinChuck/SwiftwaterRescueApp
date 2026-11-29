@@ -1,6 +1,27 @@
 {
   "versions": [
     {
+      "version": "1.7.0",
+      "date": "2026-11-29",
+      "items": [
+        "Ausbildung: in der nativen App selbst erfassen (Karte im Profil war leer) (#282)",
+        "Streckentyperkennung der Abschnitte verbessern (Issue #281) (#283)",
+        "SecReview kritisch: Profilbild-XSS und Passwortregeln (#267, #268) (#277)",
+        "Sicherheit (hoch): Anmeldesperre und gehashte Tokens mit Ablauf (#278)",
+        "SecReview mittel: Sicherheits-Header, overpass/put, Signatur der Partner, SSRF (#279)",
+        "SecReview (Prio tief): Versionsangaben ohne Anmeldung, esc() maskiert ' (#280)",
+        "Zwei-Faktor-Anmeldung mit Authenticator-App (Issue #284) (#285)",
+        "CLAUDE.md aufräumen, Details nach docs/TECHNIK.md (#286)",
+        "API: index.php nach Themen in eigene Dateien aufteilen (#287)",
+        "Projekt-Agenten für Routinearbeit auf günstigeren Modellen (#288)",
+        "Verwaltung: admin.html nach Bereichen in web/admin/ aufteilen (#289)",
+        "Einsatz-App: index.html nach Themen in web/einsatz/ aufteilen (#290)",
+        "Native App: map_page.dart und store.dart in part-Dateien aufteilen (#291)",
+        "IIS: keine Antwort 500 bei Warnungen; Texte aus flow.php übersetzen (#292)",
+        "Release: VERSION danach auf die nächste Patch-Version setzen (#293)"
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "2026-11-28",
       "items": [
