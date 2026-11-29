@@ -44,8 +44,16 @@ function drawHydro(){if(!hyLayer)return;const ids=feat('hydro')&&vis('hydro')?hy
 function hyList(){const inc=st&&st.incident,ir=hyInc(),is=[...new Set(ir.map(r=>r.station))],mine=hyMine().filter(i=>!is.includes(i));
   const row=i=>{const s=hyStation(i);if(!s)return`<div class="hyli"><div><b>Station ${esc(i)}</b><div class="mut">${hyNow(i)}</div></div></div>`;return`<div class="hyli"><div><b>${esc(hyName(s))}</b>${hyDist(i)?` <span class="mut">${hyDist(i).slice(3)}</span>`:''}<div class="mut">${hyNow(i)}</div>${hyFq(i)||hyFlUp(i)}${hyPh(i)}</div><div class="hyb"><button data-hyz="${esc(i)}">Zeigen</button>${hyKlBtn(i)}${navBtn(s.lat,s.lon,hyName(s))}</div></div>`};
   const hasPls=inc&&(inc.lat!=null||(st.rescuees||[]).some(r=>r.pls_lat!=null));
-  return (inc?`<h5>Beim PLS</h5>${is.length?is.map(row).join(''):`<div class="mut">${hasPls?'Noch keine Werte erfasst (keine Messstation im Umkreis oder BAFU nicht erreichbar, siehe Log).':'Werden erfasst, sobald ein PLS bekannt ist. Am Einsatzende folgen die Werte derselben Stationen.'}</div>`}<h5>Meine Messstationen</h5>`:'')
+  return (inc?hyRiseH()+`<h5>Beim PLS</h5>${is.length?is.map(row).join(''):`<div class="mut">${hasPls?'Noch keine Werte erfasst (keine Messstation im Umkreis oder BAFU nicht erreichbar, siehe Log).':'Werden erfasst, sobald ein PLS bekannt ist. Am Einsatzende folgen die Werte derselben Stationen.'}</div>`}<h5>Meine Messstationen</h5>`:'')
     +(mine.length?mine.map(row).join(''):`<div class="mut">${hyMine().length?'Stehen schon oben.':'Keine gewählt. Im Profil kannst du Messstationen wählen, die du hier und auf der Karte siehst.'}</div>`)}
+// Warnung bei steigendem Pegel oder Abfluss (Issue #246): st.hydro_rise aus incident/state mit den Warnungen der letzten Stunde (neueste zuerst), den überwachten
+// Stationen (up = flussaufwärts) und den Schwallbetrieben im Umkreis (feste Standorte mit der Wirkung «Schwallbetrieb»). Meldungen kommen als alerts, Push sendet der Server.
+const hyRise=()=>st&&st.incident&&feat('hydro')&&st.hydro_rise||null;
+function hydroChip(){const r=hyRise(),w=r&&r.warn||[];if(!w.length)return'';return`<span class="mchip hyc" title="${esc(w[0].b)}">🌊 ${esc(w[0].t)}${w.length>1?` +${w.length-1}`:''}</span>`}
+function hyRiseH(){const r=hyRise();if(!r)return'';const w=r.warn||[],sg=r.surge||[],ws=r.st||[];
+  return(w.length?`<div class="hywarn">${w.map(x=>`<div><b>🌊 ${esc(x.t)}</b> <span class="mut">${fmtT(x.at)}</span><div translate="no">${esc(x.b)}</div></div>`).join('')}</div>`:'')
+    +(sg.length?`<div class="mut">🌊 Schwallbetrieb im Umkreis: ${sg.map(p=>`<span translate="no">${esc(p.name)}</span> (${hyN(p.dist/1000,1)} km)`).join(', ')}. Pegel und Abfluss können plötzlich steigen.</div>`:'')
+    +(r.on&&ws.length?`<div class="mut" style="font-size:.75rem">Überwacht auf steigenden Pegel und Abfluss: ${ws.map(x=>`<span translate="no">${esc(x.name)}</span>${x.up?' (flussaufwärts)':''}`).join(', ')}</div>`:'')}
 function hydroCard(){if(!feat('hydro'))return'';return mcard('Pegel &amp; Abfluss',hyList()
     +`<div class="mbtns"><button data-hyp>Messstationen wählen</button></div><div class="mut" style="font-size:.75rem">Quelle: BAFU (über api.existenz.ch bzw. hydrodaten.admin.ch). Werte ungeprüft. Gefahrenstufen 1–5 gemäss BAFU.</div>`)}
 // Zeigen: Kategorie einblenden, Karte auf die Station; am Handy schliesst das Menü bzw. das Seitenfenster

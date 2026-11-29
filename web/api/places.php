@@ -2,7 +2,7 @@
 // Feste Standorte: Kategorien, Eigenschaften, Navigationspunkte (Issue #96, #134, #182)
 // Ausgelagert aus index.php und dort ganz am Anfang eingebunden: nur Konstanten und Funktionen, die Routen stehen in placeRoute() (vor dem switch aufgerufen).
 
-const PLACE_EFFECTS = ['none' => 'Nur Anzeige', 'warn' => 'Warnung (Flussdistanz, im Suchgebiet hervorgehoben)', 'stop' => 'Begrenzt das Suchgebiet (wie ein Sicherungsposten)'];
+const PLACE_EFFECTS = ['none' => 'Nur Anzeige', 'warn' => 'Warnung (Flussdistanz, im Suchgebiet hervorgehoben)', 'stop' => 'Begrenzt das Suchgebiet (wie ein Sicherungsposten)', 'surge' => 'Schwallbetrieb (Kraftwerk: Hinweis bei Pegel & Abfluss)']; // surge: Issue #246
 const PLACE_NAV_MAX = 10;
 // Vorbereitete Übung eines Einsatzes (Issue #29) und ob die angemeldete Person sie leitet (Übungsleitung: Rechte der Einsatzleitung, wird nicht alarmiert, kann zusätzlich teilnehmen)
 // Feste Standorte (Issue #96): permanente bei scharfen Einsätzen und spontanen Übungen alle aktiven; bei vorbereiteten Übungen die gewählten (ex_plans.places, JSON, NULL = alle) plus die eigenen der Übung

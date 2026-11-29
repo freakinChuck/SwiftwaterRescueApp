@@ -141,6 +141,15 @@ Bei Stationen mit Kennlinie steht zusätzlich die aktuelle **Fliessgeschwindigke
 
 ![Messstationen](img/messstationen.jpg)
 
+**Warnung bei steigendem Pegel oder Abfluss:** Während des Einsatzes beobachtet die App die Stationen beim PLS und bis zu zwei Stationen flussaufwärts. Steigt der Abfluss (bei Stationen ohne Abfluss der Pegel) innerhalb kurzer Zeit stark an oder meldet das BAFU eine höhere Gefahrenstufe, erscheint eine Warnung:
+
+- Im **Kopf des Menüs** steht ein blauer Chip 🌊 mit der neusten Warnung (und «+n» für weitere).
+- Oben in der Karte **Pegel & Abfluss** und im Fenster **Messstationen** stehen die Warnungen der letzten Stunde, die **Schwallbetriebe** im Umkreis und die überwachten Stationen.
+- Die Warnung erscheint im Einsatzlog und als Hinweis; die aktiven Teilnehmenden erhalten zudem einen Push mit hoher Stufe (kritisch, wenn der Einsatztyp Nachrichten kritisch meldet; keiner bei der Stufe «Keine»).
+- Eine weitere Warnung zur selben Station folgt erst, wenn der Wert nochmals um die Schwelle steigt.
+
+**Schwallbetriebe** sind Kraftwerke, die das Wasser plötzlich einleiten können. Liegt einer im Umkreis des PLS, steht das im Einsatzlog und in jeder Warnung, und er trägt auf der Karte das Zeichen 🌊. Die App gibt dazu keine Empfehlung zur Fliessgeschwindigkeit; die Lage beurteilt die Einsatzleitung.
+
 Die Marker auf der Karte sind nach der Gefahrenstufe eingefärbt. Die Werte zu Beginn und am Ende eines Einsatzes stehen im Einsatzlog.
 
 ## Unwetterwarnungen {#unwetter}

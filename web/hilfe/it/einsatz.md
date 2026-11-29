@@ -116,6 +116,15 @@ Il pulsante della mappa **Stazioni di misura** mostra livello, portata e tempera
 
 ![Stazioni di misura](img/messstationen.jpg)
 
+**Avviso in caso di aumento del livello o della portata:** Durante l'intervento l'app sorveglia le stazioni al PLS e fino a due stazioni a monte. Se la portata (il livello per le stazioni senza portata) aumenta fortemente in breve tempo o l'UFAM segnala un grado di pericolo superiore, compare un avviso:
+
+- L'**intestazione del menu** mostra un chip blu 🌊 con l'ultimo avviso (e «+n» per gli altri).
+- In alto nella scheda **Livello & portata** e nella finestra **Stazioni di misura** compaiono gli avvisi dell'ultima ora, i **deflussi discontinui** nei dintorni e le stazioni sorvegliate.
+- L'avviso compare nel log dell'intervento e come indicazione; i partecipanti attivi ricevono inoltre un push di livello alto (critico se il tipo d'intervento segnala i messaggi come critici; nessuno al livello «Nessuno»).
+- Un ulteriore avviso per la stessa stazione segue solo quando il valore aumenta ancora della soglia.
+
+I **deflussi discontinui** sono centrali che possono immettere l'acqua improvvisamente. Se uno si trova nel raggio del PLS, è indicato nel log dell'intervento e in ogni avviso e porta il segno 🌊 sulla mappa. L'app qui non dà alcuna raccomandazione sulla velocità della corrente; la situazione la valuta la direzione dell'intervento.
+
 I marcatori sulla mappa sono colorati secondo il grado di pericolo. I valori all'inizio e alla fine di un intervento si trovano nel registro dell'intervento.
 
 ## Radio {#funk}

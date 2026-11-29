@@ -240,7 +240,8 @@ bool placeEff(IncStore s, J f, String e) => placePropsOf(s, f).any((p) => p['eff
 bool stopOn(IncStore s, J f) => s.inc != null && jl(s.st?['stops']).any((x) => ji(x['id']) == ji(f['id']));
 
 /// Zeichen vor dem Namen: ⛔ wirksame Sperre, ⚠ Warnung bzw. nicht berücksichtigte Sperre
-String placeBadge(IncStore s, J f) => stopOn(s, f) ? '⛔ ' : (placeEff(s, f, 'warn') || placeEff(s, f, 'stop') ? '⚠ ' : '');
+/// Zeichen am Marker: ⛔ Flusssperre, ⚠ Warnung, 🌊 Schwallbetrieb (Issue #246)
+String placeBadge(IncStore s, J f) => stopOn(s, f) ? '⛔ ' : (placeEff(s, f, 'warn') || placeEff(s, f, 'stop') ? '⚠ ' : (placeEff(s, f, 'surge') ? '🌊 ' : ''));
 
 /// Eigenschaften als Text («⛔ Flusssperrung · 🛶 Einwasserung möglich»)
 String placePropsText(IncStore s, J f) => placePropsOf(s, f).map((p) => '${js(p['icon'])} ${js(p['name'])}'.trim()).join(' · ');

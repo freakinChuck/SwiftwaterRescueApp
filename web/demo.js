@@ -274,6 +274,8 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
     i.msgs.forEach(m=>{const to=m.recipients?m.recipients.map(uname).join(', '):'alle';rows.push({id:1e9+m.id,ts:m.created,kind:'message',name:uname(m.from_user),
       text:`Nachricht an ${to}: ${m.text}`+(m.lat!=null?` · Standort ${f5(m.lat)}, ${f5(m.lon)}`:'')+(m.mark_lat!=null?` · Kartenmarkierung ${f5(m.mark_lat)}, ${f5(m.mark_lon)}${m.mark?'':' (entfernt)'}`:'')})});
     return rows.sort((a,b)=>b.ts-a.ts||b.id-a.id).slice(0,1000)}
+  // Warnung bei steigendem Pegel oder Abfluss (Issue #246): im Demo nur die überwachten Stationen, ohne Warnungen und Schwallbetriebe (die Messreihe führt der Server)
+  function hydroRise(i){const h=hydroInc(i);return{on:1,warn:[],st:h.map(x=>({id:x.station,name:(x.water?x.water+', ':'')+x.name,up:0})),at:h.length?now():null,surge:[]}}
   function hydroInc(i){if(i.lat==null&&!i.res.some(r=>r.pls_lat!=null))return[];const a=anchor(i)||P.pls,t=i.alarm_at+30;
     // Vorgaben der Organisation: wie der Server die nächsten Stationen mit Messwerten im Umkreis (15 km, höchstens 3, ohne Seen)
     const hs=S.org?HYDRO.filter(h=>h.type!=='lake'&&h.lat!=null&&(h.flow!=null||h.height!=null||h.level!=null)).map(h=>[hav(a[0],a[1],h.lat,h.lon),h]).filter(x=>x[0]<=15000).sort((x,y)=>x[0]-y[0]).slice(0,3).map(x=>x[1]):HYDRO.slice(0,i.script==='bsp'?2:1);
@@ -296,7 +298,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
       groups:GROUPS,marks:[],messages:canRead?i.msgs.filter(m=>m.id>since).map(m=>({id:m.id,from_user:m.from_user,text:m.text,created:m.created,recipients:m.recipients,lat:m.lat,lon:m.lon,mark_lat:m.mark_lat,mark_lon:m.mark_lon,from_name:uname(m.from_user)})):[],
       msg_marks:canRead?i.msgs.filter(m=>m.mark).map(m=>({id:m.id,from_user:m.from_user,text:m.text,created:m.created,lat:m.mark_lat,lon:m.mark_lon,from_name:uname(m.from_user)})):[],
       me:part()?{...part()}:null,is_lead:isLead(),can_manage:mgr,ai:null,can_flow:act||mgr,flow_area:faOut(i),can_message:act||mgr,can_read_messages:canRead,critical:lvl==='crit',level:lvl,msg_level:K.msg_lvl,end_level:K.end_lvl,
-      alarm:i.created_by!==ME_ID,absent:0,my_abs:absNow(),features:featOf(K),air:i.air?1:0,air_inc:i.air?1:0,ex_lead:false,ex_title:null,ex_injects:[],log:act||mgr?logRows(i):null,hydro:hydroInc(i),veh:featOf(K).veh?vehOut(i):null,
+      alarm:i.created_by!==ME_ID,absent:0,my_abs:absNow(),features:featOf(K),air:i.air?1:0,air_inc:i.air?1:0,ex_lead:false,ex_title:null,ex_injects:[],log:act||mgr?logRows(i):null,hydro:hydroInc(i),hydro_rise:hydroRise(i),veh:featOf(K).veh?vehOut(i):null,
       sos:featOf(K).sos?i.sos.filter(x=>x.ended_at==null).map(x=>({...x,name:uname(x.user_id),ack_name:x.ack_by?uname(x.ack_by):null,mine:x.user_id===ME_ID?1:0,to_me:x.user_id!==ME_ID&&act?1:0})):[],
       sos_cfg:featOf(K).sos?{hold:2,countdown:5,conf:1,radius_km:2,to:'near'}:null,...mapsOut(),now:t}}
   // Overpass: wie der Server ohne Antwort (502 mit fertiger Abfrage), das Gerät fragt dann direkt (overpassNet in common.js); Ergebnisse bleiben bis zum Neuladen im Speicher

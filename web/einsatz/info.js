@@ -153,7 +153,8 @@ const stopOn=f=>!!(st&&st.incident&&(st.stops||[]).some(s=>s.id===f.id));
 const stopCands=()=>((st&&st.incident&&feat('place')&&st.places)||[]).filter(f=>placeEff(f,'stop'));
 const propChips=f=>placePropsOf(f).map(p=>`<span class="pchip" style="border-color:${esc(p.color||'#6c757d')}">${esc(p.icon||'')} ${esc(p.name)}</span>`).join('');
 // Zeichen am Marker: ⛔ wirksame Flusssperre, ⚠ Warnung bzw. nicht berücksichtigte Sperre; inl = vor dem Namen in Listen und Popups
-const placeBadge=(f,inl)=>{const b=stopOn(f)?'⛔':placeEff(f,'warn')||placeEff(f,'stop')?'⚠':'';return!b?'':inl?b+' ':`<i class="plb" title="${stopOn(f)?'Flusssperre: begrenzt das Suchgebiet':'Achtung'}">${b}</i>`};
+// Zeichen am Marker: ⛔ Flusssperre, ⚠ Warnung, 🌊 Schwallbetrieb (Issue #246)
+const placeBadge=(f,inl)=>{const b=stopOn(f)?'⛔':placeEff(f,'warn')||placeEff(f,'stop')?'⚠':placeEff(f,'surge')?'🌊':'';return!b?'':inl?b+' ':`<i class="plb" title="${stopOn(f)?'Flusssperre: begrenzt das Suchgebiet':b==='🌊'?'Schwallbetrieb: Pegel und Abfluss können plötzlich steigen':'Achtung'}">${b}</i>`};
 // Einsatzleitung: Sperre dieses Standorts für den Einsatz aus- bzw. wieder einschalten (nur wenn die Sperren insgesamt gelten)
 const stopBtn=(f,sm)=>st&&st.incident&&st.can_manage&&feat('area')&&st.incident.stop_on&&placeEff(f,'stop')?`<button data-pstop="${f.id}" data-off="${stopOn(f)?1:0}" title="${stopOn(f)?'Suchgebiet endet hier nicht mehr (nur in diesem Einsatz)':'Suchgebiet endet wieder hier'}">${sm?(stopOn(f)?'⛔ aus':'⛔ an'):stopOn(f)?'⛔ Sperre aufheben (Einsatz)':'⛔ Sperre wieder berücksichtigen'}</button>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pstop]');if(!b)return;api('incident/stops',{id:+b.dataset.pstop,off:+b.dataset.off}).then(()=>{map.closePopup();poll()}).catch(fail)});

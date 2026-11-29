@@ -116,6 +116,15 @@ Le bouton de carte **Stations de mesure** affiche niveau, débit et température
 
 ![Stations de mesure](img/messstationen.jpg)
 
+**Alerte en cas de hausse du niveau ou du débit :** Pendant l'intervention, l'app surveille les stations au PLS et jusqu'à deux stations en amont. Si le débit (le niveau pour les stations sans débit) augmente fortement en peu de temps ou si l'OFEV annonce un degré de danger supérieur, une alerte apparaît :
+
+- L'**en-tête du menu** affiche une pastille bleue 🌊 avec la dernière alerte (et « +n » pour les suivantes).
+- En haut de la carte **Niveau & débit** et dans la fenêtre **Stations de mesure** figurent les alertes de la dernière heure, les **éclusées** à proximité et les stations surveillées.
+- L'alerte apparaît dans le journal d'intervention et comme indication ; les participants actifs reçoivent en plus un push de niveau élevé (critique si le type d'intervention signale les messages comme critiques ; aucun au niveau «Aucun»).
+- Une nouvelle alerte pour la même station ne suit que lorsque la valeur augmente à nouveau du seuil.
+
+Les **éclusées** sont des centrales qui peuvent libérer l'eau brusquement. Si l'une se trouve dans le périmètre du PLS, cela figure dans le journal d'intervention et dans chaque alerte, et elle porte le signe 🌊 sur la carte. L'app ne donne ici aucune recommandation sur la vitesse du courant ; la direction d'intervention évalue la situation.
+
 Les marqueurs sur la carte sont colorés selon le degré de danger. Les valeurs au début et à la fin d'une intervention figurent dans le journal d'intervention.
 
 ## Radio {#funk}

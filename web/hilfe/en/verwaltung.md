@@ -186,9 +186,11 @@ Sources of the ADS-B data, filter (rescue helicopters, helicopters, all), who se
 
 Radius and number of gauging stations at the PLS, lakes yes or no, data sources with test.
 
+**Warning for rising water level or discharge**: switches the monitoring during an operation on or off (default on). You can set the **rise in discharge** in % (default 20), the **rise in water level** in cm for stations without discharge (default 10), the **time window** in minutes (default 30), the **radius upstream** in km (default 30; 0 = no stations upstream, surge operations then within the radius around each PLS as above) and **warning at a higher danger level** of the FOEN. You set surge operations at the [fixed locations](#standorte) (property with the effect «Surge operation»).
+
 ### Fixed locations {#standorte}
 
-Places, areas and lines that appear on the map in every operation, for example boat launches, depots or navigation channels. With categories (shown or hidden by default, prioritised), properties (for example “river barrier”, which limits the search area, or a warning) and navigation points (access roads).
+Places, areas and lines that appear on the map in every operation, for example boat launches, depots or navigation channels. With categories (shown or hidden by default, prioritised), properties (for example “river barrier”, which limits the search area, or a warning, or “surge operation” for power plants: hint on water level & discharge, sign 🌊 on the map) and navigation points (access roads).
 
 ![Fixed locations](img/admin-standorte.jpg)
 

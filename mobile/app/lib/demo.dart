@@ -1290,6 +1290,18 @@ class Demo {
     return rows.take(1000).toList();
   }
 
+  /// Warnung bei steigendem Pegel oder Abfluss (Issue #246): im Demo nur die überwachten Stationen, ohne Warnungen und Schwallbetriebe (die Messreihe führt der Server)
+  _J _hydroRise(_Inc i) {
+    final h = _hydroInc(i);
+    return {
+      'on': 1,
+      'warn': <_J>[],
+      'st': h.map((x) => {'id': x['station'], 'name': '${(x['water'] ?? '') != '' ? '${x['water']}, ' : ''}${x['name']}', 'up': 0}).toList(),
+      'at': h.isEmpty ? null : DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      'surge': <_J>[],
+    };
+  }
+
   List<_J> _hydroInc(_Inc i) {
     if (i.lat == null && !i.res.any((r) => r['pls_lat'] != null)) return [];
     final a = _anchor(i) ?? _pls, t = i.alarmAt + 30, bsp = i.script == 'bsp';
@@ -1508,6 +1520,7 @@ class Demo {
       'ex_injects': [],
       'log': act || mgr ? _logRows(i) : null,
       'hydro': _hydroInc(i),
+      'hydro_rise': _hydroRise(i), // Warnung bei steigendem Pegel oder Abfluss (Issue #246)
       'veh': _featOf(_kindOf(i))['veh'] == 1 ? _vehOut(i) : null,
       'sos': _featOf(_kindOf(i))['sos'] == 1
           ? i.sos.where((x) => x['ended_at'] == null).map((x) => {...x, 'name': _uname(x['user_id'] as int), 'ack_name': x['ack_by'] == null ? null : _uname(x['ack_by'] as int), 'mine': x['user_id'] == _meId ? 1 : 0, 'to_me': x['user_id'] != _meId && act ? 1 : 0}).toList()

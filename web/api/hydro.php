@@ -24,17 +24,20 @@ const HYDRO_SOURCES = [
 const HYDRO_OLD = 86400; // ältere Messwerte gelten als nicht aktuell
 const HYDRO_TTL = 300; // Messwerte zwischenspeichern (BAFU misst alle 10 Minuten)
 const HYDRO_MAX = 20;  // persönliche Messstationen je Person
-const HYDRO_NUM = ['radius_km' => [15, 1, 100], 'n' => [3, 1, 10]]; // [Standard, Minimum, Maximum]: Umkreis um jeden PLS, Stationen je PLS
-const HYDRO_DEFAULT = ['radius_km' => 15, 'n' => 3, 'lakes' => 0, 'src' => ['api' => 1, 'web' => 1, 'bafu' => 1, 'fc' => 1]];
+// [Standard, Minimum, Maximum]: Umkreis um jeden PLS, Stationen je PLS; Warnung bei steigendem Pegel oder Abfluss (Issue #246): Anstieg des Abflusses in %, des Pegels in cm,
+// Zeitfenster in Minuten, Umkreis für Stationen flussaufwärts und Schwallbetriebe in km (0 = keine Stationen flussaufwärts, Schwallbetriebe im Umkreis radius_km)
+const HYDRO_NUM = ['radius_km' => [15, 1, 100], 'n' => [3, 1, 10], 'rise_pct' => [20, 5, 200], 'rise_cm' => [10, 2, 200], 'rise_min' => [30, 10, 120], 'up_km' => [30, 0, 100]];
+const HYDRO_DEFAULT = ['radius_km' => 15, 'n' => 3, 'rise_pct' => 20, 'rise_cm' => 10, 'rise_min' => 30, 'up_km' => 30, 'lakes' => 0, 'rise' => 1, 'rise_danger' => 1, 'src' => ['api' => 1, 'web' => 1, 'bafu' => 1, 'fc' => 1]];
+const HYDRO_BOOL = ['lakes', 'rise', 'rise_danger']; // Schalter der Einstellung hydro
 const HYDRO_ID = '/^[A-Za-z0-9_-]{1,12}$/';
 function hydroCfg() { $v = json_decode(setting('hydro', ''), true); $v = is_array($v) ? $v : []; $c = HYDRO_DEFAULT;
   foreach (HYDRO_NUM as $k => [$d, $lo, $hi]) if (is_numeric($v[$k] ?? null)) $c[$k] = (int)min(max((float)$v[$k], $lo), $hi);
-  if (isset($v['lakes'])) $c['lakes'] = $v['lakes'] ? 1 : 0;
+  foreach (HYDRO_BOOL as $k) if (isset($v[$k])) $c[$k] = $v[$k] ? 1 : 0;
   foreach (HYDRO_SOURCES as $k => $x) if (isset($v['src'][$k])) $c['src'][$k] = $v['src'][$k] ? 1 : 0;
   return $c; }
-function hydroIn($v) { if (!is_array($v)) fail('Ungültige Einstellung'); $o = [];
-  foreach (HYDRO_NUM as $k => [$d, $lo, $hi]) { if (!is_numeric($v[$k] ?? null) || $v[$k] < $lo || $v[$k] > $hi) fail("Wert ausserhalb des Bereichs ($lo–$hi)"); $o[$k] = (int)$v[$k]; }
-  $o['lakes'] = empty($v['lakes']) ? 0 : 1; $o['src'] = [];
+function hydroIn($v) { if (!is_array($v)) fail('Ungültige Einstellung'); $o = []; $old = hydroCfg(); // fehlende Werte bleiben unverändert
+  foreach (HYDRO_NUM as $k => [$d, $lo, $hi]) { if (!isset($v[$k])) { $o[$k] = $old[$k]; continue; } if (!is_numeric($v[$k]) || $v[$k] < $lo || $v[$k] > $hi) fail("Wert ausserhalb des Bereichs ({$lo}–{$hi})"); $o[$k] = (int)$v[$k]; }
+  foreach (HYDRO_BOOL as $k) $o[$k] = isset($v[$k]) ? (empty($v[$k]) ? 0 : 1) : $old[$k]; $o['src'] = [];
   foreach (HYDRO_SOURCES as $k => $x) $o['src'][$k] = isset($v['src'][$k]) ? (empty($v['src'][$k]) ? 0 : 1) : hydroCfg()['src'][$k];
   return $o; }
 // Datei-Cache mit Sperre: gültig ttl Sekunden, sonst neu holen (fetch liefert Daten oder null); bei Fehlschlag die bisherigen Daten und eine Minute Pause
@@ -148,11 +151,105 @@ function hydroLog($id, $phase) { global $db, $now;
   foreach ($sel as $st) { $r = hydroRow($st, $L);
     $ins->execute([(int)$id, $phase, $now, $r['id'], $r['name'], $r['water'], $r['lat'], $r['lon'], $r['dist'], $r['flow'], $r['height'], $r['level'], $r['temp'], $r['danger'], $r['at']]);
     logev($id, null, 'hydro', "Pegel und Abfluss $W – " . ($r['water'] !== '' ? $r['water'] . ', ' : '') . $r['name'] . ($r['dist'] !== null ? ' (' . hydroNum($r['dist'] / 1000, 1) . ' km vom PLS)' : '') . ': ' . hydroText($r)); }
+  // bekannte Schwallbetriebe im Umkreis (Issue #246)
+  if ($phase === 'start') foreach (hydroSurge($inc, $c) as $p) logev($id, null, 'hydro', 'Schwallbetrieb im Umkreis: «' . $p['name'] . '» (' . hydroNum($p['dist'] / 1000, 1) . ' km vom PLS). Pegel und Abfluss können plötzlich steigen.');
   return true; }
 // erfasste Werte eines Einsatzes für incident/state und die Verwaltung
 function hydroInc($id) { global $db; $s = $db->prepare("SELECT phase,ts,station,name,water,lat,lon,dist,flow,height,level,temp,danger,at FROM inc_hydro WHERE incident_id=? ORDER BY id"); $s->execute([(int)$id]);
   return array_map(fn($r) => floats(ints($r, ['ts', 'dist', 'at', 'danger']), ['lat', 'lon']) + ['v' => array_map(fn($x) => $x === null ? null : (float)$x, ['flow' => $r['flow'], 'height' => $r['height'], 'level' => $r['level'], 'temp' => $r['temp']]) + ['danger' => $r['danger']]], $s->fetchAll()); }
 function hydroOn() { return (bool)array_filter(featuresAll(), fn($f) => $f['hydro']); } // ohne Einsatz: für einen der Einsatztypen an
+
+/* ---------- Warnung bei steigendem Pegel oder Abfluss (Issue #246) ---------- */
+// Im Nachlauf von incident/state höchstens alle HYDRO_W_S je Einsatz (Sperre incidents.hydro_wchk): die Stationen zu Beginn (inc_hydro) und bis HYDRO_UP_N Stationen
+// flussaufwärts mit dem Wert zu Beginn und dem tiefsten Wert im Zeitfenster rise_min vergleichen. Warnung bei einem Anstieg ab rise_pct (Abfluss) bzw. rise_cm (Pegel, nur Stationen ohne Abfluss)
+// oder einer höheren Gefahrenstufe des BAFU (rise_danger). Meldung: Log «hydro» ohne Person, Push an alle Teilnehmenden (Stufe hoch), Hinweis in alerts und im Kopf des Menüs.
+// Bewusst ohne Empfehlung zur Fliessgeschwindigkeit. Zustand in incidents.hydro_w (JSON): s = Messreihe je Station [[Messzeit, Abfluss, Pegel, Stufe]], b = Wert zu Beginn,
+// m = [Name, flussaufwärts], seen = zuletzt gemeldeter Wert je Station und Art, w = Warnungen für den Kopf des Menüs.
+const HYDRO_W_S = 300;      // Prüfung höchstens alle 5 Minuten (die Werte werden ebenso lange zwischengespeichert)
+const HYDRO_W_KEEP = 10800; // Messreihe und gemeldete Werte der letzten 3 Stunden
+const HYDRO_W_SHOW = 3600;  // Warnung so lange im Kopf des Menüs und in alerts
+const HYDRO_UP_N = 2;       // zusätzliche Stationen flussaufwärts
+const HYDRO_W_MINQ = 0.5;   // Anstieg des Abflusses mindestens 0.5 m³/s (kleine Bäche schwanken stark in Prozent)
+// Pegel einer Messung: über dem Nullpunkt, sonst in m ü. M. (beides in Metern, der Anstieg ist vergleichbar)
+function hydroLv($v) { return isset($v['level']) ? (float)$v['level'] : (isset($v['height']) ? (float)$v['height'] : null); }
+// Stationen flussaufwärts: Fliessgewässer gleichen Namens wie eine Station zu Beginn, im Umkreis up_km um einen PLS, mit kleinerem Abfluss (der Abfluss nimmt flussabwärts zu).
+// Ohne Gewässernetz auf dem Server ist das eine Näherung; Seen und Stationen ohne Abfluss fallen weg.
+function hydroUp($refs, $base, $c, $L) { if (!$c['up_km'] || !$refs) return []; $locs = hydroLocs(); $cand = [];
+  foreach ($base as $sid => $b) { $w = mb_strtolower((string)($b['water'] ?? '')); $q = $L[$sid]['flow'] ?? $b['flow'] ?? null; if ($w === '' || $q === null) continue;
+    foreach ($locs as $s) { if (isset($base[$s['id']]) || $s['type'] !== 'river' || mb_strtolower($s['water']) !== $w) continue; $sq = $L[$s['id']]['flow'] ?? null; if ($sq === null || $sq >= $q * 0.98) continue;
+      $d = INF; foreach ($refs as [$la, $lo]) $d = min($d, hav($la, $lo, $s['lat'], $s['lon'])); if ($d > $c['up_km'] * 1000) continue;
+      if (!isset($cand[$s['id']]) || $d < $cand[$s['id']]['dist']) $cand[$s['id']] = $s + ['dist' => (int)round($d)]; } }
+  uasort($cand, fn($a, $b) => $a['dist'] <=> $b['dist']); return array_slice($cand, 0, HYDRO_UP_N, true); }
+// bekannte Schwallbetriebe (Kraftwerke): feste Standorte mit einer Eigenschaft der Wirkung surge im Umkreis up_km (sonst radius_km) um einen PLS, nach Distanz
+function hydroSurge($inc, $c = null) { $c ??= hydroCfg(); $eff = array_column(array_filter(placeProps(), fn($p) => $p['effect'] === 'surge'), 'id'); if (!$eff) return [];
+  $refs = hydroRefs($inc); if (!$refs) return []; $km = ($c['up_km'] ?: $c['radius_km']) * 1000; $o = [];
+  $pl = feature($inc, 'place') ? incPlaces($inc) : array_values(array_filter(placesOf(null), fn($r) => $r['active']));
+  foreach ($pl as $f) { if (!array_intersect($eff, (array)$f['props']) || $f['lat'] === null) continue; $d = INF; foreach ($refs as [$la, $lo]) $d = min($d, hav($la, $lo, (float)$f['lat'], (float)$f['lon']));
+    if ($d <= $km) $o[] = ['id' => (int)$f['id'], 'name' => $f['name'], 'dist' => (int)round($d), 'lat' => (float)$f['lat'], 'lon' => (float)$f['lon']]; }
+  usort($o, fn($a, $b) => $a['dist'] <=> $b['dist']); return $o; }
+// Anstieg seit dem tiefsten Wert im Zeitfenster, sonst seit Beginn: [Zeitpunkt, Wert, win|start] oder null; $ok prüft, ob der Anstieg von diesem Wert aus reicht
+function hydroRise($wnd, $b, $cur, $i, $ok) { $best = null;
+  foreach ($wnd as $x) if ($x[$i] !== null && (!$best || $x[$i] < $best[1])) $best = [$x[0], $x[$i], 'win'];
+  if ($best && $ok($best[1])) return $best;
+  if ($b[$i] !== null && $b[0] < $cur[0] && $ok($b[$i])) return [$b[0], $b[$i], 'start'];
+  return null; }
+function hydroSince($r, $cur) { return $r[2] === 'win' ? 'in ' . max(1, (int)round(($cur[0] - $r[0]) / 60)) . ' min' : 'seit Beginn (' . (new DateTime('@' . $r[0]))->setTimezone(new DateTimeZone('Europe/Zurich'))->format('H:i') . ')'; }
+function hydroWatch($id) { global $db, $now; $s = $db->prepare("SELECT * FROM incidents WHERE id=? AND ended_at IS NULL"); $s->execute([(int)$id]); $inc = $s->fetch(); $s->closeCursor();
+  if (!$inc || !feature($inc, 'hydro')) return; $c = hydroCfg(); if (!$c['rise']) return;
+  [$L] = hydroLatest(); if (!$L) return;
+  $W = json_decode((string)($inc['hydro_w'] ?? ''), true) ?: []; foreach (['s', 'b', 'm', 'seen', 'w'] as $k) $W[$k] = (array)($W[$k] ?? []);
+  // Stationen zu Beginn mit ihren Werten aus inc_hydro, dazu flussaufwärts
+  $q = $db->prepare("SELECT station,name,water,flow,height,level,danger,at FROM inc_hydro WHERE incident_id=? AND phase='start' ORDER BY id"); $q->execute([(int)$id]); $base = [];
+  foreach ($q->fetchAll() as $r) $base[(string)$r['station']] ??= $r;
+  if (!$base) return;
+  $sel = [];
+  foreach ($base as $sid => $r) { $sel[$sid] = 0; $W['m'][$sid] = [hydroName(['water' => (string)$r['water'], 'name' => (string)$r['name']]), 0];
+    if (!isset($W['b'][$sid])) $W['b'][$sid] = [(int)$r['at'], $r['flow'] === null ? null : (float)$r['flow'], hydroLv(array_filter(['level' => $r['level'], 'height' => $r['height']], fn($x) => $x !== null)), $r['danger'] === null ? null : (int)$r['danger']]; }
+  foreach (hydroUp(hydroRefs($inc), $base, $c, $L) as $sid => $st) { $sel[(string)$sid] = 1; $W['m'][(string)$sid] = [hydroName($st), 1]; }
+  foreach (array_keys($W['m']) as $sid) if (!isset($sel[$sid])) unset($W['m'][$sid]);
+  $tc = $c['rise_cm'] / 100; $tp = $c['rise_pct'] / 100; $new = [];
+  foreach ($sel as $sid => $isUp) { $v = $L[$sid] ?? null; if (!$v || empty($v['at'])) continue;
+    $cur = [(int)$v['at'], isset($v['flow']) ? (float)$v['flow'] : null, hydroLv($v), isset($v['danger']) ? (int)$v['danger'] : null];
+    $ser = array_values(array_filter((array)($W['s'][$sid] ?? []), fn($x) => $x[0] > $cur[0] - HYDRO_W_KEEP && $x[0] < $cur[0]));
+    if (!isset($W['b'][$sid])) $W['b'][$sid] = $cur; // flussaufwärts: der Wert bei der ersten Prüfung gilt als Beginn
+    $b = $W['b'][$sid]; $nm = $W['m'][$sid][0]; $wnd = array_values(array_filter($ser, fn($x) => $x[0] >= $cur[0] - $c['rise_min'] * 60));
+    $ser[] = $cur; $W['s'][$sid] = $ser;
+    // Abfluss in %, mindestens HYDRO_W_MINQ; erneut gemeldet erst, wenn er seit der letzten Meldung nochmals um die Schwelle steigt
+    $fl = $cur[1];
+    if ($fl !== null && ($r = hydroRise($wnd, $b, $cur, 1, fn($x) => $x > 0 && $fl - $x >= max($x * $tp, HYDRO_W_MINQ)))) { $sn = $W['seen']["$sid|q"] ?? null;
+      if (!$sn || $fl >= $sn[1] * (1 + $tp)) { $W['seen']["$sid|q"] = [$now, $fl];
+        $new[] = ['q', $sid, $isUp, 'Abfluss steigt', "$nm " . hydroNum($r[1], $r[1] < 10 ? 1 : 0) . ' → ' . hydroNum($fl, $fl < 10 ? 1 : 0) . ' m³/s ' . hydroSince($r, $cur) . ' (+' . round(($fl - $r[1]) / $r[1] * 100) . ' %)']; } }
+    // Pegel in cm, nur an Stationen ohne Abfluss (sonst meldet der Abfluss denselben Anstieg)
+    $lv = $cur[2];
+    if ($fl === null && $lv !== null && ($r = hydroRise($wnd, $b, $cur, 2, fn($x) => $lv - $x >= $tc - 1e-9))) { $sn = $W['seen']["$sid|l"] ?? null;
+      if (!$sn || $lv >= $sn[1] + $tc - 1e-9) { $W['seen']["$sid|l"] = [$now, $lv];
+        $new[] = ['l', $sid, $isUp, 'Pegel steigt', "$nm +" . round(($lv - $r[1]) * 100) . ' cm ' . hydroSince($r, $cur)]; } }
+    // höhere Gefahrenstufe als zu Beginn bzw. als zuletzt gemeldet
+    if ($c['rise_danger'] && $cur[3] !== null) { $g0 = max((int)($b[3] ?? 1), (int)(($W['seen']["$sid|g"] ?? [0, 0])[1]));
+      if ($cur[3] > $g0) { $W['seen']["$sid|g"] = [$now, $cur[3]]; $new[] = ['g', $sid, $isUp, 'Höhere Gefahrenstufe', "$nm Gefahrenstufe {$cur[3]}" . ($b[3] !== null ? " (zu Beginn {$b[3]})" : '')]; } } }
+  foreach ($W['seen'] as $k => $x) if ($x[0] < $now - HYDRO_W_KEEP && !str_ends_with($k, '|g')) unset($W['seen'][$k]);
+  foreach (array_keys($W['s']) as $sid) if (!isset($sel[$sid])) unset($W['s'][$sid]);
+  $W['w'] = array_values(array_filter($W['w'], fn($x) => $x['at'] > $now - HYDRO_W_SHOW)); $W['at'] = $now;
+  if ($new) { $sg = array_slice(hydroSurge($inc, $c), 0, 2); $sx = $sg ? ' Schwallbetrieb im Umkreis: ' . implode(', ', array_map(fn($p) => '«' . $p['name'] . '»', $sg)) . '.' : '';
+    $lvl = noteLvl($inc, 'msg'); $lvl = $lvl === 'none' ? 'none' : ($lvl === 'crit' ? 'crit' : 'high');
+    $q = $db->prepare("SELECT user_id FROM participants WHERE incident_id=? AND mode<>'declined' AND left_at IS NULL AND user_id>0"); $q->execute([(int)$id]); $to = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
+    if ($xp = exPlan($inc)) $to = array_values(array_unique(array_merge($to, exLeads($xp))));
+    foreach ($new as [$k, $sid, $isUp, $t, $tx]) { $b = $tx . ($isUp ? ', flussaufwärts' : '') . '.' . $sx; $tag = 'p:' . (int)$id . ':' . substr(md5("$sid|$k|$now"), 0, 8);
+      logev($id, null, 'hydro', "$t: $b Quelle BAFU." . ($to && $lvl !== 'none' ? ' Teilnehmende benachrichtigt.' : ''));
+      $W['w'][] = ['st' => (string)$sid, 'k' => $k, 't' => $t, 'b' => $b, 'up' => $isUp, 'at' => $now, 'tag' => $tag, 'lvl' => $lvl === 'none' ? 'low' : $lvl];
+      if ($lvl !== 'none' && $to) pushTo($to, ['t' => $t, 'b' => $b . ' Quelle: BAFU.', 'tag' => $tag] + pushLvl($lvl)); }
+    alog('info', 'hydro', 'Warnung bei steigendem Pegel oder Abfluss', ['incident' => (int)$id, 'n' => count($new)]); }
+  $db->prepare("UPDATE incidents SET hydro_w=? WHERE id=?")->execute([json_encode($W, JSON_UNESCAPED_UNICODE), (int)$id]); }
+// im Polling: höchstens alle HYDRO_W_S je Einsatz im Nachlauf, erst wenn die Werte zu Beginn erfasst sind
+function hydroWatchPoll($inc) { global $db, $now; if (!hydroCfg()['rise']) return; $id = (int)$inc['id'];
+  $u = $db->prepare("UPDATE incidents SET hydro_wchk=? WHERE id=? AND hydro_s>0 AND (hydro_wchk IS NULL OR hydro_wchk<?)"); $u->execute([$now, $id, $now - HYDRO_W_S]);
+  if ($u->rowCount()) after(fn() => hydroWatch($id)); }
+// incident/state: aktuelle Warnungen (neueste zuerst, für den Kopf des Menüs und alerts), überwachte Stationen und Schwallbetriebe im Umkreis
+function hydroWatchState($inc) { global $now; $W = json_decode((string)($inc['hydro_w'] ?? ''), true) ?: []; $on = hydroCfg()['rise'];
+  $w = $on ? array_values(array_filter((array)($W['w'] ?? []), fn($x) => $x['at'] > $now - HYDRO_W_SHOW)) : [];
+  return ['on' => $on, 'warn' => array_map(fn($x) => array_diff_key($x, ['tag' => 1, 'lvl' => 1]), array_reverse($w)), 'alerts' => array_map(fn($x) => ['t' => $x['t'], 'b' => $x['b'], 'tag' => $x['tag'], 'lvl' => $x['lvl']], $w),
+    'st' => $on ? array_map(fn($k, $m) => ['id' => (string)$k, 'name' => $m[0], 'up' => (int)$m[1]], array_keys((array)($W['m'] ?? [])), array_values((array)($W['m'] ?? []))) : [],
+    'at' => isset($W['at']) ? (int)$W['at'] : null, 'surge' => hydroSurge($inc)]; }
 
 // Routen: hydro, hydro/status, hydro/test
 // Die Fälle stehen unverändert wie im switch von index.php; global = dieselben Variablen wie dort, ohne passenden Fall zurück zum switch.

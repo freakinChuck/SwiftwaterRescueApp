@@ -1,8 +1,8 @@
 // Verwaltung: Feste Standorte (Issue #96, #182). Klassisches Skript, eingebunden in der Reihenfolge von admin.html (gemeinsame globale Namen).
 /* ---------- Feste Standorte (Issue #96): permanente (Recht cfg_map) und solche einer vorbereiteten Übung (plan_id, Recht ex_plan, nur vor dem Start) ---------- */
 let plCats=[]; // Kategorien fester Standorte (place/cats), geladen in loadPlaces und loadEx
-let plProps=[]; // Eigenschaften fester Standorte (Issue #182, place/props), z. B. «Flusssperrung»; effect none|warn|stop
-const PL_EFF={none:'',warn:'Warnung',stop:'begrenzt Suchgebiet'};
+let plProps=[]; // Eigenschaften fester Standorte (Issue #182, place/props), z. B. «Flusssperrung»; effect none|warn|stop|surge
+const PL_EFF={none:'',warn:'Warnung',stop:'begrenzt Suchgebiet',surge:'Schwallbetrieb'}; // surge: Issue #246
 const propChips=f=>(f.props||[]).map(id=>plProps.find(p=>p.id===id)).filter(Boolean).map(p=>`<span class="pchip" style="border-color:${esc(p.color||'#6c757d')}" title="${esc(PL_EFF[p.effect]||'')}">${esc(p.icon||'')} ${esc(p.name)}</span>`).join('');
 // Quelle eines übernommenen Standorts (Issue #182): Link zu OpenStreetMap, Stand des Abgleichs
 const osmUrl=ref=>'https://www.openstreetmap.org/'+({N:'node',W:'way',R:'relation'}[ref[0]]||'node')+'/'+ref.slice(1);
