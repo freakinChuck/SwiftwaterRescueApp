@@ -4,6 +4,8 @@
 // Parallele Einsätze (Issue #167): Karte «Laufende Einsätze» über den Registern (incSwitch), «Weiteren Einsatz starten» im Register «Einsatz» (startMore).
 // MCard (ctx.dart) zeigt «buttons» unter «children»; die Reihenfolge der Argumente folgt der Anzeige.
 // ignore_for_file: sort_child_properties_last
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -929,6 +931,12 @@ class _IncMenuState extends State<IncMenu> {
         ]),
       if (s.feat('voice')) ...voiceLeadCards(c, s), // Funk (Issue #113)
       ?docExtCard(c, s), // Dokumente für Externe (Issue #229)
+      if (s.feat('sitrep')) // Lagebild als PDF (Issue #249): über die Web-Fassung lagebild.html, die Datei teilt die App über share_plus (swSave)
+        MCard(title: 'Lagebild (PDF)', children: [
+          const Mut('Fester Stand für die Übergabe an Polizei, Feuerwehr oder Einsatzzentrale: Karte mit Legende, PLS in LV95 und WGS84, Fliessgeschwindigkeit und Driftdistanz, Rettlinge, Einsatzkräfte je Spezialrolle, Aufträge und die letzten 20 Log-Einträge.'),
+        ], buttons: [
+          OutlinedButton(onPressed: () => openWeb(c, s, 'lagebild.html?inc=${ji(i['id'])}'), child: const Text('Lagebild (PDF)')),
+        ]),
       if (s.feat('pub')) _pubSec(c, i),
       MCard(title: 'Einsatzkräfte (${act.where((p) => p['left_at'] == null).length})', children: [
         if (act.isEmpty) const Mut('Noch niemand hat den Einsatz angenommen.'),
@@ -1470,11 +1478,20 @@ class _StartPageState extends State<_StartPage> {
   _StartDraft get d => widget.d;
   IncStore get s => widget.s;
   bool _busy = false;
+  // Auslösen kann dauern (Partnerorganisationen, auf IIS auch die Pushes): der Knopf zählt die Sekunden wie in der Web-App (btnWait)
+  int _secs = 0;
+  Timer? _tick;
 
   @override
   void initState() {
     super.initState();
     if (!d.optsLoaded) _load();
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -1532,7 +1549,13 @@ class _StartPageState extends State<_StartPage> {
         body.addAll(v);
       }
     }
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _secs = 0;
+    });
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _secs++);
+    });
     try {
       final r = await s.api.call('incident/start', body: body);
       // neuen Einsatz anzeigen (parallele Einsätze, Issue #167)
@@ -1545,6 +1568,8 @@ class _StartPageState extends State<_StartPage> {
     } catch (e) {
       s.fail(e);
       if (mounted) setState(() => _busy = false);
+    } finally {
+      _tick?.cancel();
     }
   }
 
@@ -1656,9 +1681,13 @@ class _StartPageState extends State<_StartPage> {
                 child: FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: alarm == 'none' ? null : accRed, padding: const EdgeInsets.symmetric(vertical: 14)),
                     onPressed: _busy ? null : _go,
-                    child: Text(alarm == 'none' ? 'Starten' : 'Alarm auslösen'))),
+                    child: Text(_busy
+                        ? '${alarm == 'none' ? 'Wird gestartet' : 'Alarm wird ausgelöst'} … $_secs s'
+                        : alarm == 'none'
+                            ? 'Starten'
+                            : 'Alarm auslösen'))),
             const SizedBox(width: 8),
-            OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+            OutlinedButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Abbrechen')),
           ]),
         ]),
       ),

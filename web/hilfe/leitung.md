@@ -30,6 +30,8 @@ Im Formular:
 
 Bei einem Folgeeinsatz (Sekundäreinsatz) wählst du den Einsatz, auf den er sich bezieht, und übernimmst auf Wunsch PLS, Fliessgeschwindigkeit und vermisste Rettlinge.
 
+Nach **Alarm auslösen** bzw. **Starten** zählt der Knopf die Sekunden, bis der Einsatz läuft (zum Beispiel «Alarm wird ausgelöst … 3 s»). Das kann einige Sekunden dauern, vor allem wenn auch Partnerorganisationen aufgeboten werden. Nicht nochmals tippen; danach öffnet sich der neue Einsatz.
+
 Läuft schon ein Einsatz, findest du im Register «Einsatz» die Karte **Weiteren Einsatz starten**.
 
 ## PLS setzen {#pls}
@@ -81,6 +83,22 @@ Im Fenster «Einsatzkräfte» ändert die Einsatzleitung die **Spezialrolle** ei
 ## Aufzeichnung {#aufzeichnung}
 
 Die Karte **Aufzeichnung** startet, pausiert, setzt fort und beendet die Aufzeichnung der Standorte für das [Replay](#auswertung/replay). Alle sehen im Menü, ob aufgezeichnet wird («● wird aufgezeichnet»). Ohne Aufzeichnung gibt es Log, aber kein Replay.
+
+## Lagebild (PDF) {#lagebild}
+
+Die Karte **Lagebild (PDF)** erstellt einen festen Stand des Einsatzes zur Übergabe an Polizei, Feuerwehr oder Einsatzzentrale, zum Beispiel per E-Mail. Das PDF enthält:
+
+- Einsatz, Typ, Alarm, Stand und Organisation mit Logo
+- eine Karte mit PLS, Suchgebiet, Einsatzkräften, Externen, Markierungen und Rettlingen, mit Massstab und Legende
+- PLS in LV95 und WGS84, Fliessgeschwindigkeit und Driftdistanz
+- Rettlinge mit Status, Einsatzkräfte je Spezialrolle mit Anzahl, Aufträge, Markierungen und die letzten 20 Log-Einträge
+
+Optionen:
+
+- **Namen anonym**: statt Namen die Spezialrolle bzw. Einrückoption, Rettlinge als «Rettling N».
+- **Karte: nur die aktuelle Ansicht**: die Karte zeigt den Ausschnitt, den du gerade siehst. Sonst zeigt sie das ganze Einsatzgebiet.
+
+Ist die [öffentliche Ansicht](#oeffentlich) eingeschaltet, steht ihr Link als «Live-Ansicht» im PDF. Das Erstellen steht im Log. In der App öffnet der Knopf eine Seite im Browser der App; dort wird das PDF erstellt und geteilt. Die Funktion lässt sich je Einsatztyp ausschalten.
 
 ## Öffentliche Ansicht {#oeffentlich}
 

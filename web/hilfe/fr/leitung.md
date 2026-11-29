@@ -30,6 +30,8 @@ Dans le formulaire :
 
 Pour une intervention de suivi (intervention secondaire), vous choisissez l'intervention à laquelle elle se rapporte et reprenez au besoin le PLS, la vitesse du courant et les victimes disparues.
 
+Après **Déclencher l'alarme** ou **Démarrer**, le bouton compte les secondes jusqu'à ce que l'intervention soit en cours (par exemple « Alarme en cours de déclenchement … 3 s »). Cela peut prendre quelques secondes, surtout si des organisations partenaires sont aussi mobilisées. Ne pas appuyer une nouvelle fois ; la nouvelle intervention s'ouvre ensuite.
+
 Si une intervention est déjà en cours, vous trouvez dans l'onglet « Intervention » la carte **Démarrer une autre intervention**.
 
 ## Définir le PLS {#pls}
@@ -81,6 +83,22 @@ Dans la fenêtre « Intervenants », la direction d'intervention modifie le **r�
 ## Enregistrement {#aufzeichnung}
 
 La carte **Enregistrement** démarre, met en pause, reprend et termine l'enregistrement des positions pour le [replay](#auswertung/replay). Tout le monde voit dans le menu si l'enregistrement est actif (« ● enregistrement en cours »). Sans enregistrement, il y a un journal mais pas de replay.
+
+## Rapport de situation (PDF) {#lagebild}
+
+La carte **Rapport de situation (PDF)** crée un état figé de l'intervention à transmettre à la police, aux pompiers ou à la centrale d'engagement, par exemple par e-mail. Le PDF contient :
+
+- intervention, type, alarme, état et organisation avec logo
+- une carte avec PLS, zone de recherche, intervenants, externes, marqueurs et victimes, avec échelle et légende
+- PLS en MN95 et WGS84, vitesse d'écoulement et distance de dérive
+- victimes avec statut, intervenants par rôle spécial avec nombre, tâches, marqueurs et les 20 dernières entrées du journal
+
+Options :
+
+- **Noms anonymes** : le rôle spécial ou l'option d'engagement au lieu des noms, victimes en tant que « Victime N ».
+- **Carte : vue actuelle uniquement** : la carte montre le cadrage que vous voyez actuellement. Sinon, elle montre toute la zone d'intervention.
+
+Si la [vue publique](#oeffentlich) est activée, son lien figure dans le PDF comme « Vue en direct ». La création est inscrite dans le journal. Dans l'app, le bouton ouvre une page dans le navigateur de l'app, où le PDF est créé et partagé. La fonction peut être désactivée par type d'intervention.
 
 ## Vue publique {#oeffentlich}
 

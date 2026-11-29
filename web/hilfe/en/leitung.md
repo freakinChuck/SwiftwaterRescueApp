@@ -30,6 +30,8 @@ In the form:
 
 For a follow-up operation (secondary operation) you choose the operation it refers to and, if desired, take over PLS, flow speed and missing casualties.
 
+After **Trigger alarm** or **Start**, the button counts the seconds until the operation is running (for example “Alarm being triggered … 3 s”). This can take a few seconds, especially when partner organisations are also called out. Do not tap again; the new operation then opens.
+
 If an operation is already running, you find the card **Start another operation** in the “Operation” tab.
 
 ## Setting the PLS {#pls}
@@ -81,6 +83,22 @@ In the “Responders” window the operation lead changes a person's **special r
 ## Recording {#aufzeichnung}
 
 The **Recording** card starts, pauses, resumes and stops the recording of locations for the [replay](#auswertung/replay). Everyone sees in the menu whether recording is on (“● recording”). Without recording there is a log but no replay.
+
+## Situation report (PDF) {#lagebild}
+
+The **Situation report (PDF)** card creates a fixed snapshot of the operation for handover to the police, fire service or dispatch centre, for example by e-mail. The PDF contains:
+
+- operation, type, alarm, time of the snapshot and organisation with logo
+- a map with PLS, search area, responders, externals, markers and casualties, with scale and legend
+- PLS in LV95 and WGS84, flow speed and drift distance
+- casualties with status, responders per special role with counts, tasks, markers and the last 20 log entries
+
+Options:
+
+- **Anonymous names**: the special role or response option instead of names, casualties as “Casualty N”.
+- **Map: current view only**: the map shows the extent you are currently looking at. Otherwise it shows the entire operation area.
+
+If the [public view](#oeffentlich) is switched on, its link is included in the PDF as “Live view”. Creating the report is recorded in the log. In the app, the button opens a page in the app's browser where the PDF is created and shared. The function can be switched off per operation type.
 
 ## Public view {#oeffentlich}
 
