@@ -1,6 +1,7 @@
 # Release (Issue #175): gemeinsame Version für Web, API und App. Von Hand: Actions → «Release» → «Run workflow» (Branch main).
-# Erhöht die Datei VERSION (beim ersten Release gilt sie unverändert), schreibt «Was ist neu» in web/changes.json (Titel der gemergten PRs
+# Erhöht die Version ab dem neusten Tag (beim ersten Release gilt VERSION unverändert), schreibt «Was ist neu» in web/changes.json (Titel der gemergten PRs
 # seit dem letzten Tag plus die eigenen Punkte), committet beides auf main, setzt den annotierten Tag vX.Y.Z, erstellt den GitHub-Release
+# setzt VERSION auf main danach auf die nächste Patch-Version (sonst lehnt App Store Connect die Builds von main ab)
 # und startet die App-Builds (Native Apps) auf dem Tag; diese laden nach TestFlight bzw. Google Play und hängen die Pakete an den Release.
 # Danach: Testsystem mit scripts/deploy.ps1 (origin/main), Produktivsystem auf Auftrag mit scripts/deploy.ps1 -Ref vX.Y.Z.
 # Schützt eine Regel den Branch main vor direkten Pushes, muss sie GitHub Actions ausnehmen (sonst schlägt «Auf main pushen» fehl).
@@ -56,6 +57,15 @@ jobs:
           git add VERSION web/changes.json
           git diff --cached --quiet || git commit -m "Version $V"
           git tag -a "v$V" -m "Version $V"
+      # App Store Connect nimmt nach der Freigabe von $V keine Builds dieser Version mehr an (90062/90186). Darum steht auf main
+      # gleich die nächste Patch-Version; der Tag zeigt auf den Commit davor. Das nächste Release erhöht ab dem Tag (release.py).
+      - name: Nächste Version
+        env:
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          python3 .github/scripts/release.py --next "$V"
+          git add VERSION
+          git commit -m "Nächste Version nach $V"
       - name: Auf main pushen
         env:
           V: ${{ steps.v.outputs.version }}
