@@ -82,6 +82,22 @@ Nella finestra «Soccorritori» la direzione dell'intervento modifica il **ruolo
 
 La scheda **Registrazione** avvia, mette in pausa, riprende e termina la registrazione delle posizioni per il [replay](#auswertung/replay). Tutti vedono nel menu se si sta registrando («● registrazione in corso»). Senza registrazione c'è il registro, ma non il replay.
 
+## Rapporto sulla situazione (PDF) {#lagebild}
+
+La scheda **Rapporto sulla situazione (PDF)** crea uno stato fisso dell'intervento da consegnare a polizia, pompieri o centrale operativa, ad esempio via e-mail. Il PDF contiene:
+
+- intervento, tipo, allarme, stato e organizzazione con logo
+- una mappa con PLS, area di ricerca, soccorritori, esterni, marcatori e vittime, con scala e legenda
+- PLS in MN95 e WGS84, velocità della corrente e distanza di deriva
+- vittime con stato, soccorritori per ruolo speciale con numero, compiti, marcatori e le ultime 20 voci del log
+
+Opzioni:
+
+- **Nomi anonimi**: il ruolo speciale o l'opzione d'intervento al posto dei nomi, vittime come «Vittima N».
+- **Mappa: solo la vista attuale**: la mappa mostra l'inquadratura che stai guardando. Altrimenti mostra l'intera area d'intervento.
+
+Se la [vista pubblica](#oeffentlich) è attivata, il suo link figura nel PDF come «Vista in diretta». La creazione viene registrata nel log. Nell'app il pulsante apre una pagina nel browser dell'app, dove il PDF viene creato e condiviso. La funzione può essere disattivata per tipo d'intervento.
+
 ## Vista pubblica {#oeffentlich}
 
 La scheda **Vista pubblica (senza login)** crea un link con cui altri possono guardare senza account, per esempio la polizia o un'organizzazione partner. Vedono mappa, PLS, area di ricerca, soccorritori, marcatori e vittime, su richiesta anche il registro.

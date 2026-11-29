@@ -15,7 +15,7 @@ import html, json, os, re, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LANGS = ['en', 'fr', 'it']
 SRC = (
-    [f'web/{f}' for f in ('index.html', 'admin.html', 'public.html', 'funk.html', 'dok.html', 'legal.html', 'hilfe.html',
+    [f'web/{f}' for f in ('index.html', 'admin.html', 'public.html', 'funk.html', 'dok.html', 'legal.html', 'hilfe.html', 'lagebild.html',
                           'common.js', 'demo.js', 'voice.js', 'sos.js', 'cc.js', 'docs.js', 'sw.js')]
     + sorted('web/admin/' + f for f in os.listdir(os.path.join(ROOT, 'web', 'admin')) if f.endswith('.js'))  # Skripte der Verwaltung
     + sorted('web/api/' + f for f in os.listdir(os.path.join(ROOT, 'web', 'api')) if f.endswith('.php') and f != 'config.php')  # Server, alle Themen-Dateien

@@ -82,6 +82,22 @@ Im Fenster «Einsatzkräfte» ändert die Einsatzleitung die **Spezialrolle** ei
 
 Die Karte **Aufzeichnung** startet, pausiert, setzt fort und beendet die Aufzeichnung der Standorte für das [Replay](#auswertung/replay). Alle sehen im Menü, ob aufgezeichnet wird («● wird aufgezeichnet»). Ohne Aufzeichnung gibt es Log, aber kein Replay.
 
+## Lagebild (PDF) {#lagebild}
+
+Die Karte **Lagebild (PDF)** erstellt einen festen Stand des Einsatzes zur Übergabe an Polizei, Feuerwehr oder Einsatzzentrale, zum Beispiel per E-Mail. Das PDF enthält:
+
+- Einsatz, Typ, Alarm, Stand und Organisation mit Logo
+- eine Karte mit PLS, Suchgebiet, Einsatzkräften, Externen, Markierungen und Rettlingen, mit Massstab und Legende
+- PLS in LV95 und WGS84, Fliessgeschwindigkeit und Driftdistanz
+- Rettlinge mit Status, Einsatzkräfte je Spezialrolle mit Anzahl, Aufträge, Markierungen und die letzten 20 Log-Einträge
+
+Optionen:
+
+- **Namen anonym**: statt Namen die Spezialrolle bzw. Einrückoption, Rettlinge als «Rettling N».
+- **Karte: nur die aktuelle Ansicht**: die Karte zeigt den Ausschnitt, den du gerade siehst. Sonst zeigt sie das ganze Einsatzgebiet.
+
+Ist die [öffentliche Ansicht](#oeffentlich) eingeschaltet, steht ihr Link als «Live-Ansicht» im PDF. Das Erstellen steht im Log. In der App öffnet der Knopf eine Seite im Browser der App; dort wird das PDF erstellt und geteilt. Die Funktion lässt sich je Einsatztyp ausschalten.
+
 ## Öffentliche Ansicht {#oeffentlich}
 
 Die Karte **Öffentliche Ansicht (ohne Login)** erzeugt einen Link, über den andere ohne Konto zuschauen können, zum Beispiel die Polizei oder eine Partnerorganisation. Sie sehen Karte, PLS, Suchgebiet, Einsatzkräfte, Markierungen und Rettlinge, auf Wunsch auch das Log.

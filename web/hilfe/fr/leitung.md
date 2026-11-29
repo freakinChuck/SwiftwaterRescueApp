@@ -82,6 +82,22 @@ Dans la fenêtre « Intervenants », la direction d'intervention modifie le **r�
 
 La carte **Enregistrement** démarre, met en pause, reprend et termine l'enregistrement des positions pour le [replay](#auswertung/replay). Tout le monde voit dans le menu si l'enregistrement est actif (« ● enregistrement en cours »). Sans enregistrement, il y a un journal mais pas de replay.
 
+## Rapport de situation (PDF) {#lagebild}
+
+La carte **Rapport de situation (PDF)** crée un état figé de l'intervention à transmettre à la police, aux pompiers ou à la centrale d'engagement, par exemple par e-mail. Le PDF contient :
+
+- intervention, type, alarme, état et organisation avec logo
+- une carte avec PLS, zone de recherche, intervenants, externes, marqueurs et victimes, avec échelle et légende
+- PLS en MN95 et WGS84, vitesse d'écoulement et distance de dérive
+- victimes avec statut, intervenants par rôle spécial avec nombre, tâches, marqueurs et les 20 dernières entrées du journal
+
+Options :
+
+- **Noms anonymes** : le rôle spécial ou l'option d'engagement au lieu des noms, victimes en tant que « Victime N ».
+- **Carte : vue actuelle uniquement** : la carte montre le cadrage que vous voyez actuellement. Sinon, elle montre toute la zone d'intervention.
+
+Si la [vue publique](#oeffentlich) est activée, son lien figure dans le PDF comme « Vue en direct ». La création est inscrite dans le journal. Dans l'app, le bouton ouvre une page dans le navigateur de l'app, où le PDF est créé et partagé. La fonction peut être désactivée par type d'intervention.
+
 ## Vue publique {#oeffentlich}
 
 La carte **Vue publique (sans connexion)** crée un lien par lequel d'autres peuvent regarder sans compte, p. ex. la police ou une organisation partenaire. Ils voient la carte, le PLS, la zone de recherche, les intervenants, les marqueurs et les victimes, sur demande aussi le journal.

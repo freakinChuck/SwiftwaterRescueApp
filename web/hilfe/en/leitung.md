@@ -82,6 +82,22 @@ In the “Responders” window the operation lead changes a person's **special r
 
 The **Recording** card starts, pauses, resumes and stops the recording of locations for the [replay](#auswertung/replay). Everyone sees in the menu whether recording is on (“● recording”). Without recording there is a log but no replay.
 
+## Situation report (PDF) {#lagebild}
+
+The **Situation report (PDF)** card creates a fixed snapshot of the operation for handover to the police, fire service or dispatch centre, for example by e-mail. The PDF contains:
+
+- operation, type, alarm, time of the snapshot and organisation with logo
+- a map with PLS, search area, responders, externals, markers and casualties, with scale and legend
+- PLS in LV95 and WGS84, flow speed and drift distance
+- casualties with status, responders per special role with counts, tasks, markers and the last 20 log entries
+
+Options:
+
+- **Anonymous names**: the special role or response option instead of names, casualties as “Casualty N”.
+- **Map: current view only**: the map shows the extent you are currently looking at. Otherwise it shows the entire operation area.
+
+If the [public view](#oeffentlich) is switched on, its link is included in the PDF as “Live view”. Creating the report is recorded in the log. In the app, the button opens a page in the app's browser where the PDF is created and shared. The function can be switched off per operation type.
+
 ## Public view {#oeffentlich}
 
 The **Public view (without login)** card creates a link through which others can watch without an account, for example the police or a partner organisation. They see the map, PLS, search area, responders, markers and casualties, optionally also the log.

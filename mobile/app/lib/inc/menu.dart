@@ -917,6 +917,12 @@ class _IncMenuState extends State<IncMenu> {
         ]),
       if (s.feat('voice')) ...voiceLeadCards(c, s), // Funk (Issue #113)
       ?docExtCard(c, s), // Dokumente für Externe (Issue #229)
+      if (s.feat('sitrep')) // Lagebild als PDF (Issue #249): über die Web-Fassung lagebild.html, die Datei teilt die App über share_plus (swSave)
+        MCard(title: 'Lagebild (PDF)', children: [
+          const Mut('Fester Stand für die Übergabe an Polizei, Feuerwehr oder Einsatzzentrale: Karte mit Legende, PLS in LV95 und WGS84, Fliessgeschwindigkeit und Driftdistanz, Rettlinge, Einsatzkräfte je Spezialrolle, Aufträge und die letzten 20 Log-Einträge.'),
+        ], buttons: [
+          OutlinedButton(onPressed: () => openWeb(c, s, 'lagebild.html?inc=${ji(i['id'])}'), child: const Text('Lagebild (PDF)')),
+        ]),
       if (s.feat('pub')) _pubSec(c, i),
       MCard(title: 'Einsatzkräfte (${act.where((p) => p['left_at'] == null).length})', children: [
         if (act.isEmpty) const Mut('Noch niemand hat den Einsatz angenommen.'),
