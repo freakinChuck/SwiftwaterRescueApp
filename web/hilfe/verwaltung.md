@@ -150,7 +150,17 @@ Richtwerte der Wasserzeit in Minuten je **Kälteschutz** (ohne, Neoprenanzug, Tr
 
 ### Notruf (SOS) {#sos}
 
-Wer bei einem Notruf alarmiert wird: **Einsatzleitung und Teilnehmende im Umkreis** (Umkreis in km), **nur die Einsatzleitung** oder **alle Teilnehmenden**. Dazu, wie lange der Knopf gedrückt werden muss (1–5 s), die Dauer des Countdowns zum Abbrechen (0–10 s, 0 = ohne) und ob in der Live-Konferenz ein Signalton ertönt. Die Funktion selbst schaltest du je Einsatztyp unter **Funktionen** ein und aus.
+Wer bei einem Notruf alarmiert wird: **Einsatzleitung und Teilnehmende im Umkreis** (Umkreis in km), **nur die Einsatzleitung** oder **alle Teilnehmenden**. Dazu, wie lange der Knopf gedrückt werden muss (1–5 s), die Dauer des Countdowns zum Abbrechen (0–10 s, 0 = ohne) und ob in der Live-Konferenz ein Signalton ertönt. Die Funktion ist anfangs bei allen Einsatztypen ausgeschaltet; du schaltest sie je Einsatztyp unter **Funktionen** ein.
+
+### Totmann {#totmann}
+
+Die Funktion überwacht Einsatzkräfte bei fehlender Bewegung oder Meldung (Bedienung: Kapitel «Einsatz», «Totmann»). Die Funktion selbst schaltest du je Einsatztyp unter **Funktionen** ein und aus. Einstellungen in drei Karten:
+
+- **Wer wird überwacht?** Die Spezialrollen und Einrückoptionen (nur solche mit Standortfreigabe), die überwacht werden, sowie ob auch gilt, wer gerade im Wasser ist (Wasserzeit läuft). Wähle nur Rollen, die sich im Einsatz bewegen; stillstehende Posten würden sonst Fehlalarme auslösen.
+- **Stillstand und Rückfrage:** nach wie vielen Minuten mit weniger als wie vielen Metern Bewegung die Rückfrage «Alles in Ordnung?» erscheint, wie lange die Person Zeit zum Antworten hat und wie lange danach bis zum automatischen Notruf; ob der Bewegungssensor der App mitzählt.
+- **Kein Kontakt:** ob und nach wie vielen Minuten ohne Standortmeldung die Einsatzleitung den Hinweis «Kein Kontakt» erhält und mit welcher Dringlichkeit. Es gibt dabei keine Rückfrage und keinen Notruf.
+
+Recht: «Funktionen einstellen».
 
 ### Sprache {#sprache}
 

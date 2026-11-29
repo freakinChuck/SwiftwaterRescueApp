@@ -334,6 +334,8 @@ extension _IncLayers on _IncPageState {
       out.add(CircleLayer(circles: _drawPts.map((p) => CircleMarker(point: p, radius: 6, color: _drawCol, borderColor: Colors.white, borderStrokeWidth: 2)).toList()));
     }
     _selfLayer(out);
+    final dm = dmLayer(s); // Totmann (Issue #242)
+    if (dm != null) out.add(dm);
     final so = sosLayer(s); // Notruf (Issue #240) zuoberst
     if (so != null) out.add(so);
     return out;

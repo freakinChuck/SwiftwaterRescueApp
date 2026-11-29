@@ -152,6 +152,16 @@ Guidelines for the water time in minutes per **thermal protection** (none, wetsu
 
 Who is alerted by an emergency call: **incident command and participants within the radius** (radius in km), **incident command only** or **all participants**. Also how long the button must be held (1–5 s), the length of the cancel countdown (0–10 s, 0 = none) and whether a signal tone sounds in the live conference. The function itself is switched on and off per incident type under **Functions**.
 
+### Man-down {#totmann}
+
+The function monitors responders when movement or reports are missing (operation: chapter "Incident", "Man-down"). The function is initially switched off for all incident types; you switch it on per incident type under **Functions**. Settings in three cards:
+
+- **Who is monitored?** The special roles and check-in options (only those with location sharing) that are monitored, and whether it also applies to whoever is currently in the water (water time running). Only select roles that move during the incident; stationary posts would otherwise cause false alarms.
+- **Standstill and check-in:** after how many minutes with less than how many metres of movement the check-in "Are you OK?" appears, how long the person has to answer and how long after that until the automatic emergency call; whether the app's motion sensor counts.
+- **No contact:** whether and after how many minutes without a location report the incident command receives the notice "No contact", and with which urgency. There is no check-in and no emergency call.
+
+Permission: "Configure functions".
+
 ### Language {#sprache}
 
 The app is available in German, English, French and Italian. Here you set the **organisation default**. It applies to persons who have not chosen a language themselves and whose device uses none of these languages, as well as to push notifications to persons who have never opened the app.

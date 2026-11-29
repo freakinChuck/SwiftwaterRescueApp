@@ -275,6 +275,7 @@ extension _IncBar on _IncPageState {
                         child: Text(t, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)))),
                 ?_joinBan(),
                 ?sosBar(context, s, this),
+                ?dmBar(context, s, this), // Totmann (Issue #242)
                 ?ccBanner(context, s, this, _panel), // Einsatzkonzepte (Issue #260)
                 if (_follow != null || _jfollow != null || s.autoView)
                   Padding(

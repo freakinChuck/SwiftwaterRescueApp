@@ -156,6 +156,16 @@ Dès que quelqu'un quittance, ta barre affiche « vu par … ». Une fois le dan
 
 > ! L'appel d'urgence ne remplace pas un appel au 112/144/117 si une aide extérieure est nécessaire.
 
+## Homme mort : « Tout va bien ? » {#totmann}
+
+Si la fonction homme mort est activée pour le type d'intervention, l'application surveille les intervenants choisis par l'organisation (certains rôles ou options d'engagement avec partage de position, ou qui est actuellement dans l'eau). Si tu ne bouges presque plus pendant quelques minutes (par défaut : 5 minutes, moins de 20 m), un plein écran **« Tout va bien ? »** apparaît avec un compte à rebours et un signal sonore. Touche **OK – tout va bien** dès que tu peux répondre ; un mouvement détecté met aussi fin à la demande. L'application native utilise en plus le capteur de mouvement de ton appareil.
+
+Si tu ne réponds pas (par défaut : 60 secondes), la direction d'intervention reçoit une alerte avec ta dernière position. Si aucune réaction ne suit (encore 60 secondes), l'application déclenche automatiquement un [appel d'urgence](#sos).
+
+**Direction d'intervention :** l'alerte apparaît sous forme de barre orange avec le nom et d'un anneau orange à la dernière position sur la carte. **Afficher** centre la carte sur la personne, **Naviguer** lance l'itinéraire. Une fois la personne atteinte (p. ex. par radio ou téléphone), touche **Contact établi** ; l'alerte prend fin. Si un appareil ne transmet plus de position pendant un certain temps (par défaut : 5 minutes), la direction d'intervention reçoit seulement l'avis plus léger **« Pas de contact »**, sans demande ni appel d'urgence, car il s'agit le plus souvent d'une zone sans réseau.
+
+Les alertes prennent aussi fin quand la personne se désinscrit ou est retirée et quand l'intervention se termine. Elles figurent dans le journal d'intervention.
+
 ## Documents {#dokumente}
 
 Le bouton de carte **📚 Documents** ouvre la documentation de votre organisation, aussi sans intervention. Tout en haut se trouve la recherche : elle trouve titres, descriptions, mots-clés, le texte des pages et le texte des PDF, avec numéro de page. En dessous figurent les sections que l'administration a configurées, p. ex. confirmations de lecture ouvertes, ★ favoris, documents sur des sites de la zone d'intervention, documents pour ce type d'intervention et les dossiers. Si c'est permis, vous disposez les sections pour vous avec **Disposer les sections**.

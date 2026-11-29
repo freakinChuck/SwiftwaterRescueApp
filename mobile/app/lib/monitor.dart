@@ -118,6 +118,9 @@ Future<AccState> pollOne(Account a) async {
       if (x is Map) await report(a, '${x['tag']}', '${x['t'] ?? ''}', '${x['b'] ?? ''}', '${x['lvl'] ?? 'normal'}');
     }
     j['wt_auto'] = r['wtime'] is Map && (r['wtime'] as Map)['auto'] == 1;
+    // Totmann (Issue #242): Bewegungssensor nur, solange man überwacht wird (track.dart meldet dann mv)
+    final dm = r['dman'];
+    j['dm_mv'] = dm is Map && (dm['watch'] == true || dm['watch'] == 1) && (dm['motion'] == true || dm['motion'] == 1);
     // Notruf (Issue #240): laufende Notrufe an mich, noch nicht quittiert, kritisch (markTag meldet jeden nur einmal)
     if (inc != null && r['sos'] is List) {
       for (final x in (r['sos'] as List).whereType<Map>()) {

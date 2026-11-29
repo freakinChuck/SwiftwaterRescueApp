@@ -57,6 +57,7 @@ dependencies:
   just_audio: ^0.10.6
   livekit_client: ^2.13.2
   qr_flutter: ^4.1.0 # Zwei-Faktor-Anmeldung (Issue #284): QR-Code für die Authenticator-App
+  sensors_plus: ^7.1.1 # Totmann (Issue #242): Bewegungssensor als zusätzlicher Hinweis
 
 dev_dependencies:
   flutter_test:

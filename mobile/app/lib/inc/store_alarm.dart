@@ -49,6 +49,7 @@ extension IncAlarm on IncStore {
     if (a == null) return;
     final sid = int.tryParse(RegExp(r'^x:(\d+)$').firstMatch(a.key)?.group(1) ?? '');
     if (sid != null) unawaited(api.call('incident/sos/ack', body: {'id': sid}).then((_) => poll(), onError: (_) {})); // Notruf (Issue #240) quittieren
+    if (RegExp(r'^d:\d+$').hasMatch(a.key)) unawaited(dmOk()); // Totmann (Issue #242): Quittieren der Rückfrage = «Alles in Ordnung»
     _ack(a.key);
     alarm = null;
     await cancelNote(acc.id, a.key);
@@ -150,6 +151,38 @@ extension IncAlarm on IncStore {
     _ack(k);
     alarmQ.removeWhere((q) => q.key == k);
     await act('incident/sos/ack', {'id': id});
+  }
+
+  // ---------- Totmann (Issue #242) ----------
+
+  /// eigene Rückfrage beantworten («OK – alles in Ordnung»)
+  Future<void> dmOk() async {
+    try {
+      await api.call('incident/dman/ok', body: {});
+      toast('Danke, alles in Ordnung.', 'ok');
+      unawaited(poll());
+    } catch (e) {
+      toast('Antwort fehlgeschlagen: ${e is ApiError ? e.message : e} – bitte über Funk melden!', 'err');
+    }
+  }
+
+  /// Einsatzleitung: Kontakt hergestellt
+  Future<void> dmEnd(int? id) async => act('incident/dman/end', {'id': id}, 'Totmann-Meldung beendet');
+
+  /// erledigte eigene Rückfragen (bewegt, OK auf einem anderen Gerät, Notruf) schliessen das Alarm-Vollbild
+  void _dmPoll(J nx) {
+    final d = nx['dman'] is Map ? jm(nx['dman']) : null, open = jl(d?['list']).where((x) => jb(x['mine'])).map((x) => 'd:${ji(x['id'])}').toSet();
+    bool gone(String k) => RegExp(r'^d:\d+$').hasMatch(k) && !open.contains(k);
+    alarmQ.removeWhere((q) => gone(q.key));
+    final a = alarm;
+    if (a != null && gone(a.key)) {
+      _ack(a.key);
+      alarm = null;
+      unawaited(cancelNote(acc.id, a.key).then((_) => alarmStop()));
+      _showAlarm();
+    }
+    dmMotion = d != null && jb(d['watch']) && jb(d['motion']);
+    Motion.want(dmMotion);
   }
 
   void toast(String text, [String kind = 'ok']) => toasts.add(Toast(text, kind));
