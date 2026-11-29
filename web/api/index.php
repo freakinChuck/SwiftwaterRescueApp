@@ -25,6 +25,9 @@ header('Cache-Control: no-store');
   $https = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off' || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
   if ($https) header('Strict-Transport-Security: max-age=31536000'); })();
 ini_set('serialize_precision', '-1'); // Zahlen im JSON kurz ausgeben (47.481 statt 47.48100000000000164…), Hosting-Einstellung übersteuern
+// IIS (FastCGI) macht aus jeder Ausgabe auf stderr eine Antwort 500 mit diesem Text. Ohne eigene Logdatei landen PHP-Meldungen
+// und alog-Warnungen dort auf stderr: dann nur ins Applikationslog (Error-Handler unten), nicht ins Server-Log
+if (ini_get('error_log') === '' && stripos($_SERVER['SERVER_SOFTWARE'] ?? '', 'IIS') !== false) ini_set('log_errors', '0');
 // HTTPS-Abrufe unter Windows (lokales DEV mit IIS): Zertifikate aus dem Windows-Speicher, PHP bringt dort keine Liste mit (sonst schlägt jeder Abruf fehl, Feedback zu #125)
 define('CURL_CA', PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA') ? [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA] : []);
 // Schutz vor Anfragen an interne Adressen (SSRF, Issue #274): Abrufe zu Adressen aus der Verwaltung, von Partnern oder aus Push-Abos nur zu
@@ -94,7 +97,7 @@ const APPLOG_ROUTES = ['hydro/curve/calc' => ['hydro', 'Kennlinie einer Messstat
 $ALOG_N = 0;
 function alog($lvl, $cat, $msg, $ctx = null) { global $db, $ALOG_N;
   $msg = mb_substr(trim((string)$msg), 0, 1000);
-  if ($lvl !== 'info') error_log("[$lvl] $cat: $msg");
+  if ($lvl !== 'info' && ini_get('log_errors')) error_log("[$lvl] $cat: $msg"); // nicht auf IIS ohne Logdatei (siehe oben)
   if (!($db instanceof PDO) || ++$ALOG_N > APPLOG_MAX) return;
   $c = $ctx === null ? null : mb_substr((string)json_encode($ctx, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR), 0, 4000);
   try { $db->prepare("INSERT INTO app_log(at,lvl,cat,msg,ctx,user_id,route) VALUES(?,?,?,?,?,?,?)")->execute([time(), $lvl, $cat, $msg, $c, $GLOBALS['uid'] ?? null, mb_substr((string)($_GET['r'] ?? ''), 0, 60)]); }
