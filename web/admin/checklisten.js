@@ -23,18 +23,20 @@ async function loadChk(){const el=$('#sChk');let c;try{c=chkCfg=await api('check
 function chkEdit(l){const c=chkCfg,its=(l.items||[]).map(x=>({...x}));
   const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${esc(Array.isArray(t)?t[0]:t)}</option>`).join('');
   const boxes=(k,list,sel)=>list.length?`<div class="chkbx">${list.map(x=>`<label class="chk"><input type="checkbox" data-${k}="${x.id}" ${(sel||[]).includes(x.id)?'checked':''}> ${x.sym?x.sym+' ':''}${esc(x.name)}</label>`).join('')}</div>`:'<div class="mut">Noch keine angelegt.</div>';
-  const d=dlg(l.id?'Checkliste bearbeiten':'Neue Checkliste',`<label class="mut">Name<input id="ckN" maxlength="120" value="${esc(l.name||'')}" placeholder="z. B. Persönliche Ausrüstung"></label>
+  // Rollen nach Kategorie (roles.sec, Issue #164) gruppiert; sichtbar nur die Kategorien der gewählten Einsatztypen (keiner gewählt = alle)
+  const cats=Object.keys(c.cats||{0:0}).map(Number),rg=cats.map(k=>{const r=c.roles.filter(x=>(x.sec||0)===k);return r.length?`<div data-ckc="${k}">${cats.length>1?`<div class="ckcat">${esc((c.cats[k]||[])[1]||'')}</div>`:''}${boxes('ckr',r,l.roles)}</div>`:''}).join('');
+  const d=dlg(l.id?'Checkliste bearbeiten':'Neue Checkliste',`<div class="ckg2"><label class="mut">Name<input id="ckN" maxlength="120" value="${esc(l.name||'')}" placeholder="z. B. Persönliche Ausrüstung"></label>
+    <div><label class="mut">Zeitpunkt<select id="ckP">${opts(c.phases,l.phase)}</select></label><div class="mut" id="ckPh"></div></div></div>
     <label class="mut">Beschreibung (optional)<textarea id="ckD" rows="2" maxlength="1000">${esc(l.descr||'')}</textarea></label>
-    <label class="mut">Zeitpunkt<select id="ckP">${opts(c.phases,l.phase)}</select></label><div class="mut" id="ckPh"></div>
-    <label class="mut">Gilt für<select id="ckT">${opts(c.tgts,l.tgt)}</select></label>
-    <div data-ckb="role"><div class="mut">Spezialrollen</div>${boxes('ckr',c.roles,l.roles)}</div>
-    <div data-ckb="veh"><div class="mut">Fahrzeugarten</div>${boxes('ckv',c.vkinds,l.vkinds)}</div>
     <div data-ckb="inc"><div class="mut">Einsatztypen (keine gewählt = alle)</div>${boxes('ckk',c.kinds.map(k=>({...k,name:k.name+(k.on?'':' (Funktion aus)')})),l.kinds)}</div>
+    <div class="ckg2"><label class="mut">Gilt für<select id="ckT">${opts(c.tgts,l.tgt)}</select></label></div>
+    <div data-ckb="role"><div class="mut">Spezialrollen</div>${c.roles.length?rg:'<div class="mut">Noch keine angelegt.</div>'}<div class="mut" id="ckRn" hidden>Für die gewählten Einsatztypen gibt es keine Spezialrollen.</div></div>
+    <div data-ckb="veh"><div class="mut">Fahrzeugarten</div>${boxes('ckv',c.vkinds,l.vkinds)}</div>
     <div data-ckb="per"><label class="mut">Intervall in Tagen<input id="ckE" type="number" min="1" max="730" value="${l.every_d||30}"></label>
       <div class="mut">Zuständige Einsatzgruppen (keine gewählt = alle mit dem Recht «Checklisten und Mängel verwalten»)</div>${boxes('ckg',c.groups,l.grps)}</div>
     <h3 style="margin:.6rem 0 0">Punkte</h3><div id="ckI"></div><div class="row"><button id="ckIA">+ Punkt</button></div>
     ${l.id?`<label class="chk"><input type="checkbox" id="ckO" ${l.active?'':'checked'}> Deaktiviert (erscheint nicht mehr)</label>`:''}`,
-    async d=>{rd();const ids=k=>[...d.querySelectorAll(`[data-${k}]`)].filter(x=>x.checked).map(x=>+x.dataset[k]);
+    async d=>{rd();const ids=k=>[...d.querySelectorAll(`[data-${k}]`)].filter(x=>x.checked&&!x.closest('[hidden]')).map(x=>+x.dataset[k]);
       await api('check/save',{id:l.id||0,name:$('#ckN',d).value.trim(),descr:$('#ckD',d).value.trim(),phase:$('#ckP',d).value,tgt:$('#ckT',d).value,roles:ids('ckr'),vkinds:ids('ckv'),kinds:ids('ckk'),grps:ids('ckg'),
         every_d:+$('#ckE',d).value,items:its.filter(x=>x.t.trim()),active:$('#ckO',d)&&$('#ckO',d).checked?0:1});toast('Gespeichert','ok');loadChk()});
   const box=$('#ckI',d);
@@ -46,8 +48,10 @@ function chkEdit(l){const c=chkCfg,its=(l.items||[]).map(x=>({...x}));
   $('#ckIA',d).onclick=()=>{rd();if(its.length>=100)return toast('Höchstens 100 Punkte','info');its.push({t:'',k:'chk'});drI();const r=box.querySelectorAll('input');r[r.length-1].focus()};
   const vis=()=>{const p=$('#ckP',d).value,t=$('#ckT',d);if(p==='period'&&t.value!=='veh')t.value='veh';[...t.options].forEach(o=>o.disabled=p==='period'&&o.value!=='veh');
     $('#ckPh',d).textContent=c.phases[p][1];const tv=t.value;
-    d.querySelectorAll('[data-ckb]').forEach(b=>b.hidden=!({role:tv==='role',veh:tv==='veh',inc:p!=='period',per:p==='period'})[b.dataset.ckb])};
-  $('#ckP',d).onchange=vis;$('#ckT',d).onchange=vis;vis();drI()}
+    d.querySelectorAll('[data-ckb]').forEach(b=>b.hidden=!({role:tv==='role',veh:tv==='veh',inc:p!=='period',per:p==='period'})[b.dataset.ckb]);
+    const kk=[...d.querySelectorAll('[data-ckk]')].filter(x=>x.checked).map(x=>+x.dataset.ckk),sc=new Set((kk.length?c.kinds.filter(k=>kk.includes(k.id)):c.kinds).map(k=>k.sec||0));
+    let n=0;d.querySelectorAll('[data-ckc]').forEach(g=>{g.hidden=!sc.has(+g.dataset.ckc);if(!g.hidden)n++});$('#ckRn',d).hidden=!!n||!c.roles.length};
+  $('#ckP',d).onchange=vis;$('#ckT',d).onchange=vis;d.querySelectorAll('[data-ckk]').forEach(x=>x.onchange=vis);d.querySelector('.card').classList.add('ckdlg');vis();drI()}
 async function loadDefects(){const el=$('#sMg');let D;try{D=await api('checks/defects')}catch(e){return secErr(el,'Mängel',e)}
   const kd=Object.fromEntries((D.kinds||[]).map(k=>[k.id,k])),dt=ts=>ts?chkFmtD(ts):'';
   const def=x=>`<div class="mgd${x.fixed_at?' fixed':''}"><span>${x.rel?'<b>einsatzrelevant</b> · ':''}${x.item?`<span translate="no">${esc(x.item)}</span>: `:''}<span translate="no">${esc(x.note)}</span>

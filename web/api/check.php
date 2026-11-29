@@ -194,8 +194,8 @@ function chkRoute($route) { global $db, $in, $uid, $now;
   case 'checks/cfg': need('checks'); // Vorlagen mit Auswahllisten
     $s = $db->query("SELECT list_id, COUNT(*) n FROM check_runs GROUP BY list_id"); $used = []; foreach ($s->fetchAll() as $r) $used[(int)$r['list_id']] = (int)$r['n'];
     out(['lists' => array_map(fn($l) => $l + ['runs' => $used[$l['id']] ?? 0], chkLists(true)), 'phases' => CHK_PHASES, 'types' => CHK_ITEM, 'tgts' => CHK_TGT,
-      'kinds' => array_values(array_map(fn($k) => ['id' => $k['id'], 'name' => $k['name'], 'color' => $k['color'], 'on' => features($k['id'])['check']], kindsActive())),
-      'roles' => array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name']], $db->query("SELECT id,name FROM roles WHERE active=1 ORDER BY name")->fetchAll()),
+      'kinds' => array_values(array_map(fn($k) => ['id' => $k['id'], 'name' => $k['name'], 'color' => $k['color'], 'sec' => (int)$k['sec'], 'on' => features($k['id'])['check']], kindsActive())),
+      'roles' => array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name'], 'sec' => (int)$r['sec']], $db->query("SELECT id,name,sec FROM roles WHERE active=1 ORDER BY name")->fetchAll()), 'cats' => SEC_CATS, // sec = Kategorie (Issue #164): Rollen im Dialog nach den gewählten Einsatztypen gefiltert und gruppiert
       'vkinds' => array_map(fn($k) => ['id' => $k['id'], 'name' => $k['name'], 'sym' => $k['sym']], vehKinds(false)),
       'groups' => array_map(fn($g) => ['id' => (int)$g['id'], 'name' => $g['name']], $db->query("SELECT id,name FROM inc_groups WHERE active=1 ORDER BY name")->fetchAll()), 'feat' => chkOn() ? 1 : 0]);
   case 'check/save': need('checks'); $id = (int)($in['id'] ?? 0); $old = $id ? chkList($id) : null; $r = chkIn($in, $old);
