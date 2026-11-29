@@ -179,7 +179,7 @@ jobs:
           xcrun altool --upload-app -t ios -f "$ipa" --apiKey "$KEY_ID" --apiIssuer "$ISSUER"
           echo "::notice::$(basename "$ipa") (Build ${{ steps.ver.outputs.build }}) an App Store Connect übergeben, erscheint nach der Verarbeitung in TestFlight"
           echo "ok=1" >> "$GITHUB_OUTPUT"
-      # Issue #264: Release-Tags gehen in den App Store. deliver wartet, bis App Store Connect den Build verarbeitet hat, legt die Version an
+      # Issue #264: Release-Tags gehen in den App Store. Die Fastfile wartet (höchstens 30 Minuten), bis App Store Connect den Build verarbeitet hat; deliver legt dann die Version an
       # (bzw. nimmt die offene), setzt «Neue Funktionen» aus web/changes.json in allen Sprachen der Store-Seite und reicht zur Prüfung ein.
       # Übrige Metadaten und Bildschirmfotos übernimmt App Store Connect von der veröffentlichten Version.
       - name: Im App Store zur Prüfung einreichen
@@ -208,9 +208,23 @@ jobs:
           cat > "$d/fastlane/Fastfile" <<'RB'
           lane :submit do
             app_store_connect_api_key(key_id: ENV['KEY_ID'], issuer_id: ENV['ISSUER'], key_filepath: ENV['P8'])
+            app = Spaceship::ConnectAPI::App.find('ch.swiftwaterrescue.app')
+            UI.user_error!('App ch.swiftwaterrescue.app in App Store Connect nicht gefunden') unless app
+            # deliver sucht den Build nur einmal; direkt nach dem Upload ist er noch nicht sichtbar («Build number … does not exist»).
+            # Darum alle 30 s nachfragen, bis App Store Connect ihn verarbeitet hat (höchstens 30 Minuten).
+            ende = Time.now + 30 * 60
+            loop do
+              b = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: ENV['VER'], build_number: ENV['BUILD_NR']).first
+              st = b&.processing_state
+              break if st == 'VALID'
+              UI.user_error!("Build #{ENV['BUILD_NR']} wurde von App Store Connect abgelehnt (#{st})") if %w[FAILED INVALID].include?(st)
+              UI.user_error!("Build #{ENV['BUILD_NR']} nach 30 Minuten noch nicht verarbeitet (#{st || 'nicht sichtbar'}); in App Store Connect von Hand einreichen") if Time.now > ende
+              UI.message("Warte auf die Verarbeitung von Build #{ENV['BUILD_NR']} (#{st || 'noch nicht sichtbar'}) …")
+              sleep 30
+            end
             locs = ENV['LOCALE'].to_s.split(',').map(&:strip).reject(&:empty?)
             if locs.empty?
-              live = Spaceship::ConnectAPI::App.find('ch.swiftwaterrescue.app')&.get_live_app_store_version
+              live = app.get_live_app_store_version
               locs = live ? live.get_app_store_version_localizations.map(&:locale) : []
             end
             UI.user_error!('Keine Sprache der Store-Seite gefunden: Variable ASC_LOCALE setzen (z. B. en-US)') if locs.empty?
