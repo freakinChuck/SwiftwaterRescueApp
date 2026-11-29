@@ -412,6 +412,9 @@ function dlg(title,body,save,okText='Speichern',xText='Abbrechen',onX){const d=d
   d.querySelector('[data-x]').onclick=()=>{d.remove();onX&&onX()};
   // während des Speicherns gesperrt: ein zweiter Klick schickte sonst dieselbe Anfrage nochmals (z. B. Anonymisieren doppelt)
   const ok=d.querySelector('[data-ok]');ok.onclick=async()=>{if(ok.disabled)return;ok.disabled=true;try{await save(d);d.remove()}catch(e){fail(e)}finally{ok.disabled=false}};return d}
+// Knopf für Aufrufe, die länger dauern können (wie «Kennlinie berechnen»): gesperrt samt weiteren Knöpfen (also), zählt die Sekunden; ein zweiter Klick startet nichts doppelt
+async function btnWait(b,txt,fn,also=[]){if(!b||b.disabled)return;const t0=Date.now(),lb=b.textContent,all=[b,...also].filter(Boolean),tick=()=>{b.textContent=`${txt} … ${Math.round((Date.now()-t0)/1000)} s`};
+  all.forEach(x=>x.disabled=true);tick();const iv=setInterval(tick,1000);try{return await fn()}finally{clearInterval(iv);b.textContent=lb;all.forEach(x=>x.disabled=false)}}
 // Rückfrage statt confirm() (Issue #104): if(!await ask('Frage?\n\nErklärung'))return; liefert true/false.
 // Bis zur Leerzeile bzw. zum ersten «?» = Frage (fett), Rest = Erklärung. Knopf = Verb am Ende der Frage («… entfernen?» → «Entfernen»), sonst «OK»;
 // rot bei Entfernen, Löschen, Beenden usw. o: {ok: Knopftext, x: Abbrechen-Text, danger: true|false}. Escape, Klick daneben = Abbrechen.
