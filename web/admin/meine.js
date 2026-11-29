@@ -97,6 +97,9 @@ function renderAnon(){const el=$('#sAnon'),D=anonD,C=D.cfg,f=anonF,[a,b]=psRange
       <div class="mut">${esc(s.descr)}${Object.keys(s.def||{}).length?' Vorgabe: '+D.kinds.filter(k=>s.def[k.id]!=null).map(k=>`${s.def[k.id]} Tage bei «${esc(k.name)}»`).join(', ')+'.':''}</div>
       <div class="ansr"><span class="mut">Automatisch nach dem Einsatzende:</span>
         ${D.kinds.map(k=>`<label class="mut">${day(C[s.key].days[k.id]).replace('<input',`<input class="anD" data-kk="${k.id}"`)}<span>Tage bei «${esc(k.name)}»</span></label>`).join('')}</div></div>`).join('')}</div>
+    <div class="inc anst fin"><div class="ansh"><div class="anst1"><b>Einsatzarchiv vor dem Anonymisieren</b></div></div>
+      <div class="mut">Vor der ersten endgültigen Stufe wird der Einsatz vollständig gesichert (alle Daten mit Namen, Standortverläufe und Sprachaufnahmen), auch bei automatischer Anonymisierung. Die Sicherung bleibt bis zum endgültigen Löschen des Einsatzes und lässt sich in der Einsatzstatistik mit «Archiv» exportieren${D.arch_perm?'':' (Recht «Einsatzarchiv exportieren»)'}. Ohne Sicherung keine Anonymisierung: Schlägt sie fehl, bleibt der Einsatz unverändert.</div>
+      <div class="ansr">${D.kinds.map(k=>`<label class="chk"><input type="checkbox" class="anArc" data-kk="${k.id}" ${(D.arch||{})[k.id]!==0?'checked':''}> «${esc(k.name)}»</label>`).join('')}</div></div>
     ${sbar('anSave','Speichern','<button id="anDef">Vorgaben einsetzen</button>')}
     <div class="mut" style="font-size:.8rem">Leer = nie automatisch, 0 = beim Einsatzende. Automatisch angewendet wird nur, was angeboten ist; die Prüfung läuft höchstens alle 10 Minuten bei einem Aufruf der App. Mehrstufig z. B.: Anzeige nach 30 Tagen anonymisieren, Aufzeichnung nach 90 Tagen löschen, Protokoll nach einem Jahr pseudonymisieren. Einträge im Einsatzlog halten jede Stufe fest.</div>
     </div><h3>Mehrere Einsätze anonymisieren</h3>
@@ -116,14 +119,15 @@ function renderAnon(){const el=$('#sAnon'),D=anonD,C=D.cfg,f=anonF,[a,b]=psRange
   $('#anGo').onclick=async e=>{e.target.disabled=true;try{if(await anonApply(sel,st,D))anonSel.clear();await loadAnon()}catch(x){fail(x);renderAnon()}};
   if($('#anUndo'))$('#anUndo').onclick=async e=>{const l=sel.filter(x=>x.view_anon);if(!await ask(`Anonymisierte Anzeige bei ${l.length===1?'«'+l[0].message+'»':l.length+' Einsätzen'} aufheben?\n\nLog, Replay und After Action Review zeigen danach wieder Namen, soweit sie nicht endgültig anonymisiert sind.`))return;
     e.target.disabled=true;try{const r=await api('anon/undo',{ids:l.map(x=>x.id)});toast(`Aufgehoben: ${r.incidents} ${r.incidents===1?'Einsatz':'Einsätze'}`,'ok');await loadAnon()}catch(x){fail(x);renderAnon()}};
-  $('#anDef').onclick=()=>{el.querySelectorAll('.anst').forEach(d=>{const s=D.steps.find(x=>x.key===d.dataset.k);if(!s||!s.def)return;$('.anOn',d).checked=true;d.querySelectorAll('.anD').forEach(i=>{if(s.def[i.dataset.kk]!==undefined)i.value=s.def[i.dataset.kk]})});toast('Vorgaben eingesetzt, noch nicht gespeichert','info')};
+  $('#anDef').onclick=()=>{el.querySelectorAll('.anst[data-k]').forEach(d=>{const s=D.steps.find(x=>x.key===d.dataset.k);if(!s||!s.def)return;$('.anOn',d).checked=true;d.querySelectorAll('.anD').forEach(i=>{if(s.def[i.dataset.kk]!==undefined)i.value=s.def[i.dataset.kk]})});toast('Vorgaben eingesetzt, noch nicht gespeichert','info')};
   $('#anSave').onclick=async e=>{const cfg={},v=i=>i.value.trim();
-    el.querySelectorAll('.anst').forEach(d=>{const days={};d.querySelectorAll('.anD').forEach(i=>days[i.dataset.kk]=v(i));cfg[d.dataset.k]={on:$('.anOn',d).checked?1:0,days}});
+    el.querySelectorAll('.anst[data-k]').forEach(d=>{const days={};d.querySelectorAll('.anD').forEach(i=>days[i.dataset.kk]=v(i));cfg[d.dataset.k]={on:$('.anOn',d).checked?1:0,days}});
     for(const c of Object.values(cfg))for(const t of Object.values(c.days))if(t!==''&&!(/^\d+$/.test(t)&&+t<=36500))return toast('Tage: ganze Zahl von 0 bis 36500 oder leer (nie).','err');
     // Rückfrage, wenn eine neue oder kürzere Frist schon bestehende Einsätze betrifft (Anwendung bei der nächsten Prüfung)
     const hit=D.steps.map(s=>{const c=cfg[s.key];if(!c.on)return null;const n=D.incidents.filter(x=>{const d=c.days[x.kind_id];return d!==undefined&&d!==''&&x.ended_at<=now-+d*86400&&anonTodoJ(x,s.key)}).length;return n?`• ${s.name}: ${n} ${n===1?'Einsatz':'Einsätze'}${s.final?' (endgültig)':''}`:null}).filter(Boolean);
     if(hit.length&&!await ask('Mit diesen Fristen werden bei der nächsten Prüfung (innert weniger Minuten) automatisch anonymisiert:\n\n'+hit.join('\n')+'\n\nSpeichern?'))return;
-    e.target.disabled=true;try{await api('anon/cfg/save',{cfg});toast('Gespeichert','ok');await loadAnon()}catch(x){fail(x);e.target.disabled=false}}}
+    const arch={};el.querySelectorAll('.anArc').forEach(i=>arch[i.dataset.kk]=i.checked?1:0); // Einsatzarchiv je Einsatztyp (Issue #250)
+    e.target.disabled=true;try{await api('anon/cfg/save',{cfg,arch});toast('Gespeichert','ok');await loadAnon()}catch(x){fail(x);e.target.disabled=false}}}
 // einzelner Einsatz aus der Einsatzstatistik: angebotene Stufen mit Stand, endgültige nach Rückfrage
 async function anonDlg(x){let D;try{D=await api('anon/cfg')}catch(e){return fail(e)}const i=D.incidents.find(y=>y.id===x.id);if(!i)return toast('Nur beendete Einsätze lassen sich anonymisieren.','err');
   const norec=k=>(k==='replay'||k==='track')&&!i.recorded&&!i.rec_del||k==='voice'&&!i.voice_todo&&!i.voice_anon,done=k=>!anonTodoJ(i,k)&&!norec(k),why=k=>norec(k)?(k==='voice'?' (keine Aufnahmen)':' (keine Aufzeichnung)'):k==='replay'&&done(k)&&!i.recorded?' (Aufzeichnung gelöscht)':done(k)?' (bereits erledigt)':''; // nie aufgezeichnet: nichts zu tun, also nicht erledigt

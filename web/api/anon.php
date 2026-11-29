@@ -21,25 +21,27 @@ function anonAny($i) { return $i['rp_anon'] !== null || (int)$i['log_anon'] || (
 // Rettlinge «Rettling N», externe Einsatzkräfte «Externe Einsatzkraft N» (je in der Reihenfolge der Erfassung, auch entfernte).
 // Frühere Namen aus Umbenennungen im Log gelten mit. map: Text → Ersatz; ersetzt werden ganze Namen (nicht innerhalb von Wörtern), längste zuerst.
 function anonCtx($id, $self = null) { global $db;
-  $q = function ($sql) use ($db, $id) { $s = $db->prepare($sql); $s->execute([$id]); return array_column($s->fetchAll(), 'v'); };
+  $T = function ($t) use ($db, $id) { $s = $db->prepare("SELECT * FROM $t WHERE " . ($t === 'incidents' ? 'id' : 'incident_id') . "=? ORDER BY id"); $s->execute([(int)$id]); $r = $s->fetchAll(); $s->closeCursor(); return $r; };
+  return anonCtxOf($T, $db->query("SELECT id,name FROM users")->fetchAll(PDO::FETCH_KEY_PAIR), $self); }
+// T(Tabelle) = Zeilen des Einsatzes nach id, nm = Namen der Konten; auch für die Sicherung des Einsatzarchivs (Issue #250, archCtx)
+function anonCtxOf($T, $nm, $self = null) {
+  $col = fn($t, $k) => array_values(array_filter(array_column($T($t), $k), fn($x) => $x !== null));
   $u = []; $n = 0; $o = 0;
-  foreach ($q("SELECT user_id v FROM participants WHERE incident_id=? ORDER BY id") as $x) $u[(int)$x] = 'Einsatzkraft ' . ++$n;
-  foreach (array_merge($q("SELECT created_by v FROM incidents WHERE id=?"), $q("SELECT user_id v FROM incident_log WHERE incident_id=? AND user_id IS NOT NULL ORDER BY id"), $q("SELECT from_user v FROM messages WHERE incident_id=? AND from_user IS NOT NULL ORDER BY id")) as $x)
-    if ($x !== null && !isset($u[(int)$x])) $u[(int)$x] = 'Person ' . ++$o;
-  $nm = $db->query("SELECT id,name FROM users")->fetchAll(PDO::FETCH_KEY_PAIR);
+  foreach (array_column($T('participants'), 'user_id') as $x) $u[(int)$x] = 'Einsatzkraft ' . ++$n;
+  foreach (array_merge($col('incidents', 'created_by'), $col('incident_log', 'user_id'), $col('messages', 'from_user')) as $x)
+    if (!isset($u[(int)$x])) $u[(int)$x] = 'Person ' . ++$o;
   $map = [];
   // self (Issue #61): die eigene Person behält ihren Namen («anonymisiert ausser sich selbst»), die übrigen behalten ihre Nummern
   if ($self !== null && isset($u[$self], $nm[$self])) $u[$self] = $nm[$self];
   foreach ($u as $k => $l) if ($k !== $self && isset($nm[$k]) && mb_strlen(trim($nm[$k])) >= 2) $map[(string)$nm[$k]] = $l;
   // gleicher Name = gleiche Bezeichnung (das Log kennt nur Namen, z. B. entfernt und neu erfasst)
-  $lab = function ($sql, $pre) use ($db, $id) { $s = $db->prepare($sql); $s->execute([$id]); $r = []; $byName = []; foreach ($s->fetchAll() as $x) { $nx = (string)$x['name']; $byName[$nx] = $byName[$nx] ?? $pre . (count($byName) + 1); $r[(int)$x['id']] = [$byName[$nx], $nx]; } return $r; };
-  $res = $lab("SELECT id,name FROM rescuees WHERE incident_id=? ORDER BY id", 'Rettling ');
-  $ext = $lab("SELECT id,name FROM externals WHERE incident_id=? ORDER BY id", 'Externe Einsatzkraft ');
+  $lab = function ($t, $pre) use ($T) { $r = []; $byName = []; foreach ($T($t) as $x) { $nx = (string)$x['name']; $byName[$nx] = $byName[$nx] ?? $pre . (count($byName) + 1); $r[(int)$x['id']] = [$byName[$nx], $nx]; } return $r; };
+  $res = $lab('rescuees', 'Rettling ');
+  $ext = $lab('externals', 'Externe Einsatzkraft ');
   $rn = []; foreach ($res as [$l, $x]) $rn[$x] = $rn[$x] ?? $l;
   $en = []; foreach ($ext as [$l, $x]) $en[$x] = $en[$x] ?? $l;
   // Umbenennungen rückwärts: der alte Name erhält die Bezeichnung des neuen
-  $s = $db->prepare("SELECT kind,text FROM incident_log WHERE incident_id=? AND kind IN ('rescuee','ext') ORDER BY id DESC"); $s->execute([$id]);
-  foreach ($s->fetchAll() as $r) {
+  foreach (array_reverse(array_filter($T('incident_log'), fn($r) => in_array($r['kind'], ['rescuee', 'ext'], true))) as $r) {
     if ($r['kind'] === 'rescuee' && preg_match('/^ändert den Rettling «([^»]*)» zu «([^»]*)»/u', $r['text'], $m) && isset($rn[$m[2]])) $rn[$m[1]] = $rn[$m[1]] ?? $rn[$m[2]];
     if ($r['kind'] === 'ext' && preg_match('/^ändert die externe Einsatzkraft «([^»]*)» zu «([^»]*)»/u', $r['text'], $m) && isset($en[$m[2]])) $en[$m[1]] = $en[$m[1]] ?? $en[$m[2]];
   }
@@ -81,6 +83,7 @@ function anonDo($id, $k, $how) { global $db;
   try {
     $s = $db->prepare("SELECT * FROM incidents WHERE id=?"); $s->execute([(int)$id]); $inc = $s->fetch(); $s->closeCursor();
     if (!$inc || $inc['ended_at'] === null || !anonTodo($inc, $k)) { $db->rollBack(); return false; }
+    if ($k !== 'view') archSnap($inc); // Einsatzarchiv (Issue #250): vor der ersten endgültigen Stufe und vor jedem Schreiben vollständig sichern, schlägt es fehl, keine Anonymisierung
     if ($k !== 'track' && $k !== 'voice') aarArchive($inc); // vor dem ersten Eingriff, in derselben Transaktion: ohne Sicherung keine Anonymisierung («Aufzeichnung löschen» betrifft das Review nicht)
     if ($k === 'texts' && !(int)$inc['log_anon'] && anonStep($inc, 'log', $how)) $inc['log_anon'] = 1; // Freitexte setzen das pseudonymisierte Protokoll voraus (danach fehlten die Namen für die Ersetzung)
     if ($k === 'parts') { // Replay und Protokoll brauchen die Konten für ihre Bezeichnungen, also zuerst
@@ -197,14 +200,17 @@ function anonRoute($route) { global $_, $any, $c, $cfg, $days, $db, $def, $done,
       (SELECT COUNT(*) FROM participants p WHERE p.incident_id=i.id AND p.mode<>'declined') accepted,
       (SELECT COUNT(*) FROM incident_log l WHERE l.incident_id=i.id AND (l.kind='anon' AND l.text LIKE 'Aufzeichnung gelöscht%' OR l.kind='rec' AND l.text LIKE 'löscht die Aufzeichnung%')) rec_del FROM incidents i WHERE i.ended_at IS NOT NULL ORDER BY i.alarm_at DESC, i.id DESC")->fetchAll()); // rec_del: Aufzeichnung gelöscht, sonst nicht von «nie aufgezeichnet» zu unterscheiden; aus dem Log, gilt also auch für bereits gelöschte
   $kl = array_values(array_map(fn($k) => ['id' => $k['id'], 'name' => $k['name'], 'color' => $k['color']], array_filter(kinds(), fn($k) => !$k['deleted'])));
-  out(['kinds' => $kl, 'steps' => array_map(function ($k, $v) { $def = []; foreach (kinds() as $id => $kd) if (!$kd['deleted'] && ($x = anonDef($k, $kd)) !== null) $def[$id] = $x; return ['key' => $k, 'name' => $v[0], 'descr' => $v[1], 'final' => $v[2], 'def' => (object)$def]; }, array_keys(ANON_STEPS), ANON_STEPS), 'cfg' => anonCfg(), 'incidents' => $rows]);
+  out(['kinds' => $kl, 'steps' => array_map(function ($k, $v) { $def = []; foreach (kinds() as $id => $kd) if (!$kd['deleted'] && ($x = anonDef($k, $kd)) !== null) $def[$id] = $x; return ['key' => $k, 'name' => $v[0], 'descr' => $v[1], 'final' => $v[2], 'def' => (object)$def]; }, array_keys(ANON_STEPS), ANON_STEPS), 'cfg' => anonCfg(), 'arch' => (object)array_map(fn($kd) => archOn($kd['id']) ? 1 : 0, array_filter(kinds(), fn($k) => !$k['deleted'])), 'arch_perm' => can('archive') ? 1 : 0, 'incidents' => $rows]); // arch: Einsatzarchiv vor dem Anonymisieren je Einsatztyp (Issue #250)
  case 'anon/cfg/save': need('anon'); // cfg: {Stufe: {on, days: {Einsatztyp: Tage}}}, Tage leer = nie; gelöschte Typen behalten ihre Frist
   $c = is_array($in['cfg'] ?? null) ? $in['cfg'] : fail('Ungültige Einstellung'); $r = []; $oc = anonCfg();
   foreach (ANON_STEPS as $k => $_) { $x = is_array($c[$k] ?? null) ? $c[$k] : []; $days = [];
     foreach (kinds() as $id => $kd) { if (!array_key_exists($id, (array)($x['days'] ?? []))) { $days[$id] = $oc[$k]['days'][$id] ?? null; continue; }
       $v = $x['days'][$id]; if ($v !== null && $v !== '' && (!is_numeric($v) || (int)$v < 0 || (int)$v > 36500)) fail('Tage: 0 bis 36500 oder leer (nie)'); $days[$id] = $v === null || $v === '' ? null : (int)$v; }
     $r[$k] = ['on' => empty($x['on']) ? 0 : 1, 'days' => $days]; }
-  setSetting('anon_cfg', json_encode($r)); setSetting('anon_auto_at', '0'); out(['cfg' => anonCfg()]);
+  setSetting('anon_cfg', json_encode($r)); setSetting('anon_auto_at', '0');
+  if (is_array($in['arch'] ?? null)) { $x = json_decode((string)setting('arch_auto', ''), true); $x = is_array($x) ? $x : []; // Einsatzarchiv (Issue #250): {Einsatztyp: 0|1}, fehlt = ein
+    foreach ($in['arch'] as $k => $v) if (isset(kinds()[(int)$k])) $x[(string)(int)$k] = (int)$v ? 1 : 0; setSetting('arch_auto', json_encode($x)); }
+  out(['cfg' => anonCfg()]);
  case 'anon/apply': need('anon'); // ids = Einsätze (beendete, höchstens 1000), steps = Stufen; je Einsatz in der Reihenfolge der Stufen, schon Erledigtes wird übersprungen
   $ids = array_values(array_unique(array_map('intval', is_array($in['ids'] ?? null) ? $in['ids'] : [])));
   $steps = array_values(array_intersect(array_keys(ANON_STEPS), is_array($in['steps'] ?? null) ? $in['steps'] : []));

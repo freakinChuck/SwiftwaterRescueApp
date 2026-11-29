@@ -237,7 +237,7 @@ Fahrzeugarten (Boot, Anhänger, Zugfahrzeug) mit Platz und Ladung, Fahrzeuge mit
 
 ### Einsatzstatistik und Einsatzlog {#einsatzlog}
 
-Kennzahlen und alle Einsätze mit Log, Replay, After Action Review, Anonymisieren und «Aufzeichnung löschen». Siehe [Auswertung](#auswertung/statistik).
+Kennzahlen und alle Einsätze mit Log, Replay, After Action Review, Archiv, Anonymisieren und «Aufzeichnung löschen». Siehe [Auswertung](#auswertung/statistik).
 
 ### After Action Review einrichten {#aarcfg}
 
@@ -256,6 +256,8 @@ Was Teilnehmende unter «Meine Einsätze» sehen: aus, anonym (Standard) oder vo
 Personendaten beendeter Einsätze in Stufen entfernen: Anzeige anonymisieren, Sprachaufnahmen löschen, Replay, Protokoll, Freitexte, Teilnahmen vom Konto lösen, Aufzeichnung löschen. Je Stufe und Einsatztyp eine Frist für die automatische Ausführung. Ausser der Anzeige sind die Stufen nicht umkehrbar.
 
 ![Anonymisierung](img/admin-anonymisierung.jpg)
+
+Die Karte **Einsatzarchiv vor dem Anonymisieren** legt je Einsatztyp fest (Standard: ein), ob der Einsatz vor der ersten endgültigen Stufe vollständig gesichert wird, auch bei automatischer Anonymisierung. Die Sicherung enthält alle Daten mit Namen, Standortverläufe und Sprachaufnahmen und bleibt bis zum endgültigen Löschen des Einsatzes. Zugriff hat nur, wer das Recht «Einsatzarchiv exportieren» hat, über den Knopf **Archiv** in der Einsatzstatistik ([Einsatzarchiv](#auswertung/archiv)). Schlägt die Sicherung fehl, wird nicht anonymisiert.
 
 ## Rechtliches {#rechtliches}
 

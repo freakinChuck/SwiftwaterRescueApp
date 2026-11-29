@@ -57,3 +57,22 @@ In der Verwaltung unter **Auswertung** gibt es mit dem Recht «Statistik»:
 - **Statistik pro Person**: Einsätze, Einsatzzeit, Reaktionszeit, Fahrten und Weg je Person, mit Diagrammen und Export als CSV.
 
 ![Einsatzstatistik und Einsatzlog](img/admin-einsatzlog.jpg)
+
+## Einsatzarchiv {#archiv}
+
+Mit dem Recht «Einsatzarchiv exportieren» steht bei jedem beendeten Einsatz in der Einsatzstatistik der Knopf **Archiv**. Er erstellt den ganzen Einsatz als ZIP, das sich ohne die App lesen lässt (Aufbewahrung, Rechtsfälle, Übergabe an Behörden). Im Dialog wählst du:
+
+- **Quelle**: «Sicherung vor dem Anonymisieren vom …» (mit allen Namen, wenn vorhanden die Vorgabe) oder «Aktueller Stand». Bei einem anonymisierten Einsatz ist der aktuelle Stand immer anonym.
+- **Anonym**: Bezeichnungen statt Namen («Einsatzkraft 3»), ohne Beschreibungen von Rettlingen, Antworten des Feedbacks und Sprachaufnahmen.
+- **Sprachaufnahmen**: Aufnahmen der Durchsagen mitliefern.
+
+Das ZIP entsteht im Browser und enthält:
+
+- `log.pdf`, `log.csv` und `nachrichten.csv`: Einsatz, Teilnahmen, Rettlinge, Externe, Einsatzlog und Nachrichten.
+- `einsatz.json` und `tabellen/`: alle Daten des Einsatzes, mit Personen, Einrückoptionen, Spezialrollen, Kanälen, Fahrzeugen und Einsatztyp zum Lesen der Verweise.
+- `aar_gesichert.pdf` (gesichertes After Action Review) bzw. `aar.pdf` (aktuelles Review, nur mit dem Recht für After Action Reviews).
+- `spuren/`: Standortverläufe von Personen, Rettlingen, Fahrzeugen und Luftfahrzeugen als GeoJSON und GPX.
+- `durchsagen/`: Aufnahmen und Liste mit Transkript.
+- `LIESMICH.txt`: Stand, Quelle, Version der App und SHA-256-Prüfsummen aller Dateien.
+
+Zugangstoken sind nie enthalten, Dokumente der Dokumentenablage ebenfalls nicht. Jeder Export steht im Applikationslog, ohne Inhalt.
