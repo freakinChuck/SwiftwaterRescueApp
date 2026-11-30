@@ -1,6 +1,21 @@
 {
   "versions": [
     {
+      "version": "1.8.0",
+      "date": "2026-11-30",
+      "items": [
+        "iOS: vor dem Einreichen auf die Verarbeitung des Builds warten (#294)",
+        "Alarm auslösen: Knopf zählt die Sekunden, Pushes unter IIS im Hintergrund (#298)",
+        "Lagebild als PDF für die Übergabe an Partner (#249)",
+        "Checklisten für Material und Fahrzeuge, Mängel und Einsatzbereitschaft (#248)",
+        "Unwetterwarnungen von MeteoSchweiz im Einsatzgebiet (#247)",
+        "Einsatzarchiv-Export und Sicherung vor dem Anonymisieren (#250)",
+        "Warnung bei steigendem Pegel oder Abfluss im Einsatz (#246)",
+        "Totmann-Funktion bei fehlender Bewegung oder Meldung (#242)",
+        "Abgesuchte Strecken im Suchgebiet anzeigen (#243)"
+      ]
+    },
+    {
       "version": "1.7.0",
       "date": "2026-11-29",
       "items": [
