@@ -70,6 +70,26 @@ void main() {
     expect((st['pois'] as List).where((p) => p['cc_id'] == 1).length, 0);
   });
 
+  test('Abgesuchte Strecken: Standortraster und Markierung der Einsatzleitung (Issue #243)', () async {
+    Demo.restart('bsp');
+    var st = await c('incident/state');
+    expect(st['swept']['m'], 30);
+    expect(await err('incident/swept/mark', {'keys': ['123:4'], 'v': 1}), 'Nur die Einsatzleitung kann Abschnitte markieren'); // noch nicht angenommen
+    await c('incident/join', {'mode': 'direct'});
+    await c('incident/location', {'lat': 47.054, 'lon': 8.302});
+    await c('incident/role', {'role_id': 2});
+    st = await c('incident/state');
+    final pts = (await c('incident/swept', {'since': 0}))['pts'] as List;
+    expect(pts.any((p) => p[0] == 47.054 && p[1] == 8.302), true); // eigener Standort im Raster
+    expect(await err('incident/swept/mark', {'keys': ['x'], 'v': 1}), 'Keine Abschnitte gewählt');
+    expect((await c('incident/swept/mark', {'keys': ['123:4', '123:5'], 'v': 1, 'len': 100}))['ok'], true);
+    final segs = (await c('incident/swept', {'since': 0}))['segs'] as List;
+    expect(segs.map((x) => x[0]), containsAll(['123:4', '123:5']));
+    expect(segs.first[2], 1);
+    final v0 = st['swept']['v'];
+    expect((await c('incident/state'))['swept']['v'], isNot(v0));
+  });
+
   test('Annehmen, Leitung, Rettling, Nachricht mit Antwort, Ende', () async {
     Demo.restart('bsp');
     await c('incident/join', {'mode': 'direct'});

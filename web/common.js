@@ -44,7 +44,7 @@ const fail=e=>toast(e instanceof TypeError?'Keine Verbindung zum Server. Bitte s
 // public/state und incident/replay (maps, map_def) und setzen sie mit mapsSet. MAP_PROVIDERS unten ist nur der Rückfall, bis die Liste da ist (älterer Server, erster Start offline).
 let DEFAULT_BASE='swisstopo_sat'; // Standard-Hintergrund; der Benutzer kann über das Ebenen-Symbol (oben rechts) umschalten, die Wahl wird gemerkt.
 // Fenster «Ansicht» (Issue #34, öffentliche Ansicht #48): Kategorien auf der Karte [Schlüssel, Bezeichnung, Funktion (feat)]. Neue Kartenelemente hier aufnehmen.
-const VIEW=[['app','Einsatzkräfte mit App'],['ext','Externe Einsatzkräfte','ext'],['res','Rettlinge','res'],['pls','PLS'],['place','Feste Standorte','place'],['area','Suchgebiet','area'],['pt','Markierungen','poi'],['ar','Bereiche','poi'],['ln','Linien','poi'],['mm','Nachrichten-Markierungen','msg'],['air','Helikopter'],['hydro','Messstationen (Pegel & Abfluss)','hydro'],['flow','Fliessgeschwindigkeit je Abschnitt','hydro'],['meteo','Unwetterwarnungen (MeteoSchweiz)','meteo'],['geo','Geodaten (OpenStreetMap)','geo'],['veh','Fahrzeuge','veh']];
+const VIEW=[['app','Einsatzkräfte mit App'],['ext','Externe Einsatzkräfte','ext'],['res','Rettlinge','res'],['pls','PLS'],['place','Feste Standorte','place'],['area','Suchgebiet','area'],['sw','Abgesuchte Strecken','swept'],['pt','Markierungen','poi'],['ar','Bereiche','poi'],['ln','Linien','poi'],['mm','Nachrichten-Markierungen','msg'],['air','Helikopter'],['hydro','Messstationen (Pegel & Abfluss)','hydro'],['flow','Fliessgeschwindigkeit je Abschnitt','hydro'],['meteo','Unwetterwarnungen (MeteoSchweiz)','meteo'],['geo','Geodaten (OpenStreetMap)','geo'],['veh','Fahrzeuge','veh']];
 const VIEW_OFF=['geo']; // Issue #182: auf jedem Gerät zuerst ausgeblendet (die Ebene schaltet man bewusst zu) // Helikopter: keine Funktion, sondern Hauptschalter und Schalter je Einsatz (st.air / ps.air)
 const VIEW_ICON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 // Inhalt des Fensters: Grundkarte (Radio vbase) und, wenn cats (Liste aus VIEW), Häkchen je Kategorie (data-vk) mit «Alle einblenden/ausblenden» (data-va)
@@ -221,16 +221,18 @@ function relOf(ctx,w,j){const c=ctx.rel;if(!c)return 1;const k=w.id+':'+j;let v=
   c.m.set(k,v);return v}
 function riverFollow(net,w,k,rem,seen,ctx){const key=w.id+':'+k;if((ctx.done.get(key)??-1)>=rem)return null;ctx.done.set(key,rem);
   const pts=[w.geometry[k]],out=[],last=w.geometry.length-1;seen=new Set(seen).add(w.id);
+  // abgesuchte Strecken (Issue #243): verfolgte Strecke des Weges in Metern ab Wegbeginn (ctx.cov)
+  const C=ctx.cov?wayCum(w):null,cv=(j,f)=>{if(C)covAdd(ctx.cov,w,C[k],C[j]+(C[j+1]-C[j])*f)};
   const post=p=>{const po=ctx.posts.find(q=>geoDist(p,q)<(q.r||120));if(po)ctx.cut=po.cut||'am Posten '+po.name;return!!po};
   const sub=(e,r)=>{const s=riverFollow(net,e.w,e.k,r,seen,ctx);return s?s.map(b=>pts.concat(b.slice(1))):[]};
   if(post(pts[0]))return[pts];
   for(let j=k;j<last;j++){
     for(const e of net.byNode.get(w.nodes[j])||[])if(e.k===0&&e.w!==w&&!seen.has(e.w.id))out.push(...sub(e,rem));
     const a=w.geometry[j],b=w.geometry[j+1],d=geoDist(a,b)/relOf(ctx,w,j),x1=segHit(ctx.segs,a,b),x2=postHit(ctx.posts,a,b),x=x1&&x2?(x1.t<x2.t?x1:x2):x1||x2;
-    if(x&&d*x.t<rem){pts.push({lat:a.lat+(b.lat-a.lat)*x.t,lon:a.lon+(b.lon-a.lon)*x.t});ctx.cut=x.cut;return[pts,...out]}
-    if(d>=rem){const f=rem/d;pts.push({lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f});return[pts,...out]}
-    pts.push(b);rem-=d;if(post(b))return[pts,...out]}
-  const nx=(net.byNode.get(w.nodes[last])||[]).filter(e=>!seen.has(e.w.id)&&e.k<e.w.geometry.length-1).flatMap(e=>sub(e,rem));
+    if(x&&d*x.t<rem){pts.push({lat:a.lat+(b.lat-a.lat)*x.t,lon:a.lon+(b.lon-a.lon)*x.t});ctx.cut=x.cut;cv(j,x.t);return[pts,...out]}
+    if(d>=rem){const f=rem/d;pts.push({lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f});cv(j,f);return[pts,...out]}
+    pts.push(b);rem-=d;if(post(b)){cv(j,1);return[pts,...out]}}
+  cv(last-1,1);const nx=(net.byNode.get(w.nodes[last])||[]).filter(e=>!seen.has(e.w.id)&&e.k<e.w.geometry.length-1).flatMap(e=>sub(e,rem));
   return nx.length?[...nx,...out]:[pts,...out]}
 // Flusssperren (Issue #182) aus stops ({name, why, lat, lon, pts, line}): Punkte als Posten, Linien und Ränder von Bereichen als Strecken
 function stopCtx(stops){const posts=[],segs=[];(stops||[]).forEach(s=>{const cut=s.name?'an «'+s.name+'»'+(s.why?' ('+s.why+')':''):'an einer Flusssperre';
@@ -255,9 +257,9 @@ function corridor(pts,w){const C=L.CRS.EPSG3857,k=w/Math.cos(pts[0].lat*Math.PI/
   P.forEach((p,j)=>{const a=P[Math.max(0,j-1)],b=P[Math.min(P.length-1,j+1)];let dx=b.x-a.x,dy=b.y-a.y;const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;
     A.push(C.unproject(L.point(p.x-dy*k,p.y+dx*k)));B.push(C.unproject(L.point(p.x+dy*k,p.y-dx*k)))});return A.concat(B.reverse())}
 // Suchgebiet ab PLS (i) über die Driftdistanz D, endet am ersten Posten (posts: [{lat,lon,name}]) bzw. an der ersten Flusssperre (stops); null = kein Gewässer nahe der PLS
-function riverArea(net,i,D,posts,stops,rel){let best=null,bd=1e12;net.ways.forEach(w=>w.geometry.forEach((g,k)=>{const d=geoDist(g,i);if(d<bd){bd=d;best={w,k}}}));
+function riverArea(net,i,D,posts,stops,rel,cov){let best=null,bd=1e12;net.ways.forEach(w=>w.geometry.forEach((g,k)=>{const d=geoDist(g,i);if(d<bd){bd=d;best={w,k}}}));
   if(!best||bd>SNAP_M)return null;const r={lines:[],polys:[],cutBy:null,maxLen:0};
-  const sc=stopCtx(stops),ctx={posts:posts.concat(sc.posts).map(q=>snapPost(net,q)),segs:sc.segs,done:new Map(),cut:null,rel};
+  const sc=stopCtx(stops),ctx={posts:posts.concat(sc.posts).map(q=>snapPost(net,q)),segs:sc.segs,done:new Map(),cut:null,rel,cov};
   (riverFollow(net,best.w,best.k,D,new Set(),ctx)||[]).forEach(pts=>{
     if(pts.length<2)return;let len=0;for(let j=1;j<pts.length;j++)len+=geoDist(pts[j-1],pts[j]);r.maxLen=Math.max(r.maxLen,len);
     r.lines.push(pts);r.polys.push(corridor(pts,BANK_M))});
@@ -294,7 +296,7 @@ const srcKey=s=>s.lat.toFixed(6)+','+s.lon.toFixed(6);
 const partKey=(lat,lon,at)=>lat.toFixed(6)+','+lon.toFixed(6)+'@'+at;
 const fmtDT=ts=>new Date(ts*1000).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 // fa = flow_area des Servers: pct = Zuschlag auf die Driftdistanz in %, reaches = Geschwindigkeit je Abschnitt (flow = Grundgeschwindigkeit)
-function searchArea(srcs,nets,flow,now,posts,get,redraw,rs,stops,far,fa){const pc=fa&&fa.pct?Math.max(-90,+fa.pct):0,fz=1+pc/100,mx=Math.max(1,...((fa&&fa.reaches)||[]).filter(x=>x.v>0).map(x=>flow?x.v/flow:1));const r={polys:[],lines:[],circles:[],info:[],parts:[],eta:()=>null},reach=[];
+function searchArea(srcs,nets,flow,now,posts,get,redraw,rs,stops,far,fa){const pc=fa&&fa.pct?Math.max(-90,+fa.pct):0,fz=1+pc/100,mx=Math.max(1,...((fa&&fa.reaches)||[]).filter(x=>x.v>0).map(x=>flow?x.v/flow:1));const r={polys:[],lines:[],circles:[],info:[],parts:[],eta:()=>null,cov:new Map()},reach=[];
   if(!srcs.length){const miss=(rs||[]).filter(x=>!x.rescued_at&&x.lat==null);
     r.info.push(!(rs||[]).length?'Suchgebiet: Kein PLS gesetzt.':miss.length?'Suchgebiet: Kein PLS für '+miss.map(x=>'«'+x.name+'»').join(', ')+'. PLS des Einsatzes oder der Rettlinge setzen.':'Suchgebiet: Alle Rettlinge gefunden.');return r}
   if(!flow){r.info.push('Suchgebiet: Fliessgeschwindigkeit fehlt.');return r}
@@ -307,7 +309,7 @@ function searchArea(srcs,nets,flow,now,posts,get,redraw,rs,stops,far,fa){const p
     const circle=why=>{const c={lat:s.lat,lon:s.lon,r:D};r.circles.push(c);p.circles.push(c);r.info.push(lbl+why+' Darstellung als Kreis, Radius '+Math.round(D)+' m.')};
     if(n.fail)return circle('Gewässernetz nicht verfügbar ('+n.err+'), neuer Versuch folgt.');
     if(!n.ways)return circle('Gewässernetz wird geladen.');
-    const rel=relCtx(n,fa,flow),a=riverArea(n,s,D,posts,stops,rel);if(!a)return circle('Kein Gewässer nahe der PLS.');reach.push({s,D,n,rel});
+    const rel=relCtx(n,fa,flow),a=riverArea(n,s,D,posts,stops,rel,r.cov);if(!a)return circle('Kein Gewässer nahe der PLS.');reach.push({s,D,n,rel});
     r.polys.push(...a.polys);r.lines.push(...a.lines);p.polys.push(...a.polys);
     r.info.push(lbl+`${(a.maxLen/1000).toFixed(1)} km Flusslauf ab PLS (Driftdistanz ${Math.round(D)} m${pc?', Zuschlag '+(pc>0?'+':'')+pc+' %':''}${rel?', mit Geschwindigkeit je Abschnitt':''}), Ufergebiet ${BANK_M} m je Seite`+(a.cutBy?`, endet ${a.cutBy}.`:'.'))});
   // Kurzfassung bei mehreren PLS (Hinweis unten in der Karte, Details per Klick)
@@ -316,6 +318,45 @@ function searchArea(srcs,nets,flow,now,posts,get,redraw,rs,stops,far,fa){const p
   if(reach.length){const pk=JSON.stringify([posts.map(q=>[q.lat,q.lon]),(stops||[]).map(q=>[q.lat,q.lon,q.pts]),fz]);
     r.eta=(lat,lon)=>{let best=null;for(const q of reach){const d=riverReach(q.n,q.s,{lat,lon},posts,stops,pk+(q.rel?q.rel.key:''),q.rel);if(d==null)continue;if(d<=q.D)return{inside:1};const at=q.s.at+d/(flow*fz);if(!best||at<best.at)best={at,d:d-q.D}}return best}}
   return r}
+/* ---------- Abgesuchte Strecken im Suchgebiet (Issue #243) ---------- */
+// Das Suchgebiet wird entlang der OSM-Wege in Abschnitte von SEG_M geteilt; Schlüssel «Weg-ID:Nummer» (Nummer ab Wegbeginn), damit er stabil bleibt,
+// wenn sich das Suchgebiet ausdehnt. searchArea liefert in cov je Weg die verfolgten Strecken (Meter ab Wegbeginn, riverFollow); nativ inc/swept.dart.
+const SEG_M=50;
+// Meter ab Wegbeginn je Punkt des Weges (am Weg zwischengespeichert)
+const wayCum=w=>w._cum||(w._cum=w.geometry.reduce((c,p,j)=>(c.push(j?c[j-1]+geoDist(w.geometry[j-1],p):0),c),[]));
+function covAdd(cov,w,a,b){if(!(b>a))return;let e=cov.get(w.id);if(!e)cov.set(w.id,e={w,r:[]});e.r.push([a,b])}
+// Punkte des Weges zwischen s0 und s1 Metern ab Wegbeginn
+function wayCut(w,C,s0,s1){const g=w.geometry,at=s=>{let j=0;while(j<C.length-2&&C[j+1]<s)j++;const f=C[j+1]>C[j]?Math.min(1,Math.max(0,(s-C[j])/(C[j+1]-C[j]))):0;return{lat:g[j].lat+(g[j+1].lat-g[j].lat)*f,lon:g[j].lon+(g[j+1].lon-g[j].lon)*f}};
+  const r=[at(s0)];for(let j=0;j<C.length;j++)if(C[j]>s0&&C[j]<s1)r.push(g[j]);r.push(at(s1));return r}
+// Abschnitte aus cov: [{k, w (Weg-ID), i, pts [{lat,lon}], len, next (Schlüssel der Nachbarn: nächster Abschnitt des Weges und Abschnitte anderer Wege am selben Knoten)}]
+function sweptSegs(cov){const out=new Map(),at=new Map();
+  cov.forEach(e=>{const w=e.w,C=wayCum(w);if(C.length<2)return;
+    const rs=e.r.slice().sort((a,b)=>a[0]-b[0]),m=[];rs.forEach(x=>{const l=m[m.length-1];if(l&&x[0]<=l[1]+1)l[1]=Math.max(l[1],x[1]);else m.push(x.slice())});
+    m.forEach(([a,b])=>{for(let i=Math.floor(a/SEG_M);i*SEG_M<b;i++){const s0=Math.max(a,i*SEG_M),s1=Math.min(b,(i+1)*SEG_M),k=w.id+':'+i;if(s1-s0<1)continue;
+      const o=out.get(k);if(o&&o.len>=s1-s0)continue;out.set(k,{k,w:w.id,i,pts:wayCut(w,C,s0,s1),len:s1-s0,next:[]})}})});
+  // Knoten → Abschnitt je Weg (am Rand zweier Abschnitte der vorhandene), für die Verbindung an Verzweigungen und Zusammenflüssen
+  cov.forEach(e=>{const w=e.w,C=wayCum(w);w.nodes.forEach((n,j)=>{const i=Math.floor(C[j]/SEG_M),k=[w.id+':'+i,w.id+':'+(i-1)].find(x=>out.has(x)&&(x.endsWith(':'+i)||C[j]-i*SEG_M<1));
+    if(k)(at.get(n)||at.set(n,[]).get(n)).push(k)})});
+  out.forEach(s=>{const n=s.w+':'+(s.i+1);if(out.has(n))s.next.push(n)});
+  at.forEach(ks=>{for(let j=1;j<ks.length;j++)if(ks[j]!==ks[0]&&!out.get(ks[0]).next.includes(ks[j]))out.get(ks[0]).next.push(ks[j])});return[...out.values()]}
+// Abdeckung: d = {pts: Map «lat,lon» → [lat, lon, at, uid], segs: Map Schlüssel → [at, v, uid]} (incident/swept), m = Sichtweite über das Ufergebiet hinaus.
+// Ein Abschnitt gilt als abgesucht mit der letzten Standortmeldung höchstens BANK_M + m von der Gewässerachse; «abgesucht» der Einsatzleitung zählt mit
+// seinem Zeitpunkt, «nicht abgesucht» setzt zurück (Meldungen davor zählen nicht mehr). Ergebnis je Abschnitt s.at, s.uid, s.man (1 = von Hand), s.rst (zurückgesetzt um).
+function sweptCalc(segs,d,m){const R=BANK_M+(m||0),G=500,cell=new Map();
+  (d&&d.pts||new Map()).forEach(p=>{const c=Math.floor(p[0]*G)+':'+Math.floor(p[1]*G);(cell.get(c)||cell.set(c,[]).get(c)).push(p)});
+  segs.forEach(s=>{const mk=d&&d.segs&&d.segs.get(s.k),rst=mk&&!mk[1]?mk[0]:0;let at=0,uid=null,man=0;
+    const la=s.pts.map(p=>p.lat),lo=s.pts.map(p=>p.lon),dy=R/111320,dx=R/(111320*Math.cos(la[0]*Math.PI/180));
+    for(let y=Math.floor((Math.min(...la)-dy)*G);y<=Math.floor((Math.max(...la)+dy)*G);y++)for(let x=Math.floor((Math.min(...lo)-dx)*G);x<=Math.floor((Math.max(...lo)+dx)*G);x++)
+      (cell.get(y+':'+x)||[]).forEach(p=>{if(p[2]<=at||p[2]<rst)return;const q={lat:p[0],lon:p[1]};for(let j=1;j<s.pts.length;j++)if(segDist(s.pts[j-1],s.pts[j],q)<=R){at=p[2];uid=p[3];return}});
+    if(mk&&mk[1]&&mk[0]>=at){at=mk[0];uid=mk[2];man=1}s.at=at||null;s.uid=uid;s.man=man;s.rst=rst||null});return segs}
+// zusammenhängende Strecken mit demselben Zustand (abgesucht ja/nein) über die Nachbarn; Ergebnis Map Schlüssel → Gruppe {keys, len, on, mid}
+function sweptRuns(segs){const by=new Map(segs.map(s=>[s.k,s])),par=new Map(segs.map(s=>[s.k,s.k])),f=k=>{while(par.get(k)!==k){par.set(k,par.get(par.get(k)));k=par.get(k)}return k};
+  segs.forEach(s=>s.next.forEach(n=>{const t=by.get(n);if(t&&!!t.at===!!s.at)par.set(f(s.k),f(n))}));const g=new Map(),r=new Map();
+  segs.forEach(s=>{const k=f(s.k);let x=g.get(k);if(!x)g.set(k,x={keys:[],segs:[],len:0,on:!!s.at});x.keys.push(s.k);x.segs.push(s);x.len+=s.len;r.set(s.k,x)});
+  g.forEach(x=>{const s=x.segs[Math.floor(x.segs.length/2)];x.mid=s.pts[Math.floor(s.pts.length/2)]});return r}
+// Kurzfassung für den Hinweis zum Suchgebiet: Anteil abgesucht (nach Länge) und grösste Lücke
+function sweptSum(segs){let tot=0,on=0;segs.forEach(s=>{tot+=s.len;if(s.at)on+=s.len});if(!tot)return null;let gap=null;
+  new Set(sweptRuns(segs).values()).forEach(x=>{if(!x.on&&(!gap||x.len>gap.len))gap=x});return{pct:Math.round(on/tot*100),on,tot,gap}}
 /* ---------- Geschwindigkeiten (Issue #259) ---------- */
 // Einheit der Anzeige: Standard in der Verwaltung (settings speed_unit, me.speed_default), pro Person übersteuerbar (users.speed_unit); Schlüssel wie SPEEDS im Server.
 // Gespeichert wird immer in m/s (flow_ms), Vergleichsgeschwindigkeiten und Helikopter in km/h; umgerechnet wird nur für die Anzeige und die Eingabe.

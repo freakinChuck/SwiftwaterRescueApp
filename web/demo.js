@@ -23,7 +23,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
   try{Object.defineProperty(window,'localStorage',{configurable:true,get:()=>store})}catch(e){console.warn('Demo: localStorage nicht umgeleitet',e)}
   const now=()=>Math.floor(Date.now()/1000);
   // ---------- feste Daten ----------
-  let FEAT={area:1,res:1,msg:1,poi:1,ext:1,rd:1,pub:0,rec:1,nav:1,place:1,hydro:1,pinfo:1,geo:0,veh:1,vehp:1,call:0,wtime:0,sos:1,cc:1,sitrep:1,check:0,meteo:0,dman:0}; // Totmann (#242) nicht simuliert; öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern, Wasserzeit (#241) nicht simuliert
+  let FEAT={area:1,res:1,msg:1,poi:1,ext:1,rd:1,pub:0,rec:1,nav:1,place:1,hydro:1,pinfo:1,geo:0,veh:1,vehp:1,call:0,wtime:0,sos:1,cc:1,sitrep:1,check:0,meteo:0,dman:0,swept:1}; // Totmann (#242) nicht simuliert; öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern, Wasserzeit (#241) nicht simuliert
   let KINDS=[{id:1,name:'Einsatz',color:'#ff4d2e',alarm:'high',alarm_name:'Hoch',mode_up:0,msg_lvl:'normal',end_lvl:'normal',rec:0,air:1,grp_off:[],grp_def:[],persons:0,open_all:0,plans:0,snd:'horn2',can:1,no_grp:0,features:FEAT},
                {id:2,name:'Übung',color:'#1d7fd1',alarm:'normal',alarm_name:'Normal',mode_up:1,msg_lvl:'normal',end_lvl:'normal',rec:1,air:1,grp_off:[],grp_def:[],persons:0,open_all:0,plans:0,snd:'horn2',can:1,no_grp:0,features:FEAT}];
   let ROLES=[{id:1,name:'Einsatzleitung',color:'#d62828',is_lead:1,is_post:0,can_message:1},{id:2,name:'Rettungsboot',color:'#1d7fd1',is_lead:0,is_post:0,can_message:1},
@@ -282,7 +282,10 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
     return hs.map(h=>{const d=Math.round(hav(a[0],a[1],h.lat,h.lon));return{phase:'start',ts:t,station:h.id,name:h.name,water:h.water,lat:h.lat,lon:h.lon,dist:i.script==='bsp'||S.org?d:null,at:t-300,danger:h.danger,
       v:{flow:h.flow,height:h.height,level:h.level,temp:h.temp,danger:h.danger}}})}
   function taDue(){const t=S.ta,n=now();if(!t||t.at>n||n-t.at>300)return null;return{id:t.id,lvl:t.lvl,at:t.at,t:'TESTALARM',b:'Persönlicher Testalarm, Stufe «'+{crit:'Kritisch',high:'Hoch',normal:'Normal',low:'Leise'}[t.lvl]+'». Kein Einsatz, einfach quittieren.',tag:'t:'+t.id}}
-  function state(qs){const t=now();simRun(t);const i=I(),me=S.me;
+  // abgesuchte Strecken (Issue #243): Standortraster wie swLoc im Server (4 Dezimalstellen), aus den Positionen aller Teilnehmenden bei jedem Abruf
+  const swI=i=>i.sw||(i.sw={p:{},s:{}}),swRec=(i,t)=>{const w=swI(i);i.parts.forEach(p=>{if(p.lat==null||p.left_at!=null||p.loc_at==null||t-p.loc_at>60)return;const a=Math.round(p.lat*1e4)/1e4,b=Math.round(p.lon*1e4)/1e4;w.p[a.toFixed(4)+','+b.toFixed(4)]=[a,b,p.loc_at,p.user_id]})},
+    swOut=(i,K)=>{if(!featOf(K).swept||!featOf(K).area)return null;const w=swI(i),ps=Object.values(w.p),ss=Object.values(w.s);return{v:(ps.length+ss.length)+':'+Math.max(0,...ps.map(x=>x[2]),...ss.map(x=>x[0])),m:30,h:2}};
+  function state(qs){const t=now();simRun(t);const i=I(),me=S.me;if(i)swRec(i,t);
     if(!i)return{incident:null,fb_open:0,chk_open:0,air_home:0,my_abs:absNow(),blocked:0,last_ended:S.last,places:PLACES,place_cats:PLACE_CATS,kinds:KINDS,features:featAll(),ex_plans:[],ex_sched:[],veh:KINDS.some(k=>featOf(k).veh)?vehOut(null):null,...mapsOut(),...placeOut()};
     const K=kindOf(i),since=+qs.get('since')||0,mgr=canManage(),act=active(),res=i.res.filter(r=>!r.removed).map(r=>({...r,loc_name:r.loc_by?uname(r.loc_by):null,rescued_name:r.rescued_by?uname(r.rescued_by):null}));
     res.forEach(r=>delete r.removed);
@@ -300,7 +303,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
       me:part()?{...part()}:null,is_lead:isLead(),can_manage:mgr,ai:null,can_flow:act||mgr,flow_area:faOut(i),can_message:act||mgr,can_read_messages:canRead,critical:lvl==='crit',level:lvl,msg_level:K.msg_lvl,end_level:K.end_lvl,
       alarm:i.created_by!==ME_ID,absent:0,my_abs:absNow(),features:featOf(K),air:i.air?1:0,air_inc:i.air?1:0,ex_lead:false,ex_title:null,ex_injects:[],log:act||mgr?logRows(i):null,hydro:hydroInc(i),hydro_rise:hydroRise(i),veh:featOf(K).veh?vehOut(i):null,
       sos:featOf(K).sos?i.sos.filter(x=>x.ended_at==null).map(x=>({...x,name:uname(x.user_id),ack_name:x.ack_by?uname(x.ack_by):null,mine:x.user_id===ME_ID?1:0,to_me:x.user_id!==ME_ID&&act?1:0})):[],
-      sos_cfg:featOf(K).sos?{hold:2,countdown:5,conf:1,radius_km:2,to:'near'}:null,...mapsOut(),now:t}}
+      sos_cfg:featOf(K).sos?{hold:2,countdown:5,conf:1,radius_km:2,to:'near'}:null,swept:swOut(i,K),...mapsOut(),now:t}}
   // Overpass: wie der Server ohne Antwort (502 mit fertiger Abfrage), das Gerät fragt dann direkt (overpassNet in common.js); Ergebnisse bleiben bis zum Neuladen im Speicher
   const OPC=new Map(),opKey=b=>JSON.stringify(b.around||b.bbox||null);
   async function realOverpass(b){if(!REAL_TOK||REAL_TOK==='demo')return null;
@@ -328,6 +331,10 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
     'incident/role':b=>{needInc();const p=part()||fail('Nicht im Einsatz');if(mode(p.mode).lead_rights)fail('Mit dieser Einrückoption gibt es keine Spezialrolle');setRole(ME_ID,b.role_id?+b.role_id:null);return{ok:true}},
     'incident/role/set':b=>{needLead('Nur die Einsatzleitung kann Spezialrollen anderer Personen ändern');const u=+b.user_id,p=part(u);if(!p||p.left_at!=null)fail('Die Person ist nicht im Einsatz');
       if(mode(p.mode).lead_rights)fail('Mit dieser Einrückoption gibt es keine Spezialrolle');const rid=b.role_id?+b.role_id:null;if(rid!==p.role_id){p.role_id=rid;logev(ME_ID,'role',rid?`teilt ${uname(u)} die Rolle ${role(rid).name} zu`:`entfernt die Spezialrolle von ${uname(u)}`)}return{ok:true}},
+    'incident/swept':b=>{needInc();const i=I();if(!featOf(kindOf(i)).swept)fail('Die Funktion «Abgesuchte Strecken» ist für diesen Einsatztyp ausgeschaltet');const w=swI(i),s=+b.since||0;
+      return{pts:Object.values(w.p).filter(x=>x[2]>=s),segs:Object.entries(w.s).filter(([,x])=>x[0]>=s).map(([k,x])=>[k,...x]),now:now()}},
+    'incident/swept/mark':b=>{needInc();if(!canManage())fail('Nur die Einsatzleitung kann Abschnitte markieren');const i=I(),w=swI(i),v=b.v?1:0,keys=(b.keys||[]).filter(k=>/^-?\d+:\d+$/.test(k));if(!keys.length)fail('Keine Abschnitte gewählt');
+      keys.forEach(k=>{w.s[k]=[now(),v,ME_ID]});const l=+b.len||0;logev(ME_ID,'swept',(v?'markiert ':'setzt ')+(l?(l>=1000?(l/1000).toFixed(1)+' km':Math.round(l/10)*10+' m')+' ':'')+'im Suchgebiet '+(v?'als abgesucht':'auf «nicht abgesucht» zurück'));save();return{ok:true}},
     'incident/location':b=>{needInc();const p=part();if(!p||p.left_at!=null||p.mode==='declined'||!mode(p.mode).share_location)return{ok:true};p.lat=+b.lat;p.lon=+b.lon;p.loc_at=now();return{ok:true}},
     'incident/event':b=>{needInc();if(b.kind==='area'&&!I().log.some(l=>l.uid===ME_ID&&l.kind==='area'))logev(ME_ID,'area','hat das Suchgebiet erreicht');return{ok:true}},
     // Geschwindigkeit je Abschnitt (flowAreaRoute im Server): im Demo keine Abschnitte, also nur Zuschlag und Punktmessung (= Grundgeschwindigkeit)

@@ -162,6 +162,17 @@ Die Funktion überwacht Einsatzkräfte bei fehlender Bewegung oder Meldung (Bedi
 
 Recht: «Funktionen einstellen».
 
+### Abgesuchte Strecken {#abgesucht}
+
+Die Funktion zeigt auf der Karte, welche Strecken des Suchgebiets abgesucht wurden (Bedienung: Kapitel «Karte» und «Einsatzleitung»). Die Funktion selbst schaltest du je Einsatztyp unter **Funktionen** ein und aus; sie braucht das Suchgebiet. Einstellungen:
+
+- **Sichtweite**: wie weit über das Ufergebiet (30 m je Seite) hinaus eine Einsatzkraft Abschnitte als abgesucht erfasst (0–200 m, Standard 30 m).
+- **Zeit bis zum Verblassen**: über wie viele Stunden das Grün einer abgesuchten Strecke blasser wird (1–48 h, Standard 2 h); sie zählt danach weiterhin als abgesucht.
+
+Gespeichert wird ein grobes Standortraster mit Zeitpunkt und Person; es wird mit der Aufzeichnung gelöscht (siehe Datenschutz).
+
+Recht: «Funktionen einstellen».
+
 ### Sprache {#sprache}
 
 Die App gibt es auf Deutsch, Englisch, Französisch und Italienisch. Hier stellst du die **Vorgabe der Organisation** ein. Sie gilt für Personen, die selbst keine Sprache gewählt haben und deren Gerät keine dieser Sprachen nutzt, sowie für Push-Meldungen an Personen, die die App noch nie geöffnet haben.

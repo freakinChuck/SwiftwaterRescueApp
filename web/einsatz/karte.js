@@ -19,7 +19,7 @@ let baseLayers={},baseKey=null;
 const viewHide=(()=>{let h;try{h=new Set(JSON.parse(localStorage.getItem('sw_view')||'[]'))}catch(e){h=new Set()}
   try{const d=new Set(JSON.parse(localStorage.getItem('sw_viewdef')||'[]'));let ch=0;VIEW_OFF.forEach(k=>{if(!d.has(k)){h.add(k);d.add(k);ch=1}});if(ch){localStorage.setItem('sw_viewdef',JSON.stringify([...d]));localStorage.setItem('sw_view',JSON.stringify([...h]))}}catch(e){VIEW_OFF.forEach(k=>h.add(k))}return h})();
 const vis=k=>k==='mm'?mmVisible():!viewHide.has(k);
-const viewCats=()=>VIEW.filter(v=>v[0]==='air'?!!(st&&st.air):v[0]==='veh'?!!(st&&st.veh):v[0]==='geo'?feat('geo')&&geoKinds().length:v[0]==='meteo'?mtOn():(!v[2]||feat(v[2]))); // Fahrzeuge nur, wenn der Server sie liefert (Sichtbarkeit) // Helikopter nur, wenn für diese Person freigegeben
+const viewCats=()=>VIEW.filter(v=>v[0]==='air'?!!(st&&st.air):v[0]==='veh'?!!(st&&st.veh):v[0]==='geo'?feat('geo')&&geoKinds().length:v[0]==='meteo'?mtOn():v[0]==='sw'?swOn():(!v[2]||feat(v[2]))); // Fahrzeuge nur, wenn der Server sie liefert (Sichtbarkeit) // Helikopter nur, wenn für diese Person freigegeben
 // ohne Einsatz: feste Standorte, Helikopter um die festen Standorte (Issue #130) und persönliche Messstationen (Issue #125), soweit vorhanden
 const homeCats=()=>{const c=VIEW.filter(([k])=>k==='place'?feat('place')&&(st.places||[]).length:k==='air'?!!st.air_home:k==='meteo'?!!st.meteo_home:k==='hydro'?feat('hydro')&&hyMine().length:k==='flow'?feat('hydro')&&!!st.flow_map:k==='geo'?feat('geo')&&geoKinds().length:k==='veh'?!!(st.veh&&st.veh.list.some(v=>v.lat!=null)):false);return c.length?c:null};
 function setVis(keys,on){keys.forEach(k=>{if(k==='mm')setMmVisible(on,true);else on?viewHide.delete(k):viewHide.add(k)});try{localStorage.setItem('sw_view',JSON.stringify([...viewHide]))}catch(e){}
@@ -60,7 +60,7 @@ function drawNote(){const n=$('#areaNote');if(!n)return;const pick=window.markPi
   if(more){n.setAttribute('role','button');n.setAttribute('aria-expanded',areaOpen);n.tabIndex=0}else{n.removeAttribute('role');n.removeAttribute('aria-expanded');n.removeAttribute('tabindex')}
   n.innerHTML=pick?esc(pick):!more?esc(areaInfo):areaOpen?areaLines.map(l=>`<div class="ln">${esc(l)}</div>`).join('')+'<div class="tg">▴ weniger</div>':`${esc(areaShort)} <span class="tg">▸ Details</span>`;
   n.hidden=!(areaInfo||pick)}
-function drawMap(){const n=$('#areaNote');selfSync();pinfoDraw();drawMsgMarks();drawPois();geoSync();drawRes();drawAir();drawHydro();drawMeteo();drawFlow();drawVeh();drawOthers();if(!st||!st.incident){areaIn=null;if(n)n.hidden=true;return}const i=st.incident;['pls','area','pp','rm'].forEach(k=>layers[k]&&map.removeLayer(layers[k]));
+function drawMap(){const n=$('#areaNote');selfSync();pinfoDraw();drawMsgMarks();drawPois();geoSync();drawRes();drawAir();drawHydro();drawMeteo();drawFlow();drawVeh();drawOthers();if(!st||!st.incident){areaIn=null;swDraw(null);if(n)n.hidden=true;return}const i=st.incident;['pls','area','pp','rm'].forEach(k=>layers[k]&&map.removeLayer(layers[k]));
   layers.pls=L.layerGroup(plsList().map(p=>navOn(L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:`<div class="pls${p.on?'':' off'}"></div>`,iconSize:[22,22],iconAnchor:[11,11]})}).bindTooltip(esc(p.label+' · '+fmtDT(p.at))),p.lat,p.lon,p.label)));if(vis('pls'))layers.pls.addTo(map);
   try{layers.area=drawArea(i);if(layers.area&&vis('area'))layers.area.addTo(map)}catch(e){console.error('Suchgebiet',e);areaEta=null;areaInfo='Fehler Suchgebiet: '+e.message;areaLines=[areaInfo];areaShort=''}drawNote();checkArea();
   // Einsatzelemente gruppieren, wenn sie im Bild < 40 px auseinanderliegen
@@ -90,7 +90,7 @@ let areaInfo='',areaShort='',areaLines=[],areaOpen=false,areaParts=[],netsInc=nu
 const dist=(a,b)=>map.distance([a.lat,a.lon],[b.lat,b.lon]);
 // Suchgebiet = Gebiete aller vermissten Rettlinge (sources vom Server), ohne Rettlinge um den PLS des Einsatzes
 function drawArea(i){if(netsInc!==i.id){nets.clear();netsInc=i.id}
-  if(!feat('area')){areaInfo=areaShort='';areaLines=[];areaParts=[];areaShape=null;areaIn=null;window.ccAreaGeo=null;areaEta=null;return null} // Funktion «Suchgebiet» aus (Issue #75): kein Gewässernetz, kein Gebiet
+  if(!feat('area')){areaInfo=areaShort='';areaLines=[];areaParts=[];areaShape=null;areaIn=null;window.ccAreaGeo=null;areaEta=null;swDraw(null);return null} // Funktion «Suchgebiet» aus (Issue #75): kein Gewässernetz, kein Gebiet
   const posts=[...st.participants.filter(p=>p.lat!=null&&!p.left_at),...extList()].filter(p=>(roles.find(r=>r.id==p.role_id)||{}).is_post);
   // ETA (Issue #258): Gewässernetz bis zu Markierungen, Bereichen, Linien und Externen (höchstens 30 km vom PLS) und festen Standorten bis place_near_km laden
   const far=[...(st.pois||[]).flatMap(p=>p.pts.map(q=>({lat:q[0],lon:q[1]}))),...extList()];
@@ -102,6 +102,7 @@ function drawArea(i){if(netsInc!==i.id){nets.clear();netsInc=i.id}
   // feste Standorte im Einsatzgebiet (Fenster «Markierungen»): ein Punkt (Standort, Eckpunkte, Navigationspunkte) höchstens place_near_km (Verwaltung, Standard 10 km)
   // vom Suchgebiet entlang des Gewässers bzw. vom Kreis, oder das Gewässer führt durch den Bereich; null = kein Suchgebiet, keine Aufteilung
   areaIn=a.lines.length||a.circles.length?new Set((feat('place')?st.places||[]:[]).filter(f=>placeInArea(f,a)).map(f=>f.id)):null;if(hot.length)a.info.push('⚠ Im Suchgebiet: '+hot.map(f=>f.name+' ('+placePropsOf(f).filter(p=>p.effect!=='none').map(p=>p.name).join(', ')+')').join(', ')+'.');
+  swDraw(a); // abgesuchte Strecken (Issue #243, abgesucht.js), ergänzt a.info
   areaEta=a.eta;areaInfo=a.info.join(' ');areaLines=a.info;areaShort=a.short||'';areaParts=a.parts.filter(p=>p.polys.length||p.circles.length);areaShape=a.polys.length||a.circles.length?{polys:a.polys,circles:a.circles}:null;if(!areaShape)return null;const g=L.layerGroup();
   a.circles.forEach(c=>g.addLayer(L.circle([c.lat,c.lon],{radius:c.r,color:'#ff4d2e',weight:2,fillOpacity:.12,dashArray:'6',interactive:false})));
   a.polys.forEach(cp=>g.addLayer(L.polygon(cp,{color:'#ff4d2e',weight:1,fillOpacity:.28,interactive:false})));

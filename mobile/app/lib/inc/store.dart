@@ -9,6 +9,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +32,7 @@ import 'area.dart';
 import 'docs.dart';
 import 'pois.dart' show poiPts, placePts;
 import 'rd.dart' show durS;
+import 'swept.dart';
 import 'util.dart';
 import 'voice.dart';
 
@@ -38,6 +40,7 @@ part 'store_alarm.dart';
 part 'store_hydro.dart';
 part 'store_meteo.dart';
 part 'store_pos.dart';
+part 'store_swept.dart';
 
 /// Kategorien auf der Karte (VIEW in common.js): Schlüssel, Bezeichnung, Funktion
 const viewCatsAll = [
@@ -47,6 +50,7 @@ const viewCatsAll = [
   ('pls', 'PLS', ''),
   ('place', 'Feste Standorte', 'place'),
   ('area', 'Suchgebiet', 'area'),
+  ('sw', 'Abgesuchte Strecken', 'swept'), // Issue #243
   ('pt', 'Markierungen', 'poi'),
   ('ar', 'Bereiche', 'poi'),
   ('ln', 'Linien', 'poi'),
@@ -332,6 +336,14 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   int _hyAt = 0;
   String _hyKey = '';
   bool _hyBusy = false;
+  // abgesuchte Strecken (Issue #243, store_swept.dart): Standortraster und Markierungen (incident/swept), Abschnitte aus dem Suchgebiet
+  final swPts = <String, List<num?>>{}, swMk = <String, List<num?>>{};
+  int? _swInc;
+  String? _swV;
+  num _swMax = 0;
+  bool _swBusy = false;
+  List<SwSeg> swSegs = [];
+  Map<String, SwRun> swRuns = {};
   J? mtData; // Unwetterwarnungen (Issue #247, store_meteo.dart): Antwort der Route meteo
   int _mtAt = 0;
   bool _mtBusy = false;
@@ -397,7 +409,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   List<(String, String, String)> viewCats() =>
-      viewCatsAll.where((v) => v.$1 == 'air' ? jb(st?['air']) : v.$1 == 'geo' ? feat('geo') && geoKinds.isNotEmpty : v.$1 == 'veh' ? (st?['veh'] is Map) : v.$1 == 'meteo' ? mtOn : (v.$3.isEmpty || feat(v.$3))).toList(); // Fahrzeuge nur, wenn der Server sie liefert (Issue #177)
+      viewCatsAll.where((v) => v.$1 == 'air' ? jb(st?['air']) : v.$1 == 'geo' ? feat('geo') && geoKinds.isNotEmpty : v.$1 == 'veh' ? (st?['veh'] is Map) : v.$1 == 'meteo' ? mtOn : v.$1 == 'sw' ? swOn : (v.$3.isEmpty || feat(v.$3))).toList(); // Fahrzeuge nur, wenn der Server sie liefert (Issue #177)
 
   /// Objektarten der Geodaten-Ebene, die die Verwaltung anbietet (Issue #182)
   List<J> get geoKinds => jl(st?['geo_kinds']).where((k) => jb(k['live'])).toList();
@@ -694,6 +706,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
       _baseSync();
       hyPoll();
       unawaited(meteoPoll());
+      unawaited(sweptSync());
       unawaited(flMapSync());
       _poiHideLoad();
       _calcArea();

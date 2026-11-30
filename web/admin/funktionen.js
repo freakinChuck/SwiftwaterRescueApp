@@ -90,6 +90,12 @@ async function loadDm(D){const el=$('#sDm');let r;try{r=D&&D.cfg&&D.roles?D:awai
     n.roles=[...el.querySelectorAll('[data-dmr]')].filter(i=>i.checked).map(i=>+i.dataset.dmr);n.modes=[...el.querySelectorAll('[data-dmm]')].filter(i=>i.checked).map(i=>i.dataset.dmm);
     Object.keys(r.num).forEach(k=>n[k]=+$('#dm_'+k).value);return n};
   const save=()=>api('dman/cfg/save',{cfg:gather()}).then(()=>{toast('Gespeichert.','ok');loadDm()}).catch(fail);['dmS1','dmS2','dmS3'].forEach(k=>$('#'+k).onclick=save)}
+/* ---------- Abgesuchte Strecken (Issue #243): Sichtweite und Verblassen (Einstellung swept, Recht cfg_func) ---------- */
+async function loadSw(){const el=$('#sSw');let r;try{r=await api('swept/cfg')}catch(e){return secErr(el,'Abgesuchte Strecken',e)}
+  const c=r.cfg,num=k=>numCard('sw_'+k,r.num[k][2],c[k],'',r.num[k][0],r.num[k][1],1,r.def[k]);
+  el.innerHTML=`<h2>Abgesuchte Strecken</h2><div class="mut">Die Einsatz-App teilt das Suchgebiet entlang des Gewässers in Abschnitte von 50 m und zeigt auf der Karte, welche schon abgesucht wurden (grün, verblassend) und welche nicht (grau). Als abgesucht gilt ein Abschnitt, sobald eine Einsatzkraft mit geteiltem Standort ihn erreicht hat: im Ufergebiet (30 m je Seite) oder höchstens die Sichtweite daneben, zu Fuss, im Boot oder im Fahrzeug. Die Einsatzleitung kann Abschnitte auch von Hand als abgesucht oder nicht abgesucht markieren. Ob die Funktion je Einsatztyp angeboten wird, steht unter «Funktionen» («Abgesuchte Strecken im Suchgebiet»); sie braucht das Suchgebiet.</div>
+    <div class="scard"><div class="anums">${num('m')}${num('h')}</div><div class="mut">Ein Abschnitt verblasst nach der Suche bis zur eingestellten Zeit; danach bleibt er blass grün, damit man sieht, wo länger niemand mehr war.</div>${sbar('swS')}</div>`;dirtyWire(el);
+  $('#swS').onclick=()=>api('swept/cfg/save',{cfg:{m:+$('#sw_m').value,h:+$('#sw_h').value}}).then(()=>{toast('Gespeichert.','ok');loadSw()}).catch(fail)}
 /* ---------- Notruf (SOS, Issue #240): Empfänger, Umkreis, Auslösen (Einstellung sos, Recht cfg_func) ---------- */
 async function loadSos(){const el=$('#sSos');let s;try{s=await api('settings')}catch(e){return secErr(el,'Notruf (SOS)',e)}
   const c=s.sos||{},to=s.sos_to||{};

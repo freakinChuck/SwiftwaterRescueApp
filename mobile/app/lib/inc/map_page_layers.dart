@@ -170,6 +170,27 @@ extension _IncLayers on _IncPageState {
       }
       if (a.lines.isNotEmpty) out.add(PolylineLayer(polylines: a.lines.map((l) => Polyline(points: l, color: accRed, strokeWidth: 3)).toList()));
     }
+    // abgesuchte Strecken (Issue #243): grün = abgesucht (verblasst über st.swept.h Stunden), grau gestrichelt = nie bzw. zurückgesetzt; Antippen in _onTap
+    if (a != null && s.swOn && s.vis('sw') && s.swSegs.isNotEmpty) {
+      final fade = s.swFade;
+      out.add(PolygonLayer(
+          polygons: s.swSegs.map((x) {
+            if (x.at == null) {
+              return Polygon(
+                  points: corridor(x.pts, bankM),
+                  color: const Color(0xFF8A8F98).withValues(alpha: .3),
+                  borderColor: const Color(0xCC8A8F98),
+                  borderStrokeWidth: 1,
+                  pattern: StrokePattern.dashed(segments: const [4, 4]));
+            }
+            final f = ((s.now - x.at!) / fade).clamp(0.0, 1.0);
+            return Polygon(
+                points: corridor(x.pts, bankM),
+                color: const Color(0xFF22C55E).withValues(alpha: .6 - .42 * f),
+                borderColor: const Color(0xFF16A34A).withValues(alpha: .9 - .6 * f),
+                borderStrokeWidth: 1);
+          }).toList()));
+    }
     // Bereiche und Markierungen
     final ps = s.pois.where((p) => p['removed'] != 1 && p['removed'] != true && !s.poiHide.contains('${p['id']}')).toList();
     final ars = ps.where((p) => js(p['kind']) == 'area' && s.vis('ar')).toList(), pts = ps.where((p) => js(p['kind']) == 'point' && s.vis('pt')).toList();

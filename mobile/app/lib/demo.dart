@@ -70,6 +70,7 @@ const _feat = {
   'cc': 1,
   'sitrep': 0, // Lagebild (Issue #249): nativ über die Web-Fassung, im Demo nicht verfügbar
   'meteo': 0, // Unwetterwarnungen (Issue #247) brauchen den Server (Quelle MeteoAlarm)
+  'swept': 1, // abgesuchte Strecken (Issue #243)
 }; // öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern
 _J _kind(int id, String name, String color, String alarm, String an, int modeUp, int rec) => {
   'id': id,
@@ -319,6 +320,8 @@ class _Inc {
   final homes = <int, List<_P>>{};
   final cc = <_J>[]; // Einsatzkonzepte (Issue #260)
   List<int> ccFit = [];
+  // abgesuchte Strecken (Issue #243, wie swRec in web/demo.js): Standortraster «lat,lon» → [lat, lon, at, uid], Markierungen Schlüssel → [at, v, uid]
+  final swP = <String, List<num>>{}, swS = <String, List<num>>{};
 }
 
 class _Step {
@@ -494,6 +497,22 @@ class Demo {
   String _uname(int? id) => id == _meId ? '${_me['name']}' : (_simNames[id] ?? '?');
   Map<String, dynamic> _role(int id) => _rs.firstWhere((r) => r['id'] == id, orElse: () => {'id': id, 'name': 'Rolle $id', 'is_lead': 0, 'is_post': 0});
   Map<String, dynamic>? _mode(String? c) => _ms.where((m) => m['code'] == c).firstOrNull;
+  // abgesuchte Strecken (Issue #243): Standorte aller Teilnehmenden bei jeder Abfrage ins Raster (wie swLoc im Server, 4 Dezimalstellen)
+  void _swRec(_Inc i, int t) {
+    for (final p in i.parts) {
+      if (p['lat'] == null || p['left_at'] != null || p['loc_at'] == null || t - (p['loc_at'] as num) > 60) continue;
+      final a = ((p['lat'] as num) * 1e4).round() / 1e4, b = ((p['lon'] as num) * 1e4).round() / 1e4;
+      i.swP['${a.toStringAsFixed(4)},${b.toStringAsFixed(4)}'] = [a, b, p['loc_at'] as num, p['user_id'] as num];
+    }
+  }
+
+  _J? _swOut(_Inc i) {
+    final f = _featOf(_kindOf(i));
+    if (f['swept'] != 1 || f['area'] != 1) return null;
+    final ts = [...i.swP.values.map((x) => x[2]), ...i.swS.values.map((x) => x[0])];
+    return {'v': '${ts.length}:${ts.isEmpty ? 0 : ts.reduce(math.max)}', 'm': 30, 'h': 2};
+  }
+
   void _logev(int? uid, String kind, String text, [int? ts]) => _inc?.log.add({'id': _seqLog++, 'ts': ts ?? _now(), 'kind': kind, 'text': text, 'uid': uid});
   _J? _part([int id = _meId]) => _inc?.parts.where((p) => p['user_id'] == id).firstOrNull;
   bool _active([int id = _meId]) {
@@ -1369,6 +1388,7 @@ class Demo {
       };
     }
     final k = _kindOf(i), since = int.tryParse(q['since'] ?? '') ?? 0, mgr = _canManage(), act = _active();
+    _swRec(i, t);
     final res = i.res.where((r) => r['removed'] == null).map((r) {
       final o = Map<String, dynamic>.from(r)..remove('removed');
       o['loc_name'] = r['loc_by'] != null ? _uname(r['loc_by'] as int) : null;
@@ -1527,6 +1547,7 @@ class Demo {
           ? i.sos.where((x) => x['ended_at'] == null).map((x) => {...x, 'name': _uname(x['user_id'] as int), 'ack_name': x['ack_by'] == null ? null : _uname(x['ack_by'] as int), 'mine': x['user_id'] == _meId ? 1 : 0, 'to_me': x['user_id'] != _meId && act ? 1 : 0}).toList()
           : [],
       'sos_cfg': _featOf(_kindOf(i))['sos'] == 1 ? {'hold': 2, 'countdown': 5, 'conf': 1, 'radius_km': 2, 'to': 'near'} : null,
+      'swept': _swOut(i),
       'now': t,
     };
   }
@@ -1695,6 +1716,27 @@ class Demo {
         p['lat'] = _d(b['lat']);
         p['lon'] = _d(b['lon']);
         p['loc_at'] = t;
+        return {'ok': true};
+      case 'incident/swept': // abgesuchte Strecken (Issue #243)
+        final i = _needInc();
+        if (_featOf(_kindOf(i))['swept'] != 1) _fail('Die Funktion «Abgesuchte Strecken» ist für diesen Einsatztyp ausgeschaltet', 403);
+        final s = _d(b['since'] ?? 0);
+        return {
+          'pts': i.swP.values.where((x) => x[2] >= s).toList(),
+          'segs': i.swS.entries.where((e) => e.value[0] >= s).map((e) => [e.key, ...e.value]).toList(),
+          'now': t,
+        };
+      case 'incident/swept/mark':
+        final i = _needInc();
+        if (!_canManage()) _fail('Nur die Einsatzleitung kann Abschnitte markieren', 403);
+        final v = b['v'] == true || b['v'] == 1 ? 1 : 0, re = RegExp(r'^-?\d+:\d+$');
+        final keys = (b['keys'] is List ? b['keys'] as List : const []).map((k) => '$k').where(re.hasMatch).toList();
+        if (keys.isEmpty) _fail('Keine Abschnitte gewählt');
+        for (final k in keys) {
+          i.swS[k] = [t, v, _meId];
+        }
+        final l = _fin(b['len']) ? _d(b['len']) : 0.0;
+        _logev(_meId, 'swept', '${v == 1 ? 'markiert ' : 'setzt '}${l > 0 ? '${l >= 1000 ? '${(l / 1000).toStringAsFixed(1)} km' : '${(l / 10).round() * 10} m'} ' : ''}im Suchgebiet ${v == 1 ? 'als abgesucht' : 'auf «nicht abgesucht» zurück'}');
         return {'ok': true};
       case 'incident/event':
         final i = _needInc();

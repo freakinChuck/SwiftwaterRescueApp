@@ -18,6 +18,7 @@ import '../monitor.dart';
 import '../push.dart';
 import '../service.dart';
 import '../sys.dart';
+import 'area.dart' show bankM, corridor;
 import 'cc.dart';
 import 'ctx.dart';
 import 'dman.dart';
@@ -34,6 +35,7 @@ import 'prefs.dart';
 import 'rd.dart';
 import 'res.dart';
 import 'sos.dart';
+import 'swept.dart';
 import 'store.dart';
 import 'util.dart';
 import 'veh.dart';
@@ -578,6 +580,7 @@ class _IncPageState extends State<IncPage> implements MapCtl {
     }
     if (_camOpen) setState(() => _camOpen = false);
     if (_pinfo != null) setState(() => _pinfo = null); // Antippen der leeren Karte schliesst die Personeninfo
+    _sweptTap(p); // abgesuchte Strecken (Issue #243)
   }
 
   void _cancelPick() {
