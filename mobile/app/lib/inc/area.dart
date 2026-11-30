@@ -34,6 +34,7 @@ class Way {
   final List<int> nodes;
   final List<LatLng> geometry;
   final String name;
+  List<double>? cum; // Meter ab Wegbeginn je Punkt (wayCum, Issue #243)
 }
 
 class WayRef {
@@ -137,6 +138,7 @@ class _Ctx {
   final List<_Seg> segs; // Flusssperren als Linien bzw. Ränder von Bereichen (Issue #182)
   final done = <String, double>{};
   String? cut;
+  Map<int, Cov>? cov; // abgesuchte Strecken (Issue #243): verfolgte Strecken je Weg
 }
 
 class _Seg {
@@ -214,6 +216,12 @@ List<List<LatLng>>? _follow(RiverNet net, Way w, int k, double rem, Set<int> see
   ctx.done[key] = rem;
   final pts = [w.geometry[k]], out = <List<LatLng>>[], last = w.geometry.length - 1;
   seen = {...seen, w.id};
+  // abgesuchte Strecken (Issue #243): verfolgte Strecke des Weges in Metern ab Wegbeginn (ctx.cov)
+  final cc = ctx.cov != null ? wayCum(w) : null;
+  void cv(int j, double f) {
+    if (cc != null) covAdd(ctx.cov!, w, cc[k], cc[j] + (cc[j + 1] - cc[j]) * f);
+  }
+
   bool post(LatLng p) {
     for (final q in ctx.posts) {
       if (geoDist(p, q.p) < q.r) {
@@ -238,17 +246,23 @@ List<List<LatLng>>? _follow(RiverNet net, Way w, int k, double rem, Set<int> see
     if (x != null && d * x.t < rem) {
       pts.add(LatLng(a.latitude + (b.latitude - a.latitude) * x.t, a.longitude + (b.longitude - a.longitude) * x.t));
       ctx.cut = x.cut;
+      cv(j, x.t);
       return [pts, ...out];
     }
     if (d >= rem) {
       final f = d == 0 ? 0.0 : rem / d;
       pts.add(LatLng(a.latitude + (b.latitude - a.latitude) * f, a.longitude + (b.longitude - a.longitude) * f));
+      cv(j, f);
       return [pts, ...out];
     }
     pts.add(b);
     rem -= d;
-    if (post(b)) return [pts, ...out];
+    if (post(b)) {
+      cv(j, 1);
+      return [pts, ...out];
+    }
   }
+  if (last > 0) cv(last - 1, 1);
   final nx = (net.byNode[w.nodes[last]] ?? <WayRef>[]).where((e) => !seen.contains(e.w.id) && e.k < e.w.geometry.length - 1).expand((e) => sub(e, rem)).toList();
   return nx.isNotEmpty ? [...nx, ...out] : [pts, ...out];
 }
@@ -376,6 +390,28 @@ List<LatLng> corridor(List<LatLng> pts, double w) {
   return [...a, ...b.reversed];
 }
 
+/* ---------- Abgesuchte Strecken (Issue #243, wayCum/covAdd in common.js; Abschnitte in swept.dart) ---------- */
+/// Meter ab Wegbeginn je Punkt des Weges (am Weg zwischengespeichert)
+List<double> wayCum(Way w) {
+  if (w.cum != null) return w.cum!;
+  final c = <double>[];
+  for (var j = 0; j < w.geometry.length; j++) {
+    c.add(j == 0 ? 0 : c[j - 1] + geoDist(w.geometry[j - 1], w.geometry[j]));
+  }
+  return w.cum = c;
+}
+
+class Cov {
+  Cov(this.w);
+  final Way w;
+  final r = <List<double>>[];
+}
+
+void covAdd(Map<int, Cov> cov, Way w, double a, double b) {
+  if (!(b > a)) return;
+  (cov[w.id] ??= Cov(w)).r.add([a, b]);
+}
+
 class RiverArea {
   final lines = <List<LatLng>>[];
   final polys = <List<LatLng>>[];
@@ -383,7 +419,7 @@ class RiverArea {
   double maxLen = 0;
 }
 
-RiverArea? riverArea(RiverNet net, LatLng i, double d, List<({LatLng p, String name})> posts, [List<J> stops = const [], RelCtx? rel]) {
+RiverArea? riverArea(RiverNet net, LatLng i, double d, List<({LatLng p, String name})> posts, [List<J> stops = const [], RelCtx? rel, Map<int, Cov>? cov]) {
   WayRef? best;
   var bd = 1e12;
   for (final w in net.ways) {
@@ -396,7 +432,7 @@ RiverArea? riverArea(RiverNet net, LatLng i, double d, List<({LatLng p, String n
     }
   }
   if (best == null || bd > snapM) return null;
-  final sc = _stopCtx(stops), r = RiverArea(), ctx = _Ctx([...posts.map((q) => _snapPost(net, q.p, 'am Posten ${q.name}')), ...sc.posts.map((q) => _snapPost(net, q.p, q.cut))], sc.segs, rel);
+  final sc = _stopCtx(stops), r = RiverArea(), ctx = _Ctx([...posts.map((q) => _snapPost(net, q.p, 'am Posten ${q.name}')), ...sc.posts.map((q) => _snapPost(net, q.p, q.cut))], sc.segs, rel)..cov = cov;
   for (final pts in _follow(net, best.w, best.k, d, {}, ctx) ?? <List<LatLng>>[]) {
     if (pts.length < 2) continue;
     var len = 0.0;
@@ -432,6 +468,7 @@ class SearchArea {
   final circles = <({LatLng c, double r})>[];
   final info = <String>[];
   final parts = <AreaPart>[];
+  final cov = <int, Cov>{}; // abgesuchte Strecken (Issue #243): verfolgte Strecken je Weg (swept.dart)
   String? short;
   bool get empty => polys.isEmpty && circles.isEmpty;
   // ETA (Issue #258): Teilgebiete entlang des Gewässers mit Netz und Driftdistanz
@@ -521,7 +558,7 @@ SearchArea searchArea(List<J> srcs, Map<String, NetSlot> nets, double? flow, num
       circle('Gewässernetz wird geladen.');
       continue;
     }
-    final rel = relCtx(n.net!, fa, flow), a = riverArea(n.net!, c, d, posts, stops, rel);
+    final rel = relCtx(n.net!, fa, flow), a = riverArea(n.net!, c, d, posts, stops, rel, r.cov);
     if (a == null) {
       circle('Kein Gewässer nahe der PLS.');
       continue;

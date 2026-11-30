@@ -24,7 +24,7 @@ Der Knopf **»** über den Kartenknöpfen klappt sie ein, damit am Handy mehr Ka
 Der Knopf oben rechts (Ebenen-Symbol) öffnet das Fenster **Ansicht**:
 
 - **Grundkarte**: Luftbilder und Karten, die deine Organisation eingeschaltet hat. Die Wahl gilt bis zum Ende des Einsatzes.
-- **Auf der Karte**: je ein Häkchen pro Kategorie, zum Beispiel Einsatzkräfte, Externe, Rettlinge, PLS, Suchgebiet, Markierungen, Bereiche, Linien, Helikopter, Messstationen, Unwetterwarnungen, Fahrzeuge und die Geodaten-Ebene. «Alle einblenden» und «Alle ausblenden» schalten alle auf einmal.
+- **Auf der Karte**: je ein Häkchen pro Kategorie, zum Beispiel Einsatzkräfte, Externe, Rettlinge, PLS, Suchgebiet, Markierungen, Bereiche, Linien, Helikopter, Messstationen, Unwetterwarnungen, Abgesuchte Strecken, Fahrzeuge und die Geodaten-Ebene. «Alle einblenden» und «Alle ausblenden» schalten alle auf einmal.
   - Unter **Unwetterwarnungen** stehen die Gefahrentypen, die deine Organisation eingeschaltet hat, mit der Zahl aktueller Warnungen. Jeden Typ schaltest du einzeln ein oder aus, auch wenn gerade keine Warnung besteht; ein Häkchen blendet die Kategorie wieder ein. Die Wahl gilt nur für die Karte und nur auf diesem Gerät.
 - **Feste Standorte** mit ihren Kategorien und «Namen auf der Karte».
 
@@ -67,3 +67,16 @@ Das Suchgebiet folgt dem Flusslauf ab dem **PLS** (Point last seen, letzter beka
 - **Ankunft des Suchgebiets (ETA)**: Bei Einsatzkräften, externen Einsatzkräften (z. B. Posten), Markierungen und festen Standorten flussabwärts des Suchgebiets steht in den Fenstern «Einsatzkräfte» und «Markierungen», in der Personeninfo und beim Antippen einer Markierung oder eines festen Standorts auf der Karte, wann das Suchgebiet die Stelle erreicht, mit Uhrzeit und relativ (z. B. «Suchgebiet hier ca. 14:35 (in 23 min)»). Gerechnet wird entlang des Gewässers mit der Fliessgeschwindigkeit ab dem PLS; die Stelle muss höchstens 150 m neben dem Wasserlauf liegen. Liegt ein Posten oder eine Flusssperre dazwischen, oder liegt die Stelle schon im Suchgebiet oder ausserhalb des geladenen Gewässernetzes, fehlt die Angabe. Das Gewässernetz wird dafür bis zu den Markierungen und Externen (höchstens 30 km vom PLS) geladen; kurz nach dem Setzen einer weit entfernten Markierung kann die Angabe deshalb noch fehlen.
 
 Die Fliessgeschwindigkeit setzen alle Teilnehmenden im Menü (Karte «Fliessgeschwindigkeit & Suchgebiet»).
+
+## Abgesuchte Strecken {#abgesucht}
+
+Ist die Funktion für den Einsatztyp eingeschaltet (sie braucht das Suchgebiet), zeigt die Karte, welche Strecken des Suchgebiets schon abgesucht wurden. Ein Abschnitt (50 m entlang des Gewässers) gilt als abgesucht, sobald eine Einsatzkraft mit geteiltem Standort ihn erreicht hat: im Ufergebiet oder höchstens die in der Verwaltung eingestellte Sichtweite daneben (Standard 30 m), zu Fuss, im Boot oder im Fahrzeug. Das gilt auch ohne laufende Aufzeichnung. Von Hand gesetzte oder ungenaue Standorte (über 50 m) zählen nicht.
+
+- **Grün**: abgesucht. Die Farbe verblasst über die eingestellte Zeit (Standard 2 Stunden), weil sich eine abgesuchte Strecke wieder verändern kann.
+- **Grau gestrichelt**: noch nie abgesucht oder zurückgesetzt.
+- Die Ebene schaltest du im Fenster [Ansicht](#karte/ansicht) unter «Abgesuchte Strecken» ein und aus.
+- Ein Tipp auf einen Abschnitt zeigt, wann und von wem er abgesucht wurde, ob die Einsatzleitung ihn markiert hat, seine Länge und die zusammenhängende Strecke.
+- Der Hinweis zum Suchgebiet nennt den Anteil des Abgesuchten, z. B. «Abgesucht: 62 % von 3.4 km, grösste Lücke 1.2 km bei …».
+
+Wie die Einsatzleitung Strecken von Hand markiert, steht im Kapitel [Einsatzleitung](#leitung/abgesucht).
+

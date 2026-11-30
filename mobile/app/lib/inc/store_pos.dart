@@ -47,6 +47,7 @@ extension IncPos on IncStore {
       _calcArea();
       _changed();
     }, rescuees, jl(st?['stops']), far, st?['flow_area'] is Map ? (st!['flow_area'] as Map).cast<String, dynamic>() : null); // Flusssperren (Issue #182), Geschwindigkeit je Abschnitt
+    _calcSwept(); // abgesuchte Strecken (Issue #243)
   }
 
   void _checkArea() {

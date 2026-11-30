@@ -114,6 +114,7 @@ function anonStep($inc, $k, $how) { global $db; $id = (int)$inc['id'];
     $db->prepare("DELETE FROM track WHERE incident_id=? AND user_id>0")->execute([$id]); // Verläufe ohne Teilnahme (z. B. abgelehnt)
     $db->prepare("UPDATE sos SET lat=NULL, lon=NULL, ack_by=NULL, ended_by=NULL WHERE incident_id=?")->execute([$id]);
     $db->prepare("UPDATE dman SET lat=NULL, lon=NULL, ended_by=NULL WHERE incident_id=?")->execute([$id]);
+    swAnon($id); // abgesuchte Strecken (Issue #243): ohne Person
     $db->prepare("UPDATE participants SET lat=NULL, lon=NULL, loc_at=NULL, log_lat=NULL, log_lon=NULL, log_at=NULL, fast_at=NULL, dm_lat=NULL, dm_lon=NULL WHERE incident_id=?")->execute([$id]);
     $db->prepare("UPDATE incidents SET rp_anon=? WHERE id=?")->execute([json_encode($people), $id]);
     logev($id, null, 'anon', "Replay anonymisiert $how"); return true;
@@ -155,6 +156,7 @@ function anonStep($inc, $k, $how) { global $db; $id = (int)$inc['id'];
     foreach ($s->fetchAll() as $r) { $u = (int)$r['user_id']; $up->execute([-(++$n), $u < 0 ? null : ($c['u'][$u] ?? 'Einsatzkraft'), $r['id']]); if ($u > 0) { $us->execute([-$n, $id, $u]); $uc->execute([-$n, $id, $u]); $ud->execute([-$n, $id, $u]); } }
     $db->prepare("UPDATE sos SET lat=NULL, lon=NULL, ack_by=NULL, ended_by=NULL WHERE incident_id=?")->execute([$id]);
     $db->prepare("UPDATE dman SET lat=NULL, lon=NULL, ended_by=NULL WHERE incident_id=?")->execute([$id]);
+    swAnon($id); // abgesuchte Strecken (Issue #243): ohne Person
     $db->prepare("UPDATE participants SET dm_lat=NULL, dm_lon=NULL WHERE incident_id=?")->execute([$id]);
     // übrige Verweise auf Konten in den Einsatzdaten (ausgelöst von, erfasst/markiert/gerettet von); das After Action Review bleibt unverändert
     $db->prepare("UPDATE incidents SET created_by=NULL WHERE id=?")->execute([$id]);
@@ -169,6 +171,7 @@ function anonStep($inc, $k, $how) { global $db; $id = (int)$inc['id'];
     foreach (['track', 'rec_periods', 'air_track', 'vehicle_seen'] as $t) $db->prepare("DELETE FROM $t WHERE incident_id=?")->execute([$id]);
     $db->prepare("UPDATE sos SET lat=NULL, lon=NULL WHERE incident_id=?")->execute([$id]); // Notruf (Issue #240): Standort gehört zur Aufzeichnung
     $db->prepare("UPDATE dman SET lat=NULL, lon=NULL WHERE incident_id=?")->execute([$id]); // Totmann (Issue #242): ebenso
+    swAnon($id, true); // abgesuchte Strecken (Issue #243): Raster der Standorte gehört ebenso dazu
     logev($id, null, 'anon', "Aufzeichnung gelöscht $how"); return true; }
   return false; }
 // automatisch fällige Stufen (kein Cron: höchstens alle 10 Minuten bei einer Anfrage, je Lauf höchstens 20 Schritte, der Rest beim nächsten Mal)

@@ -80,6 +80,17 @@ Ein Einsatzkonzept ist eine vorbereitete Lage für einen Gewässerabschnitt: Pos
 
 Im Fenster «Einsatzkräfte» ändert die Einsatzleitung die **Spezialrolle** einer Person und **entfernt** Personen aus dem Einsatz (ein Wiedereinstieg bleibt möglich). Im Register «Leitung» gibt es dafür zusätzlich die Karte «Einsatzkräfte».
 
+## Abgesuchte Strecken markieren {#abgesucht}
+
+Die Einsatzleitung kann auf der Karte abgesuchte Strecken von Hand nachführen (Bedeutung der Farben: Kapitel «Karte», «Abgesuchte Strecken»). Tippe auf einen Abschnitt des Suchgebiets, dann stehen im Fenster folgende Knöpfe zur Wahl:
+
+- **Abgesucht** (bei einem nicht abgesuchten Abschnitt): markiert ihn als abgesucht, mit dem Zeitpunkt der Markierung (er verblasst danach wie sonst auch).
+- **Nicht abgesucht** (bei einem abgesuchten Abschnitt): setzt ihn zurück; Standortmeldungen davor zählen für ihn nicht mehr.
+- **Jetzt abgesucht** (bei einem über Standortmeldungen abgesuchten Abschnitt): setzt den Zeitpunkt auf jetzt, z. B. nach einer erneuten Kontrolle ohne App.
+- **Ganze Strecke: abgesucht / nicht abgesucht**: wirkt auf alle zusammenhängenden Abschnitte. Ab 500 m fragt die App zuerst nach.
+
+Jede Markierung steht im Einsatzlog, z. B. «markiert 1.2 km im Suchgebiet als abgesucht». Die Einstellungen (Sichtweite, Zeit bis zum Verblassen) stehen in der Verwaltung unter [Abgesuchte Strecken](#verwaltung/abgesucht).
+
 ## Aufzeichnung {#aufzeichnung}
 
 Die Karte **Aufzeichnung** startet, pausiert, setzt fort und beendet die Aufzeichnung der Standorte für das [Replay](#auswertung/replay). Alle sehen im Menü, ob aufgezeichnet wird («● wird aufgezeichnet»). Ohne Aufzeichnung gibt es Log, aber kein Replay.

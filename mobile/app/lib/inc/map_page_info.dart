@@ -43,6 +43,52 @@ extension _IncInfo on _IncPageState {
 
   void _navAsk(double lat, double lon, String name, [List<String> lines = const []]) => _sheet(name, lines, lat: lat, lon: lon);
 
+  /// abgesuchte Strecken (Issue #243, swPop in web/einsatz/abgesucht.js): Antippen eines Abschnitts im Ufergebiet zeigt Stand und, für die Einsatzleitung, Knöpfe
+  void _sweptTap(LatLng p) {
+    if (s.area == null || !s.swOn || !s.vis('sw') || s.swSegs.isEmpty) return;
+    SwSeg? x;
+    var bd = bankM;
+    for (final q in s.swSegs) {
+      final d = sweptDist(q, p);
+      if (d <= bd) {
+        bd = d;
+        x = q;
+      }
+    }
+    if (x == null) return;
+    final seg = x, k = seg.k, g = s.swRuns[k], w = s.swWho(seg.uid);
+    String tm(num t) => s.now - t > 72000 ? fmtDT(t) : fmtHM(t);
+    final t = seg.at != null
+        ? 'Abgesucht ${tm(seg.at!)} (vor ${durS((s.now - seg.at!).toDouble())})${w.isNotEmpty ? ' · $w' : ''}${seg.man ? ' · von der Einsatzleitung markiert' : ''}'
+        : 'Nicht abgesucht${seg.rst != null ? ' (zurückgesetzt ${tm(seg.rst!)})' : ''}';
+    final run = g != null && g.keys.length > 1;
+    Future<void> mark(BuildContext c, int v, bool all) async {
+      final keys = all ? g!.keys : [k], len = all ? g!.len : seg.len;
+      Navigator.pop(c);
+      if (all &&
+          len >= 500 &&
+          !await confirmDlg(context,
+              '${swKm(len)} ${v == 1 ? 'als abgesucht markieren' : 'auf «nicht abgesucht» zurücksetzen'}?\n\n${v == 1 ? 'Die Strecke gilt ab jetzt als abgesucht.' : 'Frühere Standortmeldungen zählen für diese Strecke nicht mehr; neue Meldungen markieren sie wieder.'}')) {
+        return;
+      }
+      await s.sweptMark(keys, v, len);
+    }
+
+    _sheet('Abschnitt im Suchgebiet', [
+      t,
+      '${swKm(seg.len)}${run ? ' · zusammenhängend ${g.on ? 'abgesucht' : 'nicht abgesucht'}: ${swKm(g.len)}' : ''}',
+    ], actions: !s.canManage
+        ? null
+        : (c) => [
+              if (seg.at != null)
+                OutlinedButton(onPressed: () => mark(c, 0, false), child: const Text('Nicht abgesucht'))
+              else
+                FilledButton(onPressed: () => mark(c, 1, false), child: const Text('Abgesucht')),
+              if (!seg.man && seg.at != null) OutlinedButton(onPressed: () => mark(c, 1, false), child: const Text('Jetzt abgesucht')),
+              if (run) OutlinedButton(onPressed: () => mark(c, g.on ? 0 : 1, true), child: Text(g.on ? 'Ganze Strecke: nicht abgesucht' : 'Ganze Strecke: abgesucht')),
+            ]);
+  }
+
   // fester Standort (Issue #182): Eigenschaften, Quelle, Navigationspunkte (mehrere: Auswahl), Sperre für die Einsatzleitung
   void _placeSheet(J p) {
     final n = placeNav(p), ll = llOf(p)!;
