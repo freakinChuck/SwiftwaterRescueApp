@@ -42,6 +42,7 @@ Ein After Action Review (AAR) hält die Erkenntnisse aus einem beendeten Einsatz
 - **Speichern** lässt den Arbeitsplatz offen; ✨ schlägt mit dem AI-Assistenten Texte für leere Felder vor.
 - **Speichern und freigeben** (Recht «freigeben») schliesst das Review ab. Freigegebene Reviews sehen die Teilnehmenden unter «Meine Einsätze».
 - **Nicht relevant** markiert Einsätze ohne Review.
+- **+ Aus den Fotos des Einsatzes** (bei einem Feld mit Bildern, wenn es [Fotos](#einsatz/fotos) gibt): übernimmt die gewählten Fotos als Kopie ins Review, mit einer Legende aus Zeit, Bemerkung und Blickrichtung. Der Knopf erscheint nur mit dem Recht für das After Action Review.
 
 Word und PDF entstehen im Browser. Vor einer Anonymisierung sichert die App freigegebene Reviews als PDF.
 

@@ -24,7 +24,7 @@ Der Knopf **»** über den Kartenknöpfen klappt sie ein, damit am Handy mehr Ka
 Der Knopf oben rechts (Ebenen-Symbol) öffnet das Fenster **Ansicht**:
 
 - **Grundkarte**: Luftbilder und Karten, die deine Organisation eingeschaltet hat. Die Wahl gilt bis zum Ende des Einsatzes.
-- **Auf der Karte**: je ein Häkchen pro Kategorie, zum Beispiel Einsatzkräfte, Externe, Rettlinge, PLS, Suchgebiet, Markierungen, Bereiche, Linien, Helikopter, Messstationen, Unwetterwarnungen, Abgesuchte Strecken, Fahrzeuge, die Geodaten-Ebene und der **Richtungskegel (eigener Standort)**. «Alle einblenden» und «Alle ausblenden» schalten alle auf einmal.
+- **Auf der Karte**: je ein Häkchen pro Kategorie, zum Beispiel Einsatzkräfte, Externe, Rettlinge, PLS, Suchgebiet, Markierungen, Bereiche, Linien, Helikopter, Messstationen, Unwetterwarnungen, Abgesuchte Strecken, Fotos (siehe [Fotos](#einsatz/fotos)), Fahrzeuge, die Geodaten-Ebene und der **Richtungskegel (eigener Standort)**. «Alle einblenden» und «Alle ausblenden» schalten alle auf einmal.
   - Unter **Unwetterwarnungen** stehen die Gefahrentypen, die deine Organisation eingeschaltet hat, mit der Zahl aktueller Warnungen. Jeden Typ schaltest du einzeln ein oder aus, auch wenn gerade keine Warnung besteht; ein Häkchen blendet die Kategorie wieder ein. Die Wahl gilt nur für die Karte und nur auf diesem Gerät.
 - **Feste Standorte** mit ihren Kategorien und «Namen auf der Karte».
 

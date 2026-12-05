@@ -193,6 +193,7 @@ extension _IncBar on _IncPageState {
       if (s.vx.on) _fab('Funk', const Icon(Icons.mic), () => _togglePanel('vx'), count: s.vx.unheard(null), active: _panel == 'vx'),
       if ((i != null && s.feat('poi')) || s.places.isNotEmpty)
         _fab(i == null ? 'Feste Standorte' : 'Markierungen', const Icon(Icons.place), () => _togglePanel('pois'), active: _panel == 'pois'),
+      if (i != null && s.phOn) _fab('Fotos', const Icon(Icons.photo_camera), () => _togglePanel('photos'), count: s.phNew == 0 ? null : s.phNew, active: _panel == 'photos'), // Fotos (Issue #305)
       if (docBtn(s)) _fab('Dokumente', const Text('📚', style: TextStyle(fontSize: 16)), () => _togglePanel('docs'), count: docAcks(s).isEmpty ? null : docAcks(s).length, active: _panel == 'docs'), // Dokumente (Issue #229)
       if (s.hyBtn) _fab('Messstationen', const Text('💧', style: TextStyle(fontSize: 16)), () => _togglePanel('hyd'), active: _panel == 'hyd'),
       if (i != null && s.feat('rd')) _fab('Flussdistanz', const Icon(Icons.straighten), () => _togglePanel('rd'), active: _panel == 'rd'),
@@ -361,6 +362,7 @@ extension _IncBar on _IncPageState {
         'pois' => PoisPanel(s: s, map: this),
         'rd' => RdPanel(s: s, map: this, rd: rd),
         'docs' => docBtn(s) ? DocsPanel(s: s, map: this) : null,
+        'photos' => s.phOn ? PhotosPanel(s: s, map: this) : null, // Fotos (Issue #305)
         'hyd' => s.hyBtn ? HydPanel(s: s, map: this, openPrefs: _openPrefs) : null,
         'vx' => s.vx.on ? VoicePanel(s: s, map: this) : null,
         'cc' => ccLead(s) ? CcPanel(s: s, map: this) : null, // Einsatzkonzepte (Issue #260)

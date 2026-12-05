@@ -34,6 +34,7 @@ import 'heading.dart' show headingWatch;
 import 'pois.dart' show poiPts, placePts;
 import 'rd.dart' show durS;
 import 'swept.dart';
+import 'photos.dart' show IncPhotos;
 import 'util.dart';
 import 'voice.dart';
 
@@ -56,6 +57,7 @@ const viewCatsAll = [
   ('pt', 'Markierungen', 'poi'),
   ('ar', 'Bereiche', 'poi'),
   ('ln', 'Linien', 'poi'),
+  ('ph', 'Fotos', 'photos'), // Issue #305
   ('mm', 'Nachrichten-Markierungen', 'msg'),
   ('air', 'Helikopter', ''),
   ('veh', 'Fahrzeuge', 'veh'),
@@ -709,6 +711,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
       hyPoll();
       unawaited(meteoPoll());
       unawaited(sweptSync());
+      unawaited(phFlush()); // Fotos ohne Verbindung (Issue #305)
       unawaited(flMapSync());
       _poiHideLoad();
       _calcArea();

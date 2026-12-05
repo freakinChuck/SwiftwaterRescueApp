@@ -143,6 +143,8 @@ function aiAar(d,x,id,F){const m=aiMi('aar',x),ch=aiMi('chat',x)!=='off';if(m===
 // Bilder (Feldart img): werden sofort gespeichert (nicht erst mit «Speichern»), Inhalt einzeln über aar/img geladen und hier zwischengespeichert
 const aarIC={};
 const aarImgs=(x,my)=>Promise.all((x.imgs||[]).map(async m=>{m.src=await(aarIC[m.id]=aarIC[m.id]||api('aar/img&id='+m.id+(my?'&my=1':'')).then(r=>r.src).catch(e=>{delete aarIC[m.id];throw e}))}));
+// Fotos des Einsatzes (Issue #305), einmal je Einsatz geladen; ohne Recht bzw. Funktion leer
+const aarPhC={};const aarPh=id=>aarPhC[id]=aarPhC[id]||api('photos/list&id='+id).then(r=>r.list||[]).catch(()=>[]);
 // Foto verkleinern: höchstens 1600 px, JPEG (weisser Hintergrund für transparente PNG)
 const aarPhoto=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const w0=im.naturalWidth||1600,h0=im.naturalHeight||1200,k=Math.min(1,1600/Math.max(w0,h0)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w0*k));c.height=Math.max(1,Math.round(h0*k));
@@ -156,16 +158,19 @@ function aarImgEdit(d,x,id,fid,changed,ta){const el=$(`[data-aimg="${fid}"]`,d);
   if(ta){ta.addEventListener('focus',()=>ta.dataset.t='1',{once:true});
     ta.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(fs.length){e.preventDefault();add(fs)}})}
   const add=async fs=>{const b=$('[data-aia]',el);b.disabled=true;
-    try{for(const [n,f] of fs.entries()){b.textContent=`Lädt hoch … ${n+1}/${fs.length}`;const src=await aarPhoto(f),r=await api('aar/img/add',{id,field:fid,src});aarIC[r.id]=Promise.resolve(src);x.imgs.push({id:r.id,field:fid,caption:'',w:r.w,h:r.h,src});if(ta)aarIns(ta,`[Bild ${r.id}]`);changed()}}
+    try{for(const [n,f] of fs.entries()){b.textContent=`Lädt hoch … ${n+1}/${fs.length}`;const cap=f.cap||'',src=await aarPhoto(f.blob?await f.blob():f),r=await api('aar/img/add',{id,field:fid,src,caption:cap});aarIC[r.id]=Promise.resolve(src);x.imgs.push({id:r.id,field:fid,caption:cap,w:r.w,h:r.h,src});if(ta)aarIns(ta,`[Bild ${r.id}]`);changed()}}
     catch(e){fail(e)}draw()};
   const draw=()=>{const L=x.imgs.filter(m=>m.field===fid);el.classList.toggle('on',L.length>0);
     el.innerHTML=L.map(m=>`<div class="aarit"><img src="${m.src}" alt=""><div class="aarim">${ta?`<small>[Bild ${m.id}]</small>`:''}<input data-aic="${m.id}" value="${esc(m.caption||'')}" placeholder="Beschriftung (optional)" maxlength="300"></div>${ta?`<button class="sec" data-ain="${m.id}" title="Marke an der Cursorstelle einfügen">Einfügen</button>`:''}<button class="sec" data-aix="${m.id}">Entfernen</button></div>`).join('')
-      +`<div class="row"><button class="${ta?'sec':''}" data-aia ${ta?'title="Bild an der Cursorstelle einfügen (auch aus der Zwischenablage)"':''}>${ta?'+ Bild einfügen':'+ Bilder hinzufügen'}</button><input type="file" accept="image/*" multiple hidden></div>${ta?(L.length?'<small>Im Dokument steht das Bild dort, wo im Text seine Marke steht (verschieben durch Ausschneiden und Einfügen). Ohne Marke kommt es ans Ende des Textes. Bilder werden sofort gespeichert.</small>':''):'<small>Bilder werden sofort gespeichert und auf höchstens 1600 Pixel verkleinert.</small>'}`;
+      +`<div class="row"><button class="${ta?'sec':''}" data-aia ${ta?'title="Bild an der Cursorstelle einfügen (auch aus der Zwischenablage)"':''}>${ta?'+ Bild einfügen':'+ Bilder hinzufügen'}</button><input type="file" accept="image/*" multiple hidden><button class="sec" data-aip hidden title="Fotos, die Einsatzkräfte im Einsatz aufgenommen haben">+ Aus den Fotos des Einsatzes</button></div>${ta?(L.length?'<small>Im Dokument steht das Bild dort, wo im Text seine Marke steht (verschieben durch Ausschneiden und Einfügen). Ohne Marke kommt es ans Ende des Textes. Bilder werden sofort gespeichert.</small>':''):'<small>Bilder werden sofort gespeichert und auf höchstens 1600 Pixel verkleinert.</small>'}`;
     el.querySelectorAll('[data-ain]').forEach(b=>b.onclick=()=>aarIns(ta,`[Bild ${b.dataset.ain}]`));
     el.querySelectorAll('[data-aic]').forEach(c=>c.onchange=()=>{const m=x.imgs.find(m=>m.id==c.dataset.aic);api('aar/img/save',{img:m.id,caption:c.value}).then(()=>{m.caption=c.value;changed()}).catch(fail)});
     el.querySelectorAll('[data-aix]').forEach(b=>b.onclick=async()=>{if(!await ask('Bild entfernen?'))return;api('aar/img/remove',{img:+b.dataset.aix}).then(()=>{x.imgs=x.imgs.filter(m=>m.id!=b.dataset.aix);d.querySelectorAll('textarea[data-af]').forEach(t=>t.value=t.value.split(`[Bild ${b.dataset.aix}]`).join(''));changed();draw()}).catch(fail)});
     const fi=$('input[type=file]',el);$('[data-aia]',el).onclick=()=>fi.click();
-    fi.onchange=()=>{const fs=[...fi.files];if(fs.length)add(fs)}};
+    fi.onchange=()=>{const fs=[...fi.files];if(fs.length)add(fs)};
+    // Fotos aus dem Einsatz (Issue #305): Auswahl, übernommen als Kopie (Beschriftung aus Zeit, Bemerkung und Blickrichtung)
+    const pb=$('[data-aip]',el);aarPh(id).then(l=>{if(!l.length||!pb.isConnected)return;pb.hidden=false;pb.onclick=async()=>{const sel=await phPick(l,'','Fotos aus dem Einsatz','Übernehmen');
+      if(sel&&sel.length)add(sel.map(p=>({blob:()=>phBlob(p.id,0),cap:[fmtDT(p.at),p.note||'',p.dir!=null?'Blickrichtung '+phDirTxt(p.dir):''].filter(Boolean).join(' · ').slice(0,300)})))}})};
   draw()}
 // zusätzlicher Knopf in der Knopfzeile eines Dialogs; fn liefert false = Dialog bleibt offen
 function aarBtn(d,t,cls,fn){const row=d.querySelector('[data-ok]').parentNode,b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;

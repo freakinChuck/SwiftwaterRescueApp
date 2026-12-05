@@ -23,7 +23,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
   try{Object.defineProperty(window,'localStorage',{configurable:true,get:()=>store})}catch(e){console.warn('Demo: localStorage nicht umgeleitet',e)}
   const now=()=>Math.floor(Date.now()/1000);
   // ---------- feste Daten ----------
-  let FEAT={area:1,res:1,msg:1,poi:1,ext:1,rd:1,pub:0,rec:1,nav:1,place:1,hydro:1,pinfo:1,geo:0,veh:1,vehp:1,call:0,wtime:0,sos:1,cc:1,sitrep:1,check:0,meteo:0,dman:0,swept:1}; // Totmann (#242) nicht simuliert; öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern, Wasserzeit (#241) nicht simuliert
+  let FEAT={area:1,res:1,msg:1,poi:1,ext:1,rd:1,pub:0,rec:1,nav:1,place:1,hydro:1,pinfo:1,geo:0,veh:1,vehp:1,call:0,wtime:0,sos:1,cc:1,sitrep:1,check:0,meteo:0,dman:0,swept:1,photos:1}; // Totmann (#242) nicht simuliert; öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern, Wasserzeit (#241) nicht simuliert
   let KINDS=[{id:1,name:'Einsatz',color:'#ff4d2e',alarm:'high',alarm_name:'Hoch',mode_up:0,msg_lvl:'normal',end_lvl:'normal',rec:0,air:1,grp_off:[],grp_def:[],persons:0,open_all:0,plans:0,snd:'horn2',can:1,no_grp:0,features:FEAT},
                {id:2,name:'Übung',color:'#1d7fd1',alarm:'normal',alarm_name:'Normal',mode_up:1,msg_lvl:'normal',end_lvl:'normal',rec:1,air:1,grp_off:[],grp_def:[],persons:0,open_all:0,plans:0,snd:'horn2',can:1,no_grp:0,features:FEAT}];
   let ROLES=[{id:1,name:'Einsatzleitung',color:'#d62828',is_lead:1,is_post:0,can_message:1},{id:2,name:'Rettungsboot',color:'#1d7fd1',is_lead:0,is_post:0,can_message:1},
@@ -285,6 +285,10 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
   // abgesuchte Strecken (Issue #243): Standortraster wie swLoc im Server (4 Dezimalstellen), aus den Positionen aller Teilnehmenden bei jedem Abruf
   const swI=i=>i.sw||(i.sw={p:{},s:{}}),swRec=(i,t)=>{const w=swI(i);i.parts.forEach(p=>{if(p.lat==null||p.left_at!=null||p.loc_at==null||t-p.loc_at>60)return;const a=Math.round(p.lat*1e4)/1e4,b=Math.round(p.lon*1e4)/1e4;w.p[a.toFixed(4)+','+b.toFixed(4)]=[a,b,p.loc_at,p.user_id]})},
     swOut=(i,K)=>{if(!featOf(K).swept||!featOf(K).area)return null;const w=swI(i),ps=Object.values(w.p),ss=Object.values(w.s);return{v:(ps.length+ss.length)+':'+Math.max(0,...ps.map(x=>x[2]),...ss.map(x=>x[0])),m:30,h:2}};
+  // Fotos (Issue #305): Angaben im Zustand, Bilddaten nur im Speicher (sessionStorage wäre nach wenigen Fotos voll); nach dem Neuladen fehlen sie
+  const PHM=new Map(),phOut=(i,K)=>{if(!featOf(K).photos)return null;const L=(i.photos||[]).filter(p=>PHM.has(p.id));
+    return{list:L.map(p=>({...p,name:uname(p.uid)})).sort((a,b)=>b.at-a.at||b.id-a.id),px:1600,q:75,mb:50,used:L.reduce((n,p)=>n+PHM.get(p.id).bytes,0)}};
+  const phDemo=b=>{const ok=v=>typeof v==='string'&&/^[A-Za-z0-9+/]+={0,2}$/.test(v)&&v.length>100;if(!ok(b.data))fail('Das Foto fehlt oder ist leer');return'data:image/jpeg;base64,'+b.data};
   function state(qs){const t=now();simRun(t);const i=I(),me=S.me;if(i)swRec(i,t);
     if(!i)return{incident:null,fb_open:0,chk_open:0,air_home:0,my_abs:absNow(),blocked:0,last_ended:S.last,places:PLACES,place_cats:PLACE_CATS,kinds:KINDS,features:featAll(),ex_plans:[],ex_sched:[],veh:KINDS.some(k=>featOf(k).veh)?vehOut(null):null,...mapsOut(),...placeOut()};
     const K=kindOf(i),since=+qs.get('since')||0,mgr=canManage(),act=active(),res=i.res.filter(r=>!r.removed).map(r=>({...r,loc_name:r.loc_by?uname(r.loc_by):null,rescued_name:r.rescued_by?uname(r.rescued_by):null}));
@@ -303,7 +307,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
       me:part()?{...part()}:null,is_lead:isLead(),can_manage:mgr,ai:null,can_flow:act||mgr,flow_area:faOut(i),can_message:act||mgr,can_read_messages:canRead,critical:lvl==='crit',level:lvl,msg_level:K.msg_lvl,end_level:K.end_lvl,
       alarm:i.created_by!==ME_ID,absent:0,my_abs:absNow(),features:featOf(K),air:i.air?1:0,air_inc:i.air?1:0,ex_lead:false,ex_title:null,ex_injects:[],log:act||mgr?logRows(i):null,hydro:hydroInc(i),hydro_rise:hydroRise(i),veh:featOf(K).veh?vehOut(i):null,
       sos:featOf(K).sos?i.sos.filter(x=>x.ended_at==null).map(x=>({...x,name:uname(x.user_id),ack_name:x.ack_by?uname(x.ack_by):null,mine:x.user_id===ME_ID?1:0,to_me:x.user_id!==ME_ID&&act?1:0})):[],
-      sos_cfg:featOf(K).sos?{hold:2,countdown:5,conf:1,radius_km:2,to:'near'}:null,swept:swOut(i,K),...mapsOut(),now:t}}
+      sos_cfg:featOf(K).sos?{hold:2,countdown:5,conf:1,radius_km:2,to:'near'}:null,swept:swOut(i,K),photos:phOut(i,K),...mapsOut(),now:t}}
   // Overpass: wie der Server ohne Antwort (502 mit fertiger Abfrage), das Gerät fragt dann direkt (overpassNet in common.js); Ergebnisse bleiben bis zum Neuladen im Speicher
   const OPC=new Map(),opKey=b=>JSON.stringify(b.around||b.bbox||null);
   async function realOverpass(b){if(!REAL_TOK||REAL_TOK==='demo')return null;
@@ -335,6 +339,19 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
       return{pts:Object.values(w.p).filter(x=>x[2]>=s),segs:Object.entries(w.s).filter(([,x])=>x[0]>=s).map(([k,x])=>[k,...x]),now:now()}},
     'incident/swept/mark':b=>{needInc();if(!canManage())fail('Nur die Einsatzleitung kann Abschnitte markieren');const i=I(),w=swI(i),v=b.v?1:0,keys=(b.keys||[]).filter(k=>/^-?\d+:\d+$/.test(k));if(!keys.length)fail('Keine Abschnitte gewählt');
       keys.forEach(k=>{w.s[k]=[now(),v,ME_ID]});const l=+b.len||0;logev(ME_ID,'swept',(v?'markiert ':'setzt ')+(l?(l>=1000?(l/1000).toFixed(1)+' km':Math.round(l/10)*10+' m')+' ':'')+'im Suchgebiet '+(v?'als abgesucht':'auf «nicht abgesucht» zurück'));save();return{ok:true}},
+    'incident/photo':b=>{needInc();const i=I();if(!featOf(kindOf(i)).photos)fail('Die Funktion «Fotos» ist für diesen Einsatztyp ausgeschaltet');if(b.inc&&+b.inc!==i.id)fail('Der Einsatz dieses Fotos ist beendet');
+      if(!active()&&!canManage())fail('Nur Teilnehmende können Fotos senden');const src=phDemo(b),th=b.thumb?phDemo({data:b.thumb}):src,id=(S.seq.ph=(S.seq.ph||0)+1),t=now(),n=v=>v!=null&&isFinite(+v)?+v:null;
+      const im=new Image();im.src=src;const ll=n(b.lat)!=null&&n(b.lon)!=null;
+      PHM.set(id,{src,th,bytes:Math.round((b.data.length+(b.thumb||b.data).length)*.75)});const note=String(b.note||'').trim().slice(0,500)||null;
+      (i.photos=i.photos||[]).push({id,uid:ME_ID,at:+b.at&&+b.at<=t+60&&+b.at>=t-86400?+b.at:t,lat:ll?n(b.lat):null,lon:ll?n(b.lon):null,acc:ll?n(b.acc):null,dir:n(b.dir),note,w:0,h:0});
+      im.onload=()=>{const p=i.photos.find(x=>x.id===id);if(p){p.w=im.naturalWidth;p.h=im.naturalHeight;save()}};
+      logev(ME_ID,'photo','sendet ein Foto'+(note?' «'+note+'»':'')+(ll?'':' (ohne Standort)'));save();return{ok:true,id}},
+    'incident/photo/save':b=>{needInc();const p=(I().photos||[]).find(x=>x.id===+b.id)||fail('Foto nicht gefunden');if(p.uid!==ME_ID&&!canManage())fail('Nur wer das Foto aufgenommen hat oder die Einsatzleitung kann es ändern');
+      p.note=String(b.note||'').trim().slice(0,500)||null;save();return{ok:true}},
+    'incident/photo/remove':b=>{needInc();const i=I(),p=(i.photos||[]).find(x=>x.id===+b.id)||fail('Foto nicht gefunden');if(p.uid!==ME_ID&&!canManage())fail('Nur wer das Foto aufgenommen hat oder die Einsatzleitung kann es löschen');
+      i.photos=i.photos.filter(x=>x!==p);PHM.delete(p.id);logev(ME_ID,'photo','löscht ein Foto'+(p.note?' «'+p.note+'»':''));save();return{ok:true}},
+    'photo/get':(b,q)=>{const m=PHM.get(+q.get('id'))||fail('Das Foto ist im Demo-Modus nach dem Neuladen nicht mehr verfügbar');return{src:q.get('t')?m.th:m.src}},
+    'photos/list':()=>{const i=I();return{list:i?(phOut(i,kindOf(i))||{list:[]}).list:[]}},
     'incident/location':b=>{needInc();const p=part();if(!p||p.left_at!=null||p.mode==='declined'||!mode(p.mode).share_location)return{ok:true};p.lat=+b.lat;p.lon=+b.lon;p.loc_at=now();return{ok:true}},
     'incident/event':b=>{needInc();if(b.kind==='area'&&!I().log.some(l=>l.uid===ME_ID&&l.kind==='area'))logev(ME_ID,'area','hat das Suchgebiet erreicht');return{ok:true}},
     // Geschwindigkeit je Abschnitt (flowAreaRoute im Server): im Demo keine Abschnitte, also nur Zuschlag und Punktmessung (= Grundgeschwindigkeit)

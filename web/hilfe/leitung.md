@@ -108,6 +108,7 @@ Optionen:
 
 - **Namen anonym**: statt Namen die Spezialrolle bzw. Einrückoption, Rettlinge als «Rettling N».
 - **Karte: nur die aktuelle Ansicht**: die Karte zeigt den Ausschnitt, den du gerade siehst. Sonst zeigt sie das ganze Einsatzgebiet.
+- **Fotos anhängen** (nur wenn es [Fotos](#einsatz/fotos) gibt): beim Erstellen wählst du die Fotos aus. Das PDF enthält dann den Abschnitt «Fotos (n)» mit den Bildern und je einer Legende aus Zeit, Person (nicht bei «Namen anonym»), Standort, Blickrichtung und Bemerkung.
 
 Ist die [öffentliche Ansicht](#oeffentlich) eingeschaltet, steht ihr Link als «Live-Ansicht» im PDF. Das Erstellen steht im Log. In der App öffnet der Knopf eine Seite im Browser der App; dort wird das PDF erstellt und geteilt. Die Funktion lässt sich je Einsatztyp ausschalten.
 

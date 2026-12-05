@@ -158,23 +158,30 @@ async function lbPdf(D,o){await lbLoad(LB_LIB.pdf);await lbLoad(LB_LIB.at);const
     table([T('Bezeichnung'),T('Art'),T('Lage')],D.pois.slice(0,40).map(p=>{const q=lbPts(p.pts),m=q.reduce((a,b)=>[a[0]+b[0]/q.length,a[1]+b[1]/q.length],[0,0]);return[N.txt(p.name),T(K[p.kind]||p.kind)+(p.sym_name?' · '+T(p.sym_name):''),q.length?`${p.kind==='point'?'':T('Mitte')+' '}${fmtC(m[0],m[1],'lv95')}`:'–']}),[.45,.25,.3])}
   // Log: die letzten 20, älteste zuerst
   if(D.log&&D.log.length){const l=D.log.slice(0,20).reverse();head(T(`Einsatzlog (letzte ${l.length} Einträge)`));table([T('Zeit'),T('Person'),T('Eintrag')],l.map(x=>[lbTm(x.ts),N.logNm(x),N.txt(T(x.text))]),[.1,.25,.65])}
+  // Fotos (Issue #305): ausgewählte Fotos, je mit Zeit, Person (nicht anonym), Standort, Blickrichtung und Bemerkung
+  if(o.photos&&o.photos.length){head(T(`Fotos (${o.photos.length})`));o.photos.forEach(f=>{const p=f.p,r=Math.min(W/p.w,120/p.h),w=p.w*r,h=p.h*r;brk(h+12);doc.addImage(f.src,'JPEG',M+(W-w)/2,y,w,h);y+=h+1.5;
+    txt([lbTm(p.at),anon?'':p.name||'',p.lat!=null?fmtC(p.lat,p.lon,'lv95'):T('ohne Standort'),p.dir!=null?T('Blickrichtung')+' '+phDirTxt(p.dir):''].filter(Boolean).join(' · ')+(p.note?'\n'+N.txt(p.note):''),8.5,'normal',[60,60,60],4,3)})}
   y+=3;txt(T(`Fester Stand vom ${lbDt(D.now)}, erstellt mit Swiftwater Rescue.`)+(anon?' '+T('Namen anonymisiert.'):''),8,'italic',[110,110,110],3.8,0);
   const n=doc.getNumberOfPages(),ft=X(T(`Lagebild ${i.message||''} · Stand ${lbDt(D.now)}`));
   for(let k=1;k<=n;k++){doc.setPage(k);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(127,127,127);doc.text(X(`${ft} · ${T(`Seite ${k} von ${n}`)}`),105,PH-8,{align:'center'})}
   return doc.output('blob')}
 /* ---------- Einsatz-App (index.html): Karte im Register «Leitung» (can_manage, Funktion sitrep) ---------- */
 // Wahl «anonym» und «nur aktuelle Ansicht» gelten bis zum Neuladen (das Menü wird bei jedem Polling neu gezeichnet)
-let lbAnonOn=false,lbViewOn=false,lbBusy=false;
+let lbAnonOn=false,lbViewOn=false,lbBusy=false,lbPhOn=false;
 function lbCard(){return mcard('Lagebild (PDF)',`<div class="mut">Fester Stand für die Übergabe an Polizei, Feuerwehr oder Einsatzzentrale: Karte mit Legende, PLS in LV95 und WGS84, Fliessgeschwindigkeit und Driftdistanz, Rettlinge, Einsatzkräfte je Spezialrolle, Aufträge und die letzten 20 Log-Einträge.</div>
   <label class="row" style="align-items:center"><input type="checkbox" id="lbAnon" style="flex:0 0 auto" ${lbAnonOn?'checked':''}> <span>Namen anonym (nur Spezialrolle bzw. Einrückoption)</span></label>
   <label class="row" style="align-items:center"><input type="checkbox" id="lbView" style="flex:0 0 auto" ${lbViewOn?'checked':''}> <span>Karte: nur die aktuelle Ansicht (sonst das ganze Einsatzgebiet)</span></label>
+  ${typeof phList==='function'&&phList().length?`<label class="row" style="align-items:center"><input type="checkbox" id="lbPh" style="flex:0 0 auto" ${lbPhOn?'checked':''}> <span>Fotos anhängen (Auswahl beim Erstellen)</span></label>`:''}
   <div class="mbtns"><button id="bLb" ${lbBusy?'disabled':''}>${lbBusy?'Wird erstellt …':'Lagebild (PDF)'}</button></div>${feat('pub')?'<div class="mut">Live statt fester Stand: Link der öffentlichen Ansicht (eigene Karte im Register). Ist sie eingeschaltet, steht der Link auch im PDF.</div>':''}`)}
-function lbBind(){const a=$('#lbAnon'),v=$('#lbView'),b=$('#bLb');if(a)a.onchange=()=>{lbAnonOn=a.checked;a.blur()};if(v)v.onchange=()=>{lbViewOn=v.checked;v.blur()};if(b)b.onclick=lbGo}
-async function lbGo(){if(lbBusy||!st||!st.incident)return;lbBusy=true;draw();
+function lbBind(){const a=$('#lbAnon'),v=$('#lbView'),b=$('#bLb'),ph=$('#lbPh');if(ph)ph.onchange=()=>{lbPhOn=ph.checked;ph.blur()};if(a)a.onchange=()=>{lbAnonOn=a.checked;a.blur()};if(v)v.onchange=()=>{lbViewOn=v.checked;v.blur()};if(b)b.onclick=lbGo}
+async function lbGo(){if(lbBusy||!st||!st.incident)return;let ph=[];
+  if(lbPhOn&&typeof phList==='function'&&phList().length){const sel=await phPick(phList(),'','Fotos für das Lagebild','Übernehmen');if(!sel)return;ph=sel} // Fotos (Issue #305)
+  lbBusy=true;draw();
   try{const b=lbViewOn&&map?map.getBounds():null,cg=window.ccAreaGeo||{};
     const A={polys:areaShape?areaShape.polys:[],circles:areaShape?areaShape.circles:[],lines:areaShape?cg.lines||[]:[],info:areaLines||[]};
     const D=lbData(st,roles,modes,A,MAP_PROVIDERS[baseKey],b&&[[b.getSouth(),b.getWest()],[b.getNorth(),b.getEast()]],[...nets.values()].flatMap(n=>n.ways||[]).map(w=>w.geometry),me.name,DEMO?null:me.org_info);
-    await lbMake(D,{anon:lbAnonOn})}catch(e){fail(e)}finally{lbBusy=false;draw()}}
+    const photos=[];for(const p of ph)photos.push({p,src:await phDataUrl(await phBlob(p.id,0))});
+    await lbMake(D,{anon:lbAnonOn,photos})}catch(e){fail(e)}finally{lbBusy=false;draw()}}
 // Erstellen, speichern (bzw. in der App teilen) und im Einsatzlog festhalten
 async function lbMake(D,o){const logo=await lbLogo(D.org),blob=await lbPdf(D,{...o,logo}),name=lbName(D);saveBlob(blob,name);
   api('incident/sitrep',{anon:o.anon?1:0}).catch(()=>{});toast(name+(NATIVE||window.flutter_inappwebview?' erstellt.':' heruntergeladen.'),'ok')}

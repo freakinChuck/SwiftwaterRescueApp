@@ -44,7 +44,7 @@ const fail=e=>toast(e instanceof TypeError?'Keine Verbindung zum Server. Bitte s
 // public/state und incident/replay (maps, map_def) und setzen sie mit mapsSet. MAP_PROVIDERS unten ist nur der Rückfall, bis die Liste da ist (älterer Server, erster Start offline).
 let DEFAULT_BASE='swisstopo_sat'; // Standard-Hintergrund; der Benutzer kann über das Ebenen-Symbol (oben rechts) umschalten, die Wahl wird gemerkt.
 // Fenster «Ansicht» (Issue #34, öffentliche Ansicht #48): Kategorien auf der Karte [Schlüssel, Bezeichnung, Funktion (feat)]. Neue Kartenelemente hier aufnehmen.
-const VIEW=[['app','Einsatzkräfte mit App'],['cone','Richtungskegel (eigener Standort)'],['ext','Externe Einsatzkräfte','ext'],['res','Rettlinge','res'],['pls','PLS'],['place','Feste Standorte','place'],['area','Suchgebiet','area'],['sw','Abgesuchte Strecken','swept'],['pt','Markierungen','poi'],['ar','Bereiche','poi'],['ln','Linien','poi'],['mm','Nachrichten-Markierungen','msg'],['air','Helikopter'],['hydro','Messstationen (Pegel & Abfluss)','hydro'],['flow','Fliessgeschwindigkeit je Abschnitt','hydro'],['meteo','Unwetterwarnungen (MeteoSchweiz)','meteo'],['geo','Geodaten (OpenStreetMap)','geo'],['veh','Fahrzeuge','veh']];
+const VIEW=[['app','Einsatzkräfte mit App'],['cone','Richtungskegel (eigener Standort)'],['ext','Externe Einsatzkräfte','ext'],['res','Rettlinge','res'],['pls','PLS'],['place','Feste Standorte','place'],['area','Suchgebiet','area'],['sw','Abgesuchte Strecken','swept'],['pt','Markierungen','poi'],['ar','Bereiche','poi'],['ln','Linien','poi'],['ph','Fotos','photos'],['mm','Nachrichten-Markierungen','msg'],['air','Helikopter'],['hydro','Messstationen (Pegel & Abfluss)','hydro'],['flow','Fliessgeschwindigkeit je Abschnitt','hydro'],['meteo','Unwetterwarnungen (MeteoSchweiz)','meteo'],['geo','Geodaten (OpenStreetMap)','geo'],['veh','Fahrzeuge','veh']];
 const VIEW_OFF=['geo']; // Issue #182: auf jedem Gerät zuerst ausgeblendet (die Ebene schaltet man bewusst zu) // Helikopter: keine Funktion, sondern Hauptschalter und Schalter je Einsatz (st.air / ps.air)
 const VIEW_ICON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 13l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 // Inhalt des Fensters: Grundkarte (Radio vbase) und, wenn cats (Liste aus VIEW), Häkchen je Kategorie (data-vk) mit «Alle einblenden/ausblenden» (data-va)
@@ -357,6 +357,19 @@ function sweptRuns(segs){const by=new Map(segs.map(s=>[s.k,s])),par=new Map(segs
 // Kurzfassung für den Hinweis zum Suchgebiet: Anteil abgesucht (nach Länge) und grösste Lücke
 function sweptSum(segs){let tot=0,on=0;segs.forEach(s=>{tot+=s.len;if(s.at)on+=s.len});if(!tot)return null;let gap=null;
   new Set(sweptRuns(segs).values()).forEach(x=>{if(!x.on&&(!gap||x.len>gap.len))gap=x});return{pct:Math.round(on/tot*100),on,tot,gap}}
+/* ---------- Fotos mit Standort (Issue #305) ---------- */
+// Bild über photo/get mit Token (t = Vorschaubild, q = Zusatz wie &my=1); im Demo-Modus als Data-URL aus demo.js
+async function phBlob(id,t,q=''){if(typeof DEMO!=='undefined'&&DEMO){const r=await api(`photo/get&id=${id}${t?'&t=1':''}`);return(await fetch(r.src)).blob()}
+  const r=await fetch(`${API}?r=photo/get&id=${id}${t?'&t=1':''}${q}`,{headers:{'X-Token':token||''}});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'HTTP '+r.status)}return r.blob()}
+const phDataUrl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(new Error('Das Foto konnte nicht gelesen werden'));r.readAsDataURL(b)});
+// Blickrichtung in Grad mit Himmelsrichtung (Norden 0)
+const phDirTxt=d=>(Math.round(d)%360)+'° '+['N','NO','O','SO','S','SW','W','NW'][Math.round(d/45)%8];
+// Auswahl mit Vorschaubildern (Lagebild, After Action Review): list = Fotos wie photos/list; liefert die gewählten bzw. null (abgebrochen)
+function phPick(list,q,title,ok){return new Promise(res=>{const urls=[],free=()=>urls.forEach(u=>URL.revokeObjectURL(u));
+  const d=dlg(title,`<div class="mut">Diese Fotos übernehmen (neueste zuerst):</div><div class="phpick">${list.map(p=>`<label><input type="checkbox" value="${+p.id}" checked><img data-ppk="${+p.id}" alt=""><small>${esc(fmtDT(p.at))}${p.note?` · <span translate="no">${esc(p.note)}</span>`:''}</small></label>`).join('')}</div>
+    <div class="row"><button type="button" data-ppa="1">Alle</button><button type="button" data-ppa="0">Keine</button></div>`,async x=>{free();res(list.filter(p=>x.querySelector(`input[value="${+p.id}"]`).checked))},ok,'Abbrechen',()=>{free();res(null)});
+  d.querySelectorAll('[data-ppa]').forEach(b=>b.onclick=()=>d.querySelectorAll('.phpick input').forEach(i=>i.checked=b.dataset.ppa==='1'));
+  d.querySelectorAll('img[data-ppk]').forEach(im=>phBlob(+im.dataset.ppk,1,q).then(b=>{const u=URL.createObjectURL(b);urls.push(u);im.src=u}).catch(()=>{im.alt='⚠'}))})}
 /* ---------- Geschwindigkeiten (Issue #259) ---------- */
 // Einheit der Anzeige: Standard in der Verwaltung (settings speed_unit, me.speed_default), pro Person übersteuerbar (users.speed_unit); Schlüssel wie SPEEDS im Server.
 // Gespeichert wird immer in m/s (flow_ms), Vergleichsgeschwindigkeiten und Helikopter in km/h; umgerechnet wird nur für die Anzeige und die Eingabe.

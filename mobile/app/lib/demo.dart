@@ -71,6 +71,7 @@ const _feat = {
   'sitrep': 0, // Lagebild (Issue #249): nativ über die Web-Fassung, im Demo nicht verfügbar
   'meteo': 0, // Unwetterwarnungen (Issue #247) brauchen den Server (Quelle MeteoAlarm)
   'swept': 1, // abgesuchte Strecken (Issue #243)
+  'photos': 1, // Fotos (Issue #305), Bilder nur im Speicher
 }; // öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern
 _J _kind(int id, String name, String color, String alarm, String an, int modeUp, int rec) => {
   'id': id,
@@ -322,6 +323,8 @@ class _Inc {
   List<int> ccFit = [];
   // abgesuchte Strecken (Issue #243, wie swRec in web/demo.js): Standortraster «lat,lon» → [lat, lon, at, uid], Markierungen Schlüssel → [at, v, uid]
   final swP = <String, List<num>>{}, swS = <String, List<num>>{};
+  // Fotos (Issue #305, wie web/demo.js): Angaben je Foto, Bilddaten in Demo._phM (Base64)
+  final photos = <_J>[];
 }
 
 class _Step {
@@ -351,6 +354,8 @@ class Demo {
   bool sim = true; // andere Einsatzkräfte simulieren
   bool lead = true; // Recht inc_lead: nach dem Annehmen alle Rechte der Einsatzleitung
   bool welcomed = false; // Erklärung beim ersten Öffnen gezeigt
+  int _seqPh = 1;
+  final _phM = <int, String>{};
   int _seqInc = 900000, _seqLog = 1, _seqMsg = 1, _seqPoi = 1, _seqRes = 1, _seqExt = 1, _seqAbs = 1, _seqSos = 1;
   _Inc? _inc;
   _J? _last;
@@ -513,6 +518,14 @@ class Demo {
     return {'v': '${ts.length}:${ts.isEmpty ? 0 : ts.reduce(math.max)}', 'm': 30, 'h': 2};
   }
 
+  // Fotos (Issue #305): Liste neueste zuerst wie phRows im Server
+  _J? _phOut(_Inc i) {
+    if (_featOf(_kindOf(i))['photos'] != 1) return null;
+    final l = i.photos.where((p) => _phM.containsKey(p['id'])).map((p) => {...p, 'name': _uname(p['uid'] as int?)}).toList()
+      ..sort((a, b) => (b['at'] as num).compareTo(a['at'] as num) != 0 ? (b['at'] as num).compareTo(a['at'] as num) : (b['id'] as int).compareTo(a['id'] as int));
+    return {'list': l, 'px': 1600, 'q': 75, 'mb': 50, 'used': l.fold<int>(0, (n, p) => n + (_phM[p['id']]!.length * 3 ~/ 4))};
+  }
+
   void _logev(int? uid, String kind, String text, [int? ts]) => _inc?.log.add({'id': _seqLog++, 'ts': ts ?? _now(), 'kind': kind, 'text': text, 'uid': uid});
   _J? _part([int id = _meId]) => _inc?.parts.where((p) => p['user_id'] == id).firstOrNull;
   bool _active([int id = _meId]) {
@@ -543,6 +556,7 @@ class Demo {
   _J _kindOf(_Inc i) => _ks.firstWhere((k) => k['id'] == i.kindId, orElse: () => _ks.first);
   double _d(dynamic v) => v is num ? v.toDouble() : (double.tryParse('$v') ?? double.nan);
   bool _fin(dynamic v) => v != null && _d(v).isFinite;
+  String _s(dynamic v) => v == null ? '' : '$v';
   List<_P> _ptsIn(dynamic v) => (v is List ? v : const []).map<_P>((q) {
     if (q is! List || q.length != 2 || !_fin(q[0]) || !_fin(q[1])) _fail('Ungültige Koordinaten');
     return [double.parse(_d(q[0]).toStringAsFixed(7)), double.parse(_d(q[1]).toStringAsFixed(7))];
@@ -1548,6 +1562,7 @@ class Demo {
           : [],
       'sos_cfg': _featOf(_kindOf(i))['sos'] == 1 ? {'hold': 2, 'countdown': 5, 'conf': 1, 'radius_km': 2, 'to': 'near'} : null,
       'swept': _swOut(i),
+      'photos': _phOut(i),
       'now': t,
     };
   }
@@ -1717,6 +1732,48 @@ class Demo {
         p['lon'] = _d(b['lon']);
         p['loc_at'] = t;
         return {'ok': true};
+      case 'incident/photo': // Fotos (Issue #305)
+        final i = _needInc();
+        if (_featOf(_kindOf(i))['photos'] != 1) _fail('Die Funktion «Fotos» ist für diesen Einsatztyp ausgeschaltet', 403);
+        if (b['inc'] != null && _d(b['inc']) != i.id) _fail('Der Einsatz dieses Fotos ist beendet', 410);
+        if (!_active() && !_canManage()) _fail('Nur Teilnehmende können Fotos senden', 403);
+        final data = _s(b['data']);
+        if (data.length < 100) _fail('Das Foto fehlt oder ist leer');
+        final id = _seqPh++, ll = _fin(b['lat']) && _fin(b['lon']), note = _s(b['note']).trim();
+        _phM[id] = data;
+        i.photos.add({
+          'id': id,
+          'uid': _meId,
+          'at': _fin(b['at']) && _d(b['at']) <= t + 60 && _d(b['at']) >= t - 86400 ? _d(b['at']).round() : t,
+          'lat': ll ? _d(b['lat']) : null,
+          'lon': ll ? _d(b['lon']) : null,
+          'acc': ll && _fin(b['acc']) ? _d(b['acc']) : null,
+          'dir': _fin(b['dir']) ? _d(b['dir']) % 360 : null,
+          'note': note.isEmpty ? null : (note.length > 500 ? note.substring(0, 500) : note),
+          'w': 0,
+          'h': 0,
+        });
+        _logev(_meId, 'photo', 'sendet ein Foto${note.isEmpty ? '' : ' «$note»'}${ll ? '' : ' (ohne Standort)'}');
+        return {'ok': true, 'id': id};
+      case 'incident/photo/save':
+      case 'incident/photo/remove':
+        final i = _needInc(), p = i.photos.where((x) => x['id'] == _d(b['id'])).firstOrNull ?? _fail('Foto nicht gefunden', 404);
+        if (p['uid'] != _meId && !_canManage()) _fail(r.endsWith('save') ? 'Nur wer das Foto aufgenommen hat oder die Einsatzleitung kann es ändern' : 'Nur wer das Foto aufgenommen hat oder die Einsatzleitung kann es löschen', 403);
+        if (r.endsWith('save')) {
+          final n = _s(b['note']).trim();
+          p['note'] = n.isEmpty ? null : n;
+        } else {
+          i.photos.remove(p);
+          _phM.remove(p['id']);
+          _logev(_meId, 'photo', 'löscht ein Foto${p['note'] != null ? ' «${p['note']}»' : ''}');
+        }
+        return {'ok': true};
+      case 'photo/get': // Bild als Data-URL (Vorschaubild = Foto)
+        final d = _phM[int.tryParse(q['id'] ?? '') ?? 0] ?? _fail('Das Foto ist im Demo-Modus nicht mehr verfügbar', 404);
+        return {'src': 'data:image/jpeg;base64,$d'};
+      case 'photos/list':
+        final i = _inc;
+        return {'list': i == null ? [] : (_phOut(i)?['list'] ?? [])};
       case 'incident/swept': // abgesuchte Strecken (Issue #243)
         final i = _needInc();
         if (_featOf(_kindOf(i))['swept'] != 1) _fail('Die Funktion «Abgesuchte Strecken» ist für diesen Einsatztyp ausgeschaltet', 403);

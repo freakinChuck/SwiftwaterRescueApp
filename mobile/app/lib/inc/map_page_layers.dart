@@ -225,6 +225,7 @@ extension _IncLayers on _IncPageState {
             () => _poiSheet(p, ll));
       }),
     ]));
+    out.addAll(photoLayers(s, this)); // Fotos (Issue #305): Vorschaubild und Blickkegel
     // PLS
     if (s.vis('pls')) {
       out.add(MarkerLayer(
