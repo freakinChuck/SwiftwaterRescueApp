@@ -30,6 +30,7 @@ import '../sys.dart';
 import '../track.dart';
 import 'area.dart';
 import 'docs.dart';
+import 'heading.dart' show headingWatch;
 import 'pois.dart' show poiPts, placePts;
 import 'rd.dart' show durS;
 import 'swept.dart';
@@ -45,6 +46,7 @@ part 'store_swept.dart';
 /// Kategorien auf der Karte (VIEW in common.js): Schlüssel, Bezeichnung, Funktion
 const viewCatsAll = [
   ('app', 'Einsatzkräfte mit App', ''),
+  ('cone', 'Richtungskegel (eigener Standort)', ''), // Issue #317
   ('ext', 'Externe Einsatzkräfte', 'ext'),
   ('res', 'Rettlinge', 'res'),
   ('pls', 'PLS', ''),
@@ -793,6 +795,7 @@ class IncStore extends ChangeNotifier with WidgetsBindingObserver {
     } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
       // Hintergrund: Überwachung und Standortdienst übernehmen (monitor.dart, track.dart)
       _visible = false;
+      headingWatch(false); // Kompass nur im Vordergrund (Issue #317); beim nächsten Zeichnen wieder an
       if (!demo) setForeground(null);
       if (Platform.isIOS && !demo) {
         // Erst das Teilen im Hintergrund anhängen, dann den eigenen Strom beenden: So läuft die Ortung ohne Unterbruch weiter

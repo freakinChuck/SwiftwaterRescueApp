@@ -23,6 +23,7 @@ import 'cc.dart';
 import 'ctx.dart';
 import 'dman.dart';
 import 'geo.dart';
+import 'heading.dart';
 import 'docs.dart';
 import 'flow.dart';
 import 'hydro.dart';
@@ -167,6 +168,7 @@ class _IncPageState extends State<IncPage> implements MapCtl {
     s.vx.removeListener(_onVx);
     _tSub?.cancel();
     _eSub?.cancel();
+    headingWatch(false);
     s.dispose();
     rd.dispose();
     super.dispose();

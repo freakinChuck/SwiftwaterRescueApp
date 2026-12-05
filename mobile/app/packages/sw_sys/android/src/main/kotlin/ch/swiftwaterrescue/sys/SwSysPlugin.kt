@@ -22,6 +22,7 @@ import android.provider.Settings
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.PluginRegistry
@@ -32,6 +33,7 @@ import io.flutter.plugin.common.PluginRegistry
 class SwSysPlugin : FlutterPlugin, ActivityAware, PluginRegistry.RequestPermissionsResultListener {
     private lateinit var ctx: Context
     private var channel: MethodChannel? = null
+    private var heading: EventChannel? = null
     private var activity: Activity? = null
     private var binding: ActivityPluginBinding? = null
     private val locResults = mutableListOf<MethodChannel.Result>()
@@ -125,11 +127,14 @@ class SwSysPlugin : FlutterPlugin, ActivityAware, PluginRegistry.RequestPermissi
     override fun onAttachedToEngine(b: FlutterPlugin.FlutterPluginBinding) {
         ctx = b.applicationContext
         channel = MethodChannel(b.binaryMessenger, "ch.swiftwaterrescue/sys").also { it.setMethodCallHandler { call, result -> handle(call, result) } }
+        heading = EventChannel(b.binaryMessenger, "ch.swiftwaterrescue/heading").also { it.setStreamHandler(Heading(ctx)) } // Richtungskegel (Issue #317)
     }
 
     override fun onDetachedFromEngine(b: FlutterPlugin.FlutterPluginBinding) {
         channel?.setMethodCallHandler(null)
         channel = null
+        heading?.setStreamHandler(null)
+        heading = null
     }
 
     override fun onAttachedToActivity(b: ActivityPluginBinding) {

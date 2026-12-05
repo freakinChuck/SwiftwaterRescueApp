@@ -24,7 +24,7 @@ Il pulsante **»** sopra i pulsanti della mappa li ripiega, così sul telefono s
 Il pulsante in alto a destra (simbolo dei livelli) apre la finestra **Vista**:
 
 - **Mappa di base**: immagini aeree e mappe che la tua organizzazione ha attivato. La scelta vale fino alla fine dell'intervento.
-- **Sulla mappa**: una spunta per categoria, per esempio soccorritori, esterni, vittime, PLS, area di ricerca, marcatori, aree, linee, elicotteri, stazioni di misura, veicoli e il livello di geodati. «Mostra tutto» e «Nascondi tutto» agiscono su tutte insieme.
+- **Sulla mappa**: una spunta per categoria, per esempio soccorritori, esterni, vittime, PLS, area di ricerca, marcatori, aree, linee, elicotteri, stazioni di misura, veicoli, il livello di geodati e il **cono di direzione (mia posizione)**. «Mostra tutto» e «Nascondi tutto» agiscono su tutte insieme.
 - **Luoghi fissi** con le loro categorie e «Nomi sulla mappa».
 
 ![Finestra «Vista»](img/ansicht.jpg)
@@ -50,6 +50,8 @@ Sul telefono ruoti la mappa con due dita, sul computer con Maiusc + rotellina o 
 ## Posizione propria {#eigener-standort}
 
 Il punto blu con il cerchio di precisione è la tua posizione, anche senza intervento. Serve solo alla visualizzazione. La tua posizione viene inviata solo quando [partecipi](#alarm/standort) a un intervento. Se partecipi con un'opzione d'intervento senza posizione, il punto è nascosto.
+
+Un **cono di direzione** blu, che sfuma verso l'esterno, parte dal punto e mostra la direzione in cui tieni il dispositivo. Usa la bussola del dispositivo; senza bussola vale la tua direzione di movimento (da circa 1 m/s). Su iPhone il browser chiede una volta il permesso per la bussola; la richiesta compare al prossimo tocco sullo schermo. La direzione resta sul tuo dispositivo e non viene inviata. Disattivi il cono nella finestra [Vista](#karte/ansicht) sotto «Cono di direzione (mia posizione)»; l'interruttore compare sui dispositivi touch o appena è disponibile un valore della bussola.
 
 Senza intervento la mappa mostra all'apertura la tua posizione e i luoghi fissi della tua organizzazione.
 
