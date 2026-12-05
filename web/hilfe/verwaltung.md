@@ -49,6 +49,14 @@ Darunter stehen die Personen, die nach ihren [regelmässigen Einsatzzeiten](#pro
 
 Katalog der Fähigkeiten (zum Beispiel «Rettungsschwimmer», «Bootsführer») mit Gültigkeit, Vorwarnung, Pflicht je Einsatzgruppe und ob die Person den Abschluss selbst erfasst. Die Übersicht zeigt alle Personen mit dem Stand je Fähigkeit, filterbar nach Einsatzgruppe und «nur mit Handlungsbedarf», mit Export als CSV.
 
+### Erreichbarkeit {#erreichbarkeit}
+
+Zeigt vor dem Ernstfall, wer einen Alarm erhalten würde (Recht «Erreichbarkeit der Geräte prüfen»). Oben steht die Zählung der Personen nach Zustand: **erreichbar**, **eingeschränkt**, **nicht erreichbar**. Mit der Suche und den Filtern nach Einsatzgruppe und Zustand findest du einzelne Personen. Jede Person hat eine Karte mit ihren Geräten (Browser, Android, iOS) und den Gründen, etwa «Benachrichtigungen aus», «länger nicht geöffnet» oder «Akku-Optimierung». Die Person gilt als so erreichbar wie ihr bestes Gerät; ohne gemeldetes Gerät gilt sie als nicht erreichbar. Geräte melden sich beim Öffnen der App.
+
+Karte **Stiller Test der Apps**: Der Server sendet in einstellbarem Abstand (Standard alle 7 Tage) einen Push ohne Anzeige an die Apps. Die App quittiert ihn selbst. Fehlt die Quittung nach 24 Stunden, gilt eine Android-App als nicht erreichbar, eine iOS-App nur als eingeschränkt, weil iOS stille Tests nicht immer zustellt. Für Browser gibt es keinen stillen Test. Ausserdem stellst du ein, nach wie vielen Tagen eine App als «länger nicht geöffnet» gilt (Standard 14). **Stillen Test jetzt senden** löst ihn sofort aus.
+
+Karte **Probealarm**: Auf Wunsch löst der Server regelmässig einen sichtbaren Testalarm aus, wie der [persönliche Testalarm](#profil/alarmierung). Du wählst Wochentag, Uhrzeit, den Rhythmus (jede, jede zweite oder jede vierte Woche), die Alarmstufe und die Einsatzgruppen (keine gewählt = alle aktiven Personen). Abwesende erhalten ihn nicht. Läuft ein scharfer Einsatz oder liegt die Zeit mehr als zwei Stunden zurück, fällt er aus. **Probealarm jetzt auslösen** sendet ihn sofort; speichere vorher geänderte Einstellungen. Die Zeiten gelten in Schweizer Ortszeit.
+
 ### Passwortregeln {#passwortregeln}
 
 Regeln für neue Passwörter: **Mindestlänge** (Standard 10 Zeichen), wie viele der vier **Zeichenarten** (Kleinbuchstaben, Grossbuchstaben, Ziffern, Sonderzeichen) vorkommen müssen, ob der **Benutzername** und **häufige Passwörter** verboten sind, und **eigene verbotene Begriffe** (zum Beispiel der Name der Organisation), die nirgends im Passwort vorkommen dürfen. Sie gelten beim Ändern des eigenen Passworts, beim Zurücksetzen und für neue Benutzer; ein neues Passwort muss sich immer vom bisherigen unterscheiden. Mit **Bei der Anmeldung prüfen** muss eine Person, deren Passwort die Regeln nicht erfüllt, bei der nächsten Anmeldung zuerst ein neues setzen. Der Dialog «Passwort ändern» zeigt die geltenden Regeln.

@@ -49,6 +49,14 @@ Below are the persons who are currently not available according to their [regula
 
 Catalogue of skills (for example “Rescue swimmer”, “Boat operator”) with validity, advance warning, requirement per response group and whether the person records the completion themselves. The overview shows all persons with the status per skill, filterable by response group and “only with action required”, with CSV export.
 
+### Reachability {#erreichbarkeit}
+
+Shows before a real emergency who would receive an alarm (right “Check device reachability”). At the top is the count of persons by status: **reachable**, **limited**, **not reachable**. With the search and the filters by response group and status you find individual persons. Each person has a card with their devices (browser, Android, iOS) and the reasons, such as “Notifications not allowed”, “Not opened for a while” or “Battery optimisation”. A person is as reachable as their best device; without a reported device they count as not reachable. Devices report when the app is opened.
+
+**Silent test of the apps** card: at a configurable interval (default every 7 days) the server sends a push without display to the apps. The app acknowledges it by itself. If the acknowledgement is missing after 24 hours, an Android app counts as not reachable and an iOS app only as limited, because iOS does not always deliver silent tests. There is no silent test for browsers. You also set after how many days an app counts as “not opened for a while” (default 14). **Send silent test now** triggers it immediately.
+
+**Drill alarm** card: on request the server regularly triggers a visible test alarm, like the [personal test alarm](#profil/alarmierung). You choose weekday, time, the interval (every, every second or every fourth week), the alarm level and the response groups (none selected = all active persons). Absent persons do not receive it. If a live operation is running or the time is more than two hours past, it is skipped. **Trigger drill alarm now** sends it immediately; save changed settings first. Times apply in Swiss local time.
+
 ### Password rules {#passwortregeln}
 
 Rules for new passwords: **minimum length** (default 10 characters), how many of the four **character types** (lowercase letters, uppercase letters, digits, special characters) must occur, whether the **user name** and **common passwords** are forbidden, and **own forbidden terms** (for example the name of the organisation) that must not appear anywhere in the password. They apply when changing your own password, when resetting and for new users; a new password must always differ from the current one. With **Check at sign-in**, a person whose password does not meet the rules must first set a new one at the next sign-in. The “Change password” dialog shows the rules in force.

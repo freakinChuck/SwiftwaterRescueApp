@@ -28,14 +28,26 @@ async function pushOn(){try{if(await Notification.requestPermission()!=='granted
     const k=await api('push/key');if(!k.enabled)throw new Error('Push ist auf diesem Server nicht verfügbar.');
     const r=await navigator.serviceWorker.ready,raw=atob(k.key.replace(/-/g,'+').replace(/_/g,'/'));
     const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
-    await api('push/subscribe',sub.toJSON());pushSt='on'}catch(e){fail(e)}draw()}
-async function pushOff(quiet){const sub=await pushSub();if(!sub)return;try{await api('push/unsubscribe',{endpoint:sub.endpoint})}catch(e){}try{await sub.unsubscribe()}catch(e){}pushSt='off';if(!quiet)draw()}
+    await api('push/subscribe',sub.toJSON());pushSt='on'}catch(e){fail(e)}draw();reachReport(1)}
+async function pushOff(quiet){const sub=await pushSub();if(!sub)return;try{await api('push/unsubscribe',{endpoint:sub.endpoint})}catch(e){}try{await sub.unsubscribe()}catch(e){}pushSt='off';if(!quiet)draw();reachReport(1)}
 function pushHtml(){if(NATIVE)return'<h5>Benachrichtigungen</h5><div class="mut">Benachrichtigungen kommen über die App. Ein- und ausschalten in den Einstellungen der App bzw. des Geräts.</div>';
   const t={on:'<b>Aktiv</b> auf diesem Gerät: Alarme, Nachrichten an dich und Einsatzende kommen auch bei geschlossener App.',off:'Aus. Ohne Push erfährst du von Alarmen nur, solange die App offen ist.',
     denied:'Vom Browser blockiert. Benachrichtigungen in den Einstellungen des Browsers bzw. Geräts für diese Seite erlauben.',
     demo:'Im Demo-Modus gibt es keine Push-Benachrichtigungen. Alarme und Nachrichten erscheinen, solange die App offen ist.',no:isIos&&!standalone?'Auf dem iPhone/iPad zuerst über «Teilen → Zum Home-Bildschirm» installieren und die App von dort öffnen (ab iOS 16.4).':'Dieser Browser unterstützt keine Push-Benachrichtigungen.','?':'Wird geprüft …'}[pushSt];
   return`<h5>Push-Benachrichtigungen</h5><div class="mut">${t}</div><div class="pbtns">${pushSt==='off'?'<button id="bPushOn" class="pri">Push einschalten</button>':pushSt==='on'?'<button id="bPushOff">Push ausschalten</button>':''}${instEv?'<button id="bInst">App installieren</button>':''}</div>`
     +(!standalone&&!instEv&&isIos?'<div class="mut">Installieren: «Teilen → Zum Home-Bildschirm».</div>':'')}
+// Erreichbarkeit (Issue #308): Zustand dieses Browsers an den Server (Verwaltung → «Erreichbarkeit», «Meine Einsätze»). Beim Start und nach dem Ein-/Ausschalten von Push,
+// sonst höchstens alle 30 min bzw. sofort bei geändertem Zustand. Kennung des Browsers in sw_devkey; in der App-Hülle meldet die App selbst.
+function reachKey(){try{let k=localStorage.getItem('sw_devkey');if(!/^w:[0-9a-f]{16,40}$/.test(k||'')){k='w:'+[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('sw_devkey',k)}return k}catch(e){return null}}
+function reachName(){const u=navigator.userAgent,b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Browser',
+  o=isIos?(/iPad/.test(u)||navigator.maxTouchPoints>1&&/Mac/.test(u)?'iPad':'iPhone'):/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac OS X/.test(u)?'macOS':/Linux/.test(u)?'Linux':'';return b+(o?' · '+o:'')+(standalone?' (App)':'')}
+async function reachReport(force){if(NATIVE||DEMO||!me)return;const dkey=reachKey();if(!dkey)return;
+  let loc=null;try{const q=await navigator.permissions.query({name:'geolocation'});loc=q.state==='granted'?1:q.state==='denied'?0:null}catch(e){}
+  const sub=pushCan()?await pushSub():null,st={notif:'Notification'in window?(Notification.permission==='granted'?1:0):0,inst:standalone?1:0,ios:isIos?1:0,loc},
+    b={dkey,st,ep:sub?sub.endpoint:'',name:reachName()},sig=JSON.stringify([me.id,b]);
+  let last=null;try{last=JSON.parse(localStorage.getItem('sw_reach')||'null')}catch(e){}
+  if(!force&&last&&last.s===sig&&Date.now()-last.t<18e5)return;
+  try{await api('reach/report',b);localStorage.setItem('sw_reach',JSON.stringify({s:sig,t:Date.now()}))}catch(e){}}
 // Hinweis zuoberst im Menü, solange Push auf diesem Gerät aus ist: sonst merkt man erst beim verpassten Alarm, dass man es in den Einstellungen einschalten muss
 function pushNag(){if(NATIVE)return'';let later=0;try{later=+localStorage.getItem('sw_pushlater')||0}catch(e){}if(Date.now()-later<7*864e5)return'';
   const t=pushSt==='off'?'Push ist auf diesem Gerät aus: Alarme kommen nur, solange die App offen ist.':pushSt==='no'&&isIos&&!standalone?'Für Alarme bei geschlossener App: «Teilen → Zum Home-Bildschirm», dann die App von dort öffnen und Push einschalten.':'';

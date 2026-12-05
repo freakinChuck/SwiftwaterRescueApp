@@ -83,7 +83,7 @@ async function render(){clearTimeout(timer);if(!token)return loginView($('#app')
   if(me.must_change){$('#app').innerHTML='';return pwDialog(me.pw_weak?'weak':true,render)} // nach Zurücksetzen zuerst eigenes Passwort setzen
   whatsNew(me.version); // nach einem Update einmal «Was ist neu» (Issue #175)
   try{roles=await api('roles');modes=await api('modes')}catch(e){return}
-  lsSet('sw_boot',{uid:me.id,me,roles,modes});bootOff=false;if(me.docs&&me.docs.off)dkOffSync(me.docs.off,me.docs_cfg);if(docReq)setTimeout(()=>docGo(docReq),300);pushSync().then(()=>{if($('#bPushOn,#bPushOff')||pushSt!=='?')draw()});
+  lsSet('sw_boot',{uid:me.id,me,roles,modes});bootOff=false;if(me.docs&&me.docs.off)dkOffSync(me.docs.off,me.docs_cfg);if(docReq)setTimeout(()=>docGo(docReq),300);pushSync().then(()=>{if($('#bPushOn,#bPushOff')||pushSt!=='?')draw();reachReport()});
   shell();await poll();draw();const tick=()=>{timer=setTimeout(()=>poll().finally(tick),vxFast()?1500:4000)};tick();/* im Funk schneller (Issue #113) */if(location.hash==='#einstellungen')prefs(true);if(focusReq){focusReq=false;focusArea()}}
 // Geöffnet über eine Benachrichtigung zum laufenden Einsatz (sw.js, notificationclick): ?fokus=1 beim Öffnen, Nachricht {sw:'focus'} an eine offene App
 // Dokumente (Issue #229): ?doc=<id> öffnet den Eintrag, ?docs=1 das Fenster (Meldungen d:, s:), sobald die App bereit ist

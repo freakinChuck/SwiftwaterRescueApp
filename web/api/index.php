@@ -469,6 +469,7 @@ const PERMS = [
   'applog' => ['System', 'Applikationslog einsehen', 'Technisches Applikationslog mit Ereignissen, Warnungen und Fehlern des Servers und der Geräte; Aufbewahrung einstellen'],
   'dsar' => ['Datenschutz', 'Datenschutzauszug je Person erstellen', 'Auskunft über alle gespeicherten Daten einer Person (Auskunftsbegehren nach Datenschutzgesetz) als PDF und als ZIP mit den Daten in maschinenlesbarer Form, mit Namen und Standorten'],
   'purge' => ['System', 'Endgültig löschen', 'Auch löschen, was sonst nur deaktiviert wird oder nicht löschbar ist: beendete Einsätze, Benutzer mit Einsatzdaten, Einrückoptionen, Spezialrollen, Vorlagen externer Einsatzkräfte, Fähigkeiten mit Einträgen, Fahrzeugarten und Fahrzeuge; nur zusammen mit dem Recht des jeweiligen Bereichs, nicht umkehrbar'],
+  'reach' => ['Verwaltung', 'Erreichbarkeit der Geräte prüfen', 'Ampel je Person und Gerät (Push, Berechtigungen, stiller Test, zuletzt geöffnet), stillen Test und Probealarm einstellen und auslösen (Issue #308)'],
   'dsar_org' => ['Datenschutz', 'Datenexport der Organisation erstellen', 'Alle Daten der Organisation als ZIP (je Tabelle JSON und CSV, auf Wunsch mit Sprachaufnahmen und gesicherten After Action Reviews) und eine Übersicht als PDF; ohne Passwörter, Schlüssel und Zugangstoken'],
 ];
 // Alarmstufen der Einsatztypen (Issue #90), von stark nach schwach: Schlüssel => [Bezeichnung, Erklärung]; Einsatz-App und Service Worker setzen sie um
@@ -487,7 +488,7 @@ function sndIn($v) { $r = []; foreach (is_array($v) ? $v : [] as $k => $x) if (c
 function sndApns($k) { return $k && $k !== 'system' && preg_match('/^[a-z0-9_]{1,30}$/', $k) ? "alarm_$k.wav" : 'default'; }
 const ALARM_LEVELS = ['crit' => ['Kritisch', 'Vollbild-Alarm mit Dauerton und Vibration, Push bleibt stehen, bis man ihn antippt'], 'high' => ['Hoch', 'Vollbild-Alarm mit einmaligem Ton, Push bleibt stehen, bis man ihn antippt'], 'normal' => ['Normal', 'Hinweis mit kurzem Ton, normaler Push'], 'low' => ['Leise', 'Hinweis ohne Ton und Vibration, stiller Push'], 'none' => ['Keine', 'Kein Alarm und kein Push, der Einsatz erscheint nur in der App']];
 // Einstellungen (settings/save) und das Recht, das sie ändern darf
-const SETTING_PERMS = ['lang' => 'cfg_func', 'msg_no_role' => 'cfg_inc', 'msg_read_all' => 'cfg_inc', 'features' => 'cfg_func', 'air_kinds' => 'cfg_map', 'rd_speeds' => 'cfg_func', 'nav_off' => 'cfg_func', 'nav_default' => 'cfg_func', 'sym' => 'cfg_inc',
+const SETTING_PERMS = ['reach' => 'reach', 'lang' => 'cfg_func', 'msg_no_role' => 'cfg_inc', 'msg_read_all' => 'cfg_inc', 'features' => 'cfg_func', 'air_kinds' => 'cfg_map', 'rd_speeds' => 'cfg_func', 'nav_off' => 'cfg_func', 'nav_default' => 'cfg_func', 'sym' => 'cfg_inc',
   'coord_sys' => 'cfg_map', 'speed_unit' => 'cfg_map', 'place_near_km' => 'cfg_map', 'overpass_ttl' => 'cfg_map', 'overpass_urls' => 'cfg_map', 'overpass_off' => 'cfg_map', 'overpass_on' => 'cfg_map', 'air' => 'cfg_map', 'my_runs' => 'cfg_my', 'my_btns' => 'cfg_my', 'legal' => 'legal', 'ai' => 'cfg_ai', 'hydro' => 'cfg_map', 'meteo' => 'cfg_map', 'flow' => 'cfg_map', 'postgis' => 'cfg_map', 'pgapi' => 'cfg_map', 'water_order' => 'cfg_map', 'maps' => 'cfg_map', 'map_kinds' => 'cfg_map', 'applog_days' => 'applog', 'app_min' => 'versions', 'beacon' => 'cfg_map', 'phone' => 'cfg_func', 'sos' => 'cfg_func', 'snd_default' => 'cfg_inc', 'pw_rules' => 'users', 'totp' => 'users']; // ai: eigene Route ai/cfg/save (Prüfung aiIn), settings/save lehnt es ab
 /* ---------- After Action Review (Issue #55) ---------- */
 // Zugriff auf ein Review: Verwaltung (aar, aar_rel) oder my=1 (Meine Einsätze: Teilnahme, freigegeben, my_runs nicht off)
@@ -917,6 +918,7 @@ require __DIR__ . '/docs.php'; // Dokumentenablage (Issue #229): Tabellen, Route
 require __DIR__ . '/wtime.php'; // Wasserzeit-Überwachung (Issue #241): Tabelle water_time, wtState, wtLoc, wtRoute()
 require __DIR__ . '/dman.php'; // Totmann-Funktion (Issue #242): Tabelle dman, dmState, dmLoc, dmRoute()
 require __DIR__ . '/swept.php'; // Abgesuchte Strecken (Issue #243): Tabelle swept, swLoc, swState, swRoute()
+require __DIR__ . '/reach.php'; // Erreichbarkeit der Geräte und Probealarm (Issue #308): Tabelle reach_dev, reachDue, reachRoute()
 require __DIR__ . '/photos.php'; // Fotos mit Standort (Issue #305): Tabelle photos, Dateien in data/photos, phState, phAnon, phRoute()
 require __DIR__ . '/check.php'; // Checklisten für Material und Fahrzeuge (Issue #248): Tabellen, chkState, chkMine, chkRoute()
 require __DIR__ . '/concepts.php'; // Einsatzkonzepte (Issue #260): Tabellen, ccRoute(), ccCheck/ccState im Polling
@@ -1357,7 +1359,8 @@ function appBase() { $d = str_replace('\\', '/', dirname(dirname($_SERVER['SCRIP
 // Tag t:<id> (eigener Quittierschlüssel, kein Einsatz), Stufe wie ein Alarm (crit/high Vollbild in der App).
 const TEST_ALARM_LVL = ['crit', 'high', 'normal', 'low'];
 const TEST_ALARM_S = 300;
-function testAlarmMsg($t) { return ['t' => 'Testalarm', 'up' => 1, 'b' => 'Persönlicher Testalarm, Stufe «' . ALARM_LEVELS[$t['lvl']][0] . '». Kein Einsatz, einfach quittieren.', 'tag' => 't:' . $t['id']]; }
+function testAlarmMsg($t) { if (!empty($t['drill'])) return ['t' => 'Probealarm', 'up' => 1, 'b' => 'Regelmässiger Probealarm, Stufe «' . ALARM_LEVELS[$t['lvl']][0] . '». Kein Einsatz, einfach quittieren.', 'tag' => 't:' . $t['id']]; // Probealarm (Issue #308)
+  return ['t' => 'Testalarm', 'up' => 1, 'b' => 'Persönlicher Testalarm, Stufe «' . ALARM_LEVELS[$t['lvl']][0] . '». Kein Einsatz, einfach quittieren.', 'tag' => 't:' . $t['id']]; }
 function testAlarmOf($uid) { global $db; $s = $db->prepare("SELECT test_alarm FROM users WHERE id=?"); $s->execute([$uid]); $v = $s->fetchColumn(); $s->closeCursor();
   $t = $v ? json_decode($v, true) : null; return is_array($t) && isset($t['id'], $t['lvl'], $t['at']) && in_array($t['lvl'], TEST_ALARM_LVL, true) ? $t : null; }
 function testAlarmDue($uid) { global $now; $t = testAlarmOf($uid); if (!$t || $t['at'] > $now || $now - $t['at'] > TEST_ALARM_S) return null;
@@ -1432,12 +1435,14 @@ try { if ((int)setting('applog_purge_at', 0) < $now - 3600) { setSetting('applog
 try { if (!$me['must_change']) geoAuto(); } catch (Throwable $e) { alog('err', 'geo', 'Abgleich der Geodaten: ' . $e->getMessage(), ['file' => basename($e->getFile()), 'line' => $e->getLine()]); } // Abgleich übernommener Standorte mit der Quelle (Issue #182), täglich im Nachlauf
 if (strncmp($route, 'fed/', 4) === 0) $FED ? fedServe($route) : fedAdmin($route); // Verbund (Issue #60)
 try { if (!$me['must_change']) mailAuto(); } catch (Throwable $e) { alog('err', 'mail', 'E-Mail-Alarm: ' . $e->getMessage(), ['file' => basename($e->getFile()), 'line' => $e->getLine()]); } // E-Mail-Alarm (Issue #65): Postfach im Nachlauf abrufen, höchstens alle every Sekunden
+try { if (!$me['must_change']) reachDue(); } catch (Throwable $e) { alog('err', 'reach', 'Erreichbarkeit: ' . $e->getMessage(), ['file' => basename($e->getFile()), 'line' => $e->getLine()]); } // stiller Test und Probealarm ohne Cron (Issue #308)
 flowRoute($route); // Fliessgeschwindigkeit (Issue #254), Routen hydro/flow, hydro/along, hydro/curve*, hydro/reach*
 docRoute($route); // Dokumentenablage (Issue #229), beendet die Anfrage bei eigenen Routen
 wtRoute($route); // Wasserzeit (Issue #241), ebenso
 dmRoute($route); // Totmann (Issue #242), ebenso
 swRoute($route); // Abgesuchte Strecken (Issue #243), ebenso
 phRoute($route); // Fotos (Issue #305), ebenso
+reachRoute($route); // Erreichbarkeit und Probealarm (Issue #308), ebenso
 ccRoute($route); // Einsatzkonzepte (Issue #260)
 chkRoute($route); // Checklisten (Issue #248)
 airRoute($route); // Helikopter aus ADS-B-Daten (Issue #73, #107, #130)
@@ -2411,7 +2416,7 @@ switch ($route) {
   if (!$u) fail('Benutzer nicht gefunden', 404);
   if ($u['last_login'] !== null || isset(usersUsed()[$id])) fail('Diese Person hat sich schon angemeldet oder kommt in Einsatzdaten vor; bitte deaktivieren');
   $db->beginTransaction();
-  foreach (['user_uroles', 'push_subs', 'inc_group_members', 'absences', 'avail_rules', 'sessions', 'push_native', 'user_skills', 'ex_signups', 'fb_ans', 'doc_user', 'doc_ack_due', 'doc_view'] as $t) $db->prepare("DELETE FROM $t WHERE user_id=?")->execute([$id]); docSugUser($id);
+  foreach (['user_uroles', 'push_subs', 'reach_dev', 'inc_group_members', 'absences', 'avail_rules', 'sessions', 'push_native', 'user_skills', 'ex_signups', 'fb_ans', 'doc_user', 'doc_ack_due', 'doc_view'] as $t) $db->prepare("DELETE FROM $t WHERE user_id=?")->execute([$id]); docSugUser($id);
   $db->prepare("DELETE FROM users WHERE id=?")->execute([$id]);
   foreach ($db->query("SELECT id,leads,invite FROM ex_plans")->fetchAll() as $p) { // aus Übungsleitung und Aufgebot vorbereiteter Übungen entfernen
     $fx = fn($j) => $j === null ? null : json_encode(array_values(array_filter((array)json_decode($j, true), fn($x) => (int)$x !== $id)));
@@ -2634,6 +2639,7 @@ switch ($route) {
   if (isset($in['pw_rules'])) { $v = (array)$in['pw_rules']; // Passwortregeln (Issue #268)
     foreach (PW_NUM as $k => [$lo, $hi]) if (isset($v[$k]) && (!is_numeric($v[$k]) || (int)$v[$k] < $lo || (int)$v[$k] > $hi)) fail($k === 'min' ? "Mindestlänge: $lo bis $hi Zeichen" : "Zeichenarten: $lo bis $hi");
     setSetting('pw_rules', json_encode(pwIn(array_merge(pwCfg(), $v)), JSON_UNESCAPED_UNICODE)); }
+  if (isset($in['reach'])) { if (!is_array($in['reach'])) fail('Ungültige Einstellung'); reachSave($in['reach']); } // Erreichbarkeit und Probealarm (Issue #308)
   if (isset($in['totp'])) setSetting('totp', json_encode(['on' => empty(((array)$in['totp'])['on']) ? 0 : 1])); // Zwei-Faktor-Anmeldung (Issue #284): on = Personen können sie einrichten
   if (isset($in['app_min'])) { $v = trim((string)$in['app_min']); if ($v !== '' && !preg_match(VER_RX, $v)) fail('Mindestversion: z. B. 0.4.0, leer = kein Hinweis'); setSetting('app_min', $v); } // Mindestversion der App (Issue #175)
   if (isset($in['applog_days'])) { // Aufbewahrung des Applikationslogs in Tagen (Issue #139)
