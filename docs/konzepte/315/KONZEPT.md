@@ -1,6 +1,6 @@
 # Konzept: Neubau auf .NET und Angular (Issue #315)
 
-Version 1 vom 05.12.2026, Entwurf. Grundlage: Issue #315 («Die Architektur der Software soll auf .NET Core und Angular-Frontend umgestellt werden. Dabei soll der Code nach einer professionellen Struktur erstellt werden.») und das Interview mit dem Auftraggeber vom 05.12.2026 (Zusammenfassung im [Kommentar im Issue](https://github.com/freakinChuck/SwiftwaterRescueApp/issues/315#issuecomment-7444176843)).
+Version 2 vom 05.12.2026, Entwurf. Grundlage: Issue #315 («Die Architektur der Software soll auf .NET Core und Angular-Frontend umgestellt werden. Dabei soll der Code nach einer professionellen Struktur erstellt werden.») und das Interview mit dem Auftraggeber vom 05.12.2026 (Zusammenfassung im [Kommentar im Issue](https://github.com/freakinChuck/SwiftwaterRescueApp/issues/315#issuecomment-7444176843)). Version 2 nimmt die Antworten auf die offenen Punkte aus einem zweiten Interview vom selben Tag auf (Entscheide 12 bis 19).
 
 Weitere Dokumente:
 - [FACHGEBIETE.md](FACHGEBIETE.md): Aufteilung in Module, Zuordnung der heutigen Tabellen, Dateien und Anforderungen, Reihenfolge der Umsetzung
@@ -22,6 +22,14 @@ Weitere Dokumente:
 9. Umschaltung erst bei **vollständiger Parität**.
 10. Echtzeit über **SignalR** mit Rückfall auf Long-Polling.
 11. Arbeitsweise: **Claude setzt um, der Auftraggeber prüft.** Kleine PRs je Funktion, Architekturentscheide als ADRs.
+12. Neues Repository **`ELSSwift/SwiftwaterRescue`** (GitHub-Organisation ELSSwift).
+13. Adressen der Mandanten: **Pfad** in der API (`/api/t/{mandant}/…`), Weboberfläche mit Mandantenwahl, **eigene Subdomain je Organisation optional**.
+14. **Eigenes Azure-Abonnement** in **Switzerland North**, Betrieb durch den Auftraggeber.
+15. Umschaltung der App über eine **Übergangs-App**, die beide Server kennt und je Organisation wechselt, sobald diese migriert ist.
+16. Demo-Modus als **Demo-Mandant** auf dem Server, **zusätzlich eine Demo ohne Netz** (fester Datensatz im Gerät).
+17. **Fachbegriffe im Code deutsch**, technische Begriffe englisch.
+18. **.NET 10 LTS**, Wechsel auf die nächste LTS nach der Umschaltung.
+19. Das Konzept bleibt hier als Stand der Planung; **ADRs und Paritätsliste ziehen ab Etappe 0 ins neue Repository** (`docs/`).
 
 **Nicht-Ziele**
 - Keine Microservices, kein Event-Sourcing, keine neue Fachlichkeit während des Neubaus. Neue Wünsche kommen nach der Umschaltung, ausser sie werden in der PHP-Version umgesetzt (Entscheid 8).
@@ -106,7 +114,9 @@ SwiftwaterRescue/
 └─ deploy/ (Azure Bicep, IIS-Paket, Skripte)
 ```
 
-Die Namen der Module und der Fachbegriffe bleiben **deutsch** wie im heutigen Projekt (z. B. `Einsatz`, `Markierung`, `Suchgebiet`, `Einsatzkraft`). Technische Begriffe (Handler, Repository, Endpoint) bleiben englisch, wie in .NET üblich. Glossar in [FACHGEBIETE.md](FACHGEBIETE.md#glossar).
+Repository: `ELSSwift/SwiftwaterRescue` (Entscheid 12), Zielplattform .NET 10 LTS (Entscheid 18).
+
+Die Namen der Module und der Fachbegriffe bleiben **deutsch** (Entscheid 17) wie im heutigen Projekt (z. B. `Einsatz`, `Markierung`, `Suchgebiet`, `Einsatzkraft`). Technische Begriffe (Handler, Repository, Endpoint) bleiben englisch, wie in .NET üblich. Glossar in [FACHGEBIETE.md](FACHGEBIETE.md#glossar).
 
 ## 5. Datenhaltung
 
@@ -190,13 +200,14 @@ Details: [ADR 0010](adr/0010-angular.md).
 - **Verwaltung**: Bereiche wie heute `NAV`, je Bereich eine Route mit eigenem Recht. Listen und Formulare mit einheitlichen Bausteinen (Liste mit Filter, Speicherleiste).
 - **Übersetzung** mit Transloco, Wörterbücher DE/EN/FR/IT werden aus den heutigen übernommen. Benutzerinhalte mit `translate="no"`.
 - **PWA**: Service Worker von Angular, Web-Push, Offline-Verhalten wie heute (Kacheln, App-Hülle). Die API läuft nie über den Service Worker.
-- **Demo-Modus**: statt `demo.js` ein **Demo-Mandant** auf dem Server, der beim Start mit Beispieldaten gefüllt und regelmässig zurückgesetzt wird. Damit braucht der Demo-Modus keine zweite Umsetzung der Logik in Web und App. ([ADR 0011](adr/0011-demo-modus.md))
+- **Demo-Modus**: statt `demo.js` ein **Demo-Mandant** auf dem Server, der beim Start mit Beispieldaten gefüllt und regelmässig zurückgesetzt wird. Damit braucht der Demo-Modus keine zweite Umsetzung der Logik in Web und App. Zusätzlich gibt es eine **Demo ohne Netz** für Schulungen: ein fester Datensatz im Gerät, der über eine Ersatz-Umsetzung des generierten Clients gelesen wird (nur ansehen und einfache Abläufe, keine volle Logik). ([ADR 0011](adr/0011-demo-modus.md))
 
 ## 12. Flutter-App
 
 - Die App behält Oberfläche und Abläufe. Ersetzt werden der Zugriff auf die API (`Api`, Teile von `IncStore`) durch den **generierten Dart-Client** und das Polling durch den SignalR-Client (`signalr_netcore`) mit Rückfall.
 - Neu ist die **Wahl des Mandanten** nach der Anmeldung, wenn das Konto mehreren Organisationen angehört, und Alarme aller Organisationen.
-- `demo.dart` entfällt zugunsten des Demo-Mandanten.
+- `demo.dart` wird durch den Demo-Mandanten und den Datensatz für die Demo ohne Netz ersetzt (Entscheid 16).
+- **Übergangs-App** (Entscheid 15): Vor der ersten Umschaltung erscheint eine App-Version, die alte und neue Server kennt. Der alte Server meldet nach der Migration einer Organisation deren neue Adresse; die App meldet sich dort neu an. Erst wenn alle Organisationen umgestellt sind, entfällt der alte Zugriff in der App.
 - Die Umstellung beginnt, sobald der Kern des Einsatzes im Neubau steht (Etappe 5 in [FACHGEBIETE.md](FACHGEBIETE.md#reihenfolge)), und läuft auf einem eigenen Branch im heutigen Repository, bis sie ins neue Repository umzieht.
 
 ## 13. Qualität und Arbeitsweise
@@ -215,13 +226,13 @@ Details: [ADR 0012](adr/0012-migration.md).
 1. Das Werkzeug `Swiftwater.Migration` liest eine PHP-Datenbank (SQLite oder MySQL) und schreibt sie als **neuen Mandanten** in die Zieldatenbank. Dateien (Fotos, Dokumente, Aufnahmen) werden in die Ablage kopiert.
 2. **Konten zusammenführen**: Personen, die in mehreren Installationen ein Konto haben, werden über die E-Mail-Adresse vorgeschlagen und nach Bestätigung zu einem Konto zusammengeführt. Passwörter: Die heutigen Hashes (`password_hash`, bcrypt) werden übernommen und beim nächsten Anmelden auf das Verfahren von Identity umgestellt.
 3. Das Werkzeug entsteht **früh** (ab Etappe 3) und wird bei jeder Etappe mit Kopien echter Daten getestet. So fallen Lücken im Modell früh auf.
-4. **Umschaltung je Organisation**: Daten migrieren, Föderationen neu vereinbaren (neue Schlüssel), App-Update mit neuer Server-Adresse, alte Installation schreibgeschützt lassen und nach einer Frist abschalten.
+4. **Umschaltung je Organisation**: Daten migrieren, Föderationen neu vereinbaren (neue Schlüssel), Übergangs-App wechselt auf die neue Adresse (Abschnitt 12), alte Installation schreibgeschützt lassen und nach einer Frist abschalten.
 
 ## 15. Offene Punkte
 
-1. **Name und Ort des neuen Repositories** (Vorschlag: `SwiftwaterRescue`, gleiche Organisation auf GitHub).
-2. **Adressen der Mandanten**: Subdomain je Organisation (`sg.swiftwater…`) oder Pfad (`…/t/sg`). Vorschlag: Pfad in der API, Subdomain optional für die Weboberfläche.
-3. **Azure-Abonnement und Region** (Vorschlag: Switzerland North), Kostenrahmen, Verantwortung für den Betrieb.
-4. **.NET-Version**: .NET 10 (LTS bis November 2028) als Start, Wechsel auf die nächste LTS nach der Umschaltung.
-5. **Vektorkarte** (`osm.pmtiles`): bleibt in der Ablage, Auslieferung über die Ablage bzw. ein CDN.
-6. **Mindestversion der App**: Die alte App kann nicht mit dem neuen Server sprechen. Die Umschaltung braucht eine App-Version, die beide Server kennt, oder einen festen Stichtag.
+Geklärt im zweiten Interview (Entscheide 12 bis 19): Repository, Adressen der Mandanten, Azure-Abonnement und Region, .NET-Version, Umschaltung der App, Demo ohne Netz, Sprache im Code, Ort des Konzepts.
+
+Noch offen:
+1. **Kostenrahmen** für Azure (App Service, Azure SQL, PostgreSQL, SignalR, Ablage). Wird vor Etappe 0 als ADR festgehalten, mit einer Schätzung für die heutigen Organisationen.
+2. **Vektorkarte** (`osm.pmtiles`): Vorschlag Ablage mit Auslieferung über Azure Front Door bzw. CDN; Entscheid in Etappe 5.
+3. **Umfang der Demo ohne Netz**: welche Abläufe sie zeigen muss (Vorschlag: Karte mit Lage, Nachrichten, Suchgebiet ansehen; keine Verwaltung).

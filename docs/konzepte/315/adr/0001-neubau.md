@@ -6,7 +6,7 @@ Status: angenommen (05.12.2026, Auftraggeber)
 Die heutige Plattform ist in PHP und Vanilla JS gebaut, weil sie auf cyon Webhosting laufen musste. Der Auftraggeber versteht .NET und Angular und will den Code selbst prüfen und warten. Die bestehenden Installationen dürfen einmal migriert werden; ein Parallelbetrieb ist nicht nötig.
 
 ## Entscheid
-- Die Plattform wird **neu gebaut** (ASP.NET Core, Angular) in einem **neuen Repository**.
+- Die Plattform wird **neu gebaut** (ASP.NET Core, Angular) in einem **neuen Repository** `ELSSwift/SwiftwaterRescue`. ADRs und Paritätsliste ziehen ab Etappe 0 dorthin; dieses Konzept bleibt als Stand der Planung.
 - Kein schrittweiser Umbau hinter derselben API (Strangler): Die alte API (`?r=<route>`) wird nicht nachgebaut, die neue API wird sauber entworfen.
 - `docs/REQUIREMENTS.md` und `docs/TECHNIK.md` sind die fachliche Spezifikation. Der PHP-Code dient als Referenz für Sonderfälle.
 - Umschaltung erst bei **vollständiger Parität** (Paritätsliste über alle Anforderungs-IDs).

@@ -11,8 +11,9 @@ Bestehende Installationen (SQLite oder MySQL, Dateien in `api/data/`) werden ein
 - **Konten**: Personen mit derselben E-Mail in mehreren Installationen werden als Zusammenführung vorgeschlagen und erst nach Bestätigung zusammengeführt. Passwort-Hashes (bcrypt aus `password_hash`) werden übernommen; ein eigener Passwort-Hasher prüft sie und stellt beim nächsten Anmelden auf das Verfahren von Identity um.
 - Anonymisierte Daten bleiben anonymisiert; gesicherte After Action Reviews und Archive werden mitgenommen.
 - Das Werkzeug entsteht **ab Etappe 3** und wird bei jeder Etappe mit **Kopien echter Daten** getestet.
-- **Umschaltung je Organisation**: Migration, Prüfbericht, Föderationen neu vereinbaren, App mit neuer Adresse, alte Installation schreibgeschützt, Abschaltung nach Frist.
+- **Umschaltung je Organisation**: Migration, Prüfbericht, Föderationen neu vereinbaren, alte Installation schreibgeschützt, Abschaltung nach Frist.
+- **Übergangs-App** (Entscheid des Auftraggebers): Vor der ersten Umschaltung erscheint eine App-Version, die alte und neue Server kennt. Der alte Server meldet nach der Migration die neue Adresse der Organisation, die App wechselt und meldet sich neu an. Kein gemeinsamer Stichtag.
 
 ## Folgen
 - Geheime Einstellungen (API-Schlüssel, Postfach) werden verschlüsselt neu abgelegt; Föderationsschlüssel werden nicht übernommen, sondern erneuert.
-- Die alte App kann nicht mit dem neuen Server sprechen: Es braucht eine App-Version, die beide kennt, oder einen Stichtag (offener Punkt im Konzept).
+- Die Übergangs-App braucht in der heutigen App-Pipeline eine Version mit beiden Zugriffen; sie wird zur Mindestversion, bevor die erste Organisation umgestellt wird.

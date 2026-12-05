@@ -18,7 +18,9 @@ Die Plattform läuft auf Azure; Organisationen sollen sie auch On-Premise auf Wi
 
 - **Push** direkt an FCM, APNs und Web-Push (VAPID), auf beiden Plattformen gleich; keine Notification Hubs.
 - **Hintergrunddienste** im Prozess (`BackgroundService`); auf IIS App-Pool «AlwaysRunning» und «Preload». Bei mehreren Instanzen eine **Sperre in der Datenbank** je Aufgabe.
-- Betrieb auf Azure als **App Service (Windows oder Linux)**, beschrieben mit **Bicep**. Für IIS ein Paket mit Installationsanleitung (`web.config`, App-Pool, WebSockets).
+- Betrieb auf Azure in einem **eigenen Abonnement** des Auftraggebers, Region **Switzerland North**, als **App Service (Windows oder Linux)**, beschrieben mit **Bicep**.
+- **Adressen**: Mandant im Pfad (`/api/t/{mandant}/…`); eine gemeinsame Adresse der Weboberfläche mit Mandantenwahl, eigene Subdomain je Organisation optional (benutzerdefinierte Domäne bzw. Wildcard-Zertifikat).
+- Für IIS ein Paket mit Installationsanleitung (`web.config`, App-Pool, WebSockets).
 - Abrufe zu einstellbaren Adressen über eine **Netzprüfung** (heute `netCheck`) gegen interne Adressen.
 
 ## Folgen
