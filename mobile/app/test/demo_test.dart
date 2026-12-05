@@ -1,3 +1,4 @@
+import 'dart:convert';
 // Demo-Modus (Issue #74): simuliertes Backend über Api.call wie in der Einsatz-App, ohne Netz.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:swiftwater_rescue/api.dart';
@@ -88,6 +89,26 @@ void main() {
     expect(segs.first[2], 1);
     final v0 = st['swept']['v'];
     expect((await c('incident/state'))['swept']['v'], isNot(v0));
+  });
+
+  test('Fotos: senden, Liste, Bild, Bemerkung, löschen (Issue #305)', () async {
+    Demo.restart('bsp');
+    final img = base64Encode(List<int>.generate(300, (n) => n % 256));
+    expect(await err('incident/photo', {'data': img}), 'Nur Teilnehmende können Fotos senden');
+    await c('incident/join', {'mode': 'direct'});
+    expect(await err('incident/photo', {'data': 'x'}), 'Das Foto fehlt oder ist leer');
+    final r = await c('incident/photo', {'data': img, 'lat': 47.05, 'lon': 8.3, 'dir': 370, 'note': ' Jacke ', 'at': 1});
+    var l = (await c('incident/state'))['photos']['list'] as List;
+    expect(l.length, 1);
+    expect(l.first['dir'], 10);
+    expect(l.first['note'], 'Jacke');
+    expect(l.first['name'], isNotEmpty);
+    expect((await c('photo/get', null, {'id': '${r['id']}'}))['src'], 'data:image/jpeg;base64,$img');
+    await c('incident/photo/save', {'id': r['id'], 'note': 'Schuh'});
+    expect(((await c('photos/list'))['list'] as List).first['note'], 'Schuh');
+    await c('incident/photo/remove', {'id': r['id']});
+    l = (await c('incident/state'))['photos']['list'] as List;
+    expect(l, isEmpty);
   });
 
   test('Annehmen, Leitung, Rettling, Nachricht mit Antwort, Ende', () async {

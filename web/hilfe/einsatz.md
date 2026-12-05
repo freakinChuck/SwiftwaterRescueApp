@@ -202,6 +202,24 @@ Antwortest du nicht (Standard: 60 Sekunden), erhält die Einsatzleitung eine Mel
 
 Meldungen enden auch, wenn sich die Person abmeldet oder entfernt wird und wenn der Einsatz endet. Sie stehen im Einsatzlog.
 
+## Fotos {#fotos}
+
+Ist die Funktion «Fotos mit Standort» für den Einsatztyp eingeschaltet, hältst du Beobachtungen vor Ort als Foto fest, zum Beispiel ein Kleidungsstück am Ufer, Treibgut, eine Gefahrenstelle oder einen Zugang. Der Knopf **Fotos** auf der Karte öffnet das Fenster mit der Galerie; ein Zähler zeigt neue Fotos anderer Personen.
+
+**Foto aufnehmen:** Tippe auf **📷 Foto aufnehmen**. Am Handy öffnet sich die Kamera, am Computer die Dateiwahl. Im Dialog **Foto senden** siehst du eine Vorschau und kannst:
+
+- eine **Bemerkung** schreiben (optional, z. B. «Jacke am Ufer»),
+- **Standort mitsenden** (mit Genauigkeit) an- oder abwählen,
+- **Blickrichtung mitsenden** an- oder abwählen. Sie stammt aus dem Kompass des Geräts, sonst aus der Bewegungsrichtung des GPS; ohne beides fehlt die Zeile.
+
+Die App verkleinert das Foto vor dem Senden (Standard: längste Seite 1600 Pixel). Ohne Verbindung wartet es im Fenster («Ein Foto wartet auf die Verbindung») und wird nachgesendet, sobald die Verbindung zurück ist. Wurde der Einsatz inzwischen beendet, wird es abgelehnt. Ist der Speicher des Einsatzes voll (Anzeige unter der Galerie), nimmt der Server keine weiteren Fotos an.
+
+**Auf der Karte:** Fotos mit Standort erscheinen als Vorschaubild mit einem Kegel in Blickrichtung. Ein Tipp öffnet ein Popup mit Zeit, Person und Bemerkung. Die Ebene schaltest du im Fenster [Ansicht](#karte/ansicht) unter «Fotos» ein und aus.
+
+**Grossansicht:** Ein Tipp auf ein Foto in der Galerie oder im Popup zeigt es gross. Mit ‹ und › blätterst du, **Auf der Karte** springt zum Aufnahmeort, **Navigieren** startet die Route dorthin, **Speichern** legt das Foto auf dem Gerät ab. Bemerkung ändern und Löschen dürfen die Person, die das Foto aufgenommen hat, und die Einsatzleitung; gelöscht wird für alle. Aufnehmen und Löschen stehen im [Einsatzlog](#einsatz/log).
+
+Sehen können die Fotos alle Teilnehmenden und die Einsatzleitung, nie die [öffentliche Ansicht](#leitung/oeffentlich) und nicht die Partnerorganisationen. Nach dem Einsatz sind sie für Personen mit Zugriff auf das Einsatzlog sichtbar und können ins [Lagebild](#leitung/lagebild) und ins [After Action Review](#auswertung/aar) übernommen werden. Fotos können Personen zeigen und enthalten den Standort; sie werden mit dem Einsatz bzw. nach der eingestellten Frist der Anonymisierung gelöscht.
+
 ## Dokumente {#dokumente}
 
 Der Kartenknopf **📚 Dokumente** öffnet die Unterlagen deiner Organisation, auch ohne Einsatz. Zuoberst steht die Suche: Sie findet Titel, Beschreibung, Schlagwörter, den Text von Seiten und den Text von PDFs, mit Seitenzahl. Darunter stehen die Abschnitte, die die Verwaltung eingerichtet hat, zum Beispiel offene Lesebestätigungen, ★ Favoriten, Dokumente an Standorten im Einsatzgebiet, Dokumente für diesen Einsatztyp und die Ordner. Ist es erlaubt, ordnest du die Abschnitte mit **Abschnitte anordnen** für dich.

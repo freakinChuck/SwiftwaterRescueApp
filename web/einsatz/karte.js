@@ -9,7 +9,7 @@ function updFold(){const b=$('#bFold');if(!b)return;$('#fitList').hidden=btnFold
 /* ---------- Funktionen (Issue #35) ---------- */
 // im Einsatz features aus incident/state; ohne Einsatz an, wenn für einen Einsatztyp eingeschaltet (features {real, ex} aus incident/state, vor dem ersten Polling me.features). Unbekannte Schlüssel = an
 const feat=k=>{const f=st&&st.incident&&st.features;if(f)return f[k]!==0;const m=(st&&!st.incident&&st.features)||(me&&me.features),l=m?Object.values(m):[];return !l.length||l.some(x=>x[k]!==0)}; // ohne Einsatz: an, wenn für einen Einsatztyp an
-const PANEL_FEAT={res:'res',msgs:'msg',pois:'poi',hyd:'hydro',vx:'voice',docs:'docs'};
+const PANEL_FEAT={res:'res',msgs:'msg',pois:'poi',hyd:'hydro',vx:'voice',docs:'docs',photos:'photos'};
 /* ---------- Ansicht (Issue #34): Grundkarte und Kartenelemente ein- und ausblenden ---------- */
 // pro Gerät gemerkt: sw_base (Grundkarte), sw_view (ausgeblendete Kategorien), Nachrichten-Markierungen wie bisher in sw_msgmarks.
 // Kategorien ausgeschalteter Funktionen fehlen; das Ausblenden einzelner Markierungen und Bereiche gilt zusätzlich. Nur die Karte, die Listen bleiben.
@@ -60,7 +60,7 @@ function drawNote(){const n=$('#areaNote');if(!n)return;const pick=window.markPi
   if(more){n.setAttribute('role','button');n.setAttribute('aria-expanded',areaOpen);n.tabIndex=0}else{n.removeAttribute('role');n.removeAttribute('aria-expanded');n.removeAttribute('tabindex')}
   n.innerHTML=pick?esc(pick):!more?esc(areaInfo):areaOpen?areaLines.map(l=>`<div class="ln">${esc(l)}</div>`).join('')+'<div class="tg">▴ weniger</div>':`${esc(areaShort)} <span class="tg">▸ Details</span>`;
   n.hidden=!(areaInfo||pick)}
-function drawMap(){const n=$('#areaNote');selfSync();pinfoDraw();drawMsgMarks();drawPois();geoSync();drawRes();drawAir();drawHydro();drawMeteo();drawFlow();drawVeh();drawOthers();if(!st||!st.incident){areaIn=null;swDraw(null);if(n)n.hidden=true;return}const i=st.incident;['pls','area','pp','rm'].forEach(k=>layers[k]&&map.removeLayer(layers[k]));
+function drawMap(){const n=$('#areaNote');selfSync();pinfoDraw();drawMsgMarks();drawPois();geoSync();drawRes();drawAir();drawHydro();drawMeteo();drawFlow();drawVeh();drawOthers();phDraw();if(!st||!st.incident){areaIn=null;swDraw(null);if(n)n.hidden=true;return}const i=st.incident;['pls','area','pp','rm'].forEach(k=>layers[k]&&map.removeLayer(layers[k]));
   layers.pls=L.layerGroup(plsList().map(p=>navOn(L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:`<div class="pls${p.on?'':' off'}"></div>`,iconSize:[22,22],iconAnchor:[11,11]})}).bindTooltip(esc(p.label+' · '+fmtDT(p.at))),p.lat,p.lon,p.label)));if(vis('pls'))layers.pls.addTo(map);
   try{layers.area=drawArea(i);if(layers.area&&vis('area'))layers.area.addTo(map)}catch(e){console.error('Suchgebiet',e);areaEta=null;areaInfo='Fehler Suchgebiet: '+e.message;areaLines=[areaInfo];areaShort=''}drawNote();checkArea();
   // Einsatzelemente gruppieren, wenn sie im Bild < 40 px auseinanderliegen

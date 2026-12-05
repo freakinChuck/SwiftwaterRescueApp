@@ -132,7 +132,7 @@ Vorbereitete Übungen, geplante Sekundäreinsätze und freie Ereignisse mit ihre
 
 ### Funktionen {#funktionen}
 
-Je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen, Externe, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, feste Standorte, Pegel & Abfluss, Unwetterwarnungen, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge. Ausgeschaltete Funktionen verschwinden sofort aus der Einsatz-App, auch im laufenden Einsatz; die bisherigen Daten bleiben erhalten.
+Je Einsatztyp ein- und ausschaltbar: Suchgebiet, Rettlinge, Nachrichten, Markierungen, Externe, Flussdistanz, öffentliche Ansicht, Aufzeichnung, Navigation, feste Standorte, Pegel & Abfluss, Unwetterwarnungen, Personeninfo, Geodaten-Ebene, Funk, Fahrzeuge, Fotos mit Standort. Ausgeschaltete Funktionen verschwinden sofort aus der Einsatz-App, auch im laufenden Einsatz; die bisherigen Daten bleiben erhalten.
 
 ![Funktionen je Einsatztyp](img/admin-funktionen.jpg)
 
@@ -170,6 +170,17 @@ Die Funktion zeigt auf der Karte, welche Strecken des Suchgebiets abgesucht wurd
 - **Zeit bis zum Verblassen**: über wie viele Stunden das Grün einer abgesuchten Strecke blasser wird (1–48 h, Standard 2 h); sie zählt danach weiterhin als abgesucht.
 
 Gespeichert wird ein grobes Standortraster mit Zeitpunkt und Person; es wird mit der Aufzeichnung gelöscht (siehe Datenschutz).
+
+Recht: «Funktionen einstellen».
+
+### Fotos {#fotos}
+
+Einsatzkräfte halten Beobachtungen vor Ort als Foto mit Standort fest (Bedienung: Kapitel «Einsatz», «Fotos»). Die Funktion selbst schaltest du je Einsatztyp unter **Funktionen** ein und aus («Fotos mit Standort»). Einstellungen:
+
+- **Speicher je Einsatz** (MB, Standard 200): ist er voll, nimmt der Server keine weiteren Fotos an, bis die Einsatzleitung welche löscht. Der Webspace des Servers muss für alle Einsätze reichen.
+- **Längste Seite der Fotos** (Pixel, Standard 1600) und **JPEG-Qualität** (Standard 75 %): Das Gerät verkleinert jedes Foto vor dem Senden entsprechend (etwa 0.3 bis 0.6 MB je Foto).
+
+Die Fotos liegen nur auf dem Server und sind nur mit Anmeldung abrufbar. Sie sind Personendaten (Standort, mögliche Personen im Bild): Sie werden mit dem Einsatz gelöscht oder mit der Stufe «Fotos löschen» der [Anonymisierung](#anonymisierung).
 
 Recht: «Funktionen einstellen».
 
@@ -276,7 +287,9 @@ Was Teilnehmende unter «Meine Einsätze» sehen: aus, anonym (Standard) oder vo
 
 ### Anonymisierung {#anonymisierung}
 
-Personendaten beendeter Einsätze in Stufen entfernen: Anzeige anonymisieren, Sprachaufnahmen löschen, Replay, Protokoll, Freitexte, Teilnahmen vom Konto lösen, Aufzeichnung löschen. Je Stufe und Einsatztyp eine Frist für die automatische Ausführung. Ausser der Anzeige sind die Stufen nicht umkehrbar.
+Personendaten beendeter Einsätze in Stufen entfernen: Anzeige anonymisieren, Sprachaufnahmen löschen, Replay, Protokoll, Freitexte, Teilnahmen vom Konto lösen, Fotos löschen, Aufzeichnung löschen. Je Stufe und Einsatztyp eine Frist für die automatische Ausführung. Ausser der Anzeige sind die Stufen nicht umkehrbar.
+
+Die Stufe **Fotos löschen** entfernt die Fotos des Einsatzes samt Standort und Bemerkung (Standard: 365 Tage nach dem Einsatzende, bei Übungen 180 Tage). Die Stufen Protokoll und Teilnahmen lösen zusätzlich die Person von den Fotos, die Stufe Freitexte entfernt die Bemerkungen. Fotos, die du ins Lagebild-PDF oder ins After Action Review übernommen hast, bleiben dort als Kopie bestehen.
 
 ![Anonymisierung](img/admin-anonymisierung.jpg)
 

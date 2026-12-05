@@ -12,9 +12,10 @@ const ANON_STEPS = [
   'log' => ['Einsatzprotokoll pseudonymisieren', 'Log-Einträge und Nachrichten verlieren die Verbindung zu den Benutzerkonten, Namen im Text werden ersetzt, Beschreibungen der Rettlinge entfallen. Vornamen allein oder Spitznamen erkennt die Ersetzung nicht.', 1],
   'texts' => ['Personenangaben und Freitexte entfernen', 'Namen und Beschreibungen von Rettlingen und externen Einsatzkräften werden auch in den Einsatzdaten ersetzt, Bezeichnungen von Markierungen und Bereichen anonymisiert und Nachrichtentexte gelöscht. Pseudonymisiert vorher das Einsatzprotokoll.', 1],
   'parts' => ['Teilnahmen vom Konto lösen', 'Die Teilnahmen verlieren die Verbindung zu den Benutzerkonten: Der Einsatz fehlt danach in der Statistik pro Person und in «Meine Einsätze» der Teilnehmenden, Log, Replay und After Action Review zeigen nur noch Bezeichnungen. Pseudonymisiert vorher Replay und Einsatzprotokoll. Der Inhalt des After Action Reviews bleibt unverändert.', 1],
+  'photos' => ['Fotos löschen', 'Die Fotos aus dem Einsatz (Funktion «Fotos») werden mit Standort und Bemerkung gelöscht. Fotos können Personen zeigen, auch Rettlinge.', 1], // Issue #305
   'track' => ['Aufzeichnung löschen', 'Standortverläufe, aufgezeichnete Zeiträume und Helikopterspuren werden gelöscht, ein Replay gibt es danach nicht mehr.', 1],
 ];
-const ANON_DEFAULT = ['view' => [90, 30], 'voice' => [90, 30], 'replay' => [180, 90], 'log' => [365, 180], 'texts' => [730, 365], 'parts' => [730, 365], 'track' => [365, 180]]; // steht vor den öffentlichen Routen (legal, Issue #102)
+const ANON_DEFAULT = ['view' => [90, 30], 'voice' => [90, 30], 'replay' => [180, 90], 'log' => [365, 180], 'texts' => [730, 365], 'parts' => [730, 365], 'photos' => [365, 180], 'track' => [365, 180]]; // steht vor den öffentlichen Routen (legal, Issue #102)
 // Für Einsatzkräfte gibt es nur «anonymisiert»: Jede Stufe ausser track macht Log und Replay in «Meine Einsätze» anonym, auch bei my_runs full
 function anonAny($i) { return $i['rp_anon'] !== null || (int)$i['log_anon'] || (int)$i['view_anon'] || (int)$i['txt_anon'] || (int)$i['part_anon']; }
 // Bezeichnungen je Einsatz: Teilnehmende «Einsatzkraft N» (Reihenfolge der Teilnahme), übrige beteiligte Konten (Ersteller, Verwaltung) «Person N»,
@@ -75,6 +76,7 @@ function anonTodo($inc, $k) { switch ($k) {
   case 'log': return !(int)$inc['log_anon'];
   case 'texts': return !(int)$inc['txt_anon'];
   case 'parts': return !(int)$inc['part_anon'];
+  case 'photos': return phTodo($inc['id']); // Fotos (Issue #305)
   case 'track': return (bool)(int)$inc['recorded']; } return false; }
 // eine Stufe an einem beendeten Einsatz ausführen, in einer Transaktion; false = nichts zu tun (schon erledigt, nicht beendet, keine Aufzeichnung)
 // how: Zusatz im Log, z. B. «(Verwaltung)» oder «(automatisch …)». Die Einträge stehen ohne Person (wie Issue #54).
@@ -84,7 +86,7 @@ function anonDo($id, $k, $how) { global $db;
     $s = $db->prepare("SELECT * FROM incidents WHERE id=?"); $s->execute([(int)$id]); $inc = $s->fetch(); $s->closeCursor();
     if (!$inc || $inc['ended_at'] === null || !anonTodo($inc, $k)) { $db->rollBack(); return false; }
     if ($k !== 'view') archSnap($inc); // Einsatzarchiv (Issue #250): vor der ersten endgültigen Stufe und vor jedem Schreiben vollständig sichern, schlägt es fehl, keine Anonymisierung
-    if ($k !== 'track' && $k !== 'voice') aarArchive($inc); // vor dem ersten Eingriff, in derselben Transaktion: ohne Sicherung keine Anonymisierung («Aufzeichnung löschen» betrifft das Review nicht)
+    if ($k !== 'track' && $k !== 'voice' && $k !== 'photos') aarArchive($inc); // vor dem ersten Eingriff, in derselben Transaktion: ohne Sicherung keine Anonymisierung («Aufzeichnung löschen» betrifft das Review nicht)
     if ($k === 'texts' && !(int)$inc['log_anon'] && anonStep($inc, 'log', $how)) $inc['log_anon'] = 1; // Freitexte setzen das pseudonymisierte Protokoll voraus (danach fehlten die Namen für die Ersetzung)
     if ($k === 'parts') { // Replay und Protokoll brauchen die Konten für ihre Bezeichnungen, also zuerst
       if ((int)$inc['recorded'] && $inc['rp_anon'] === null && anonStep($inc, 'replay', $how)) $inc['rp_anon'] = '[]';
@@ -104,6 +106,10 @@ function anonStep($inc, $k, $how) { global $db; $id = (int)$inc['id'];
     foreach ($vs as $v) voiceDelAudio($v);
     $db->prepare("UPDATE incidents SET voice_anon=1 WHERE id=?")->execute([$id]);
     logev($id, null, 'anon', "Sprachaufnahmen gelöscht $how"); return true;
+  case 'photos': // Fotos löschen (Issue #305): Zeilen und Dateien (die Dateien nach der Transaktion)
+    if (!phTodo($id)) return false; phAnon($id, 'del');
+    $db->prepare("UPDATE incidents SET photo_anon=1 WHERE id=?")->execute([$id]);
+    logev($id, null, 'anon', "Fotos gelöscht $how"); return true;
   case 'replay':
     if (!$claim("UPDATE incidents SET rp_anon='[]' WHERE id=? AND rp_anon IS NULL AND recorded=1")) return false;
     $c = anonCtx($id); $people = [];
@@ -132,6 +138,7 @@ function anonStep($inc, $k, $how) { global $db; $id = (int)$inc['id'];
     $up = $db->prepare("UPDATE voice SET transcript=?, from_label=?, user_id=NULL WHERE id=?");
     foreach ($s->fetchAll() as $r) $up->execute([anonText($r['transcript'], $c), $r['user_id'] !== null ? $who($r['user_id']) : $r['from_label'], $r['id']]);
     $db->prepare("UPDATE incidents SET message=? WHERE id=?")->execute([anonText($inc['message'], $c), $id]);
+    phAnon($id, 'uid'); // Fotos (Issue #305): ohne Person wie Nachrichten
     logev($id, null, 'anon', "Einsatzprotokoll anonymisiert $how"); return true;
   case 'texts':
     if (!$claim("UPDATE incidents SET txt_anon=1 WHERE id=? AND txt_anon=0")) return false;
@@ -141,7 +148,7 @@ function anonStep($inc, $k, $how) { global $db; $id = (int)$inc['id'];
     $s = $db->prepare("SELECT id,name FROM pois WHERE incident_id=?"); $s->execute([$id]); $up = $db->prepare("UPDATE pois SET name=? WHERE id=?");
     foreach ($s->fetchAll() as $r) $up->execute([anonText($r['name'], $c), $r['id']]);
     $db->prepare("UPDATE messages SET text='(Text entfernt)' WHERE incident_id=?")->execute([$id]);
-    $db->prepare("UPDATE voice SET transcript='(Text entfernt)' WHERE incident_id=? AND transcript IS NOT NULL")->execute([$id]); // Transkripte der Durchsagen (Issue #113)
+    $db->prepare("UPDATE voice SET transcript='(Text entfernt)' WHERE incident_id=? AND transcript IS NOT NULL")->execute([$id]); phAnon($id, 'note'); // Fotos (Issue #305): Bemerkungen // Transkripte der Durchsagen (Issue #113)
     $db->prepare("DELETE FROM fb_ans WHERE incident_id=?")->execute([$id]); $db->prepare("UPDATE fb_req SET note=NULL, closed_at=COALESCE(closed_at,?) WHERE incident_id=?")->execute([time(), $id]); // Einsatzfeedback (Issue #103): Freitexte; ein freigegebenes Review hat es vorher gesichert
     $s = $db->prepare("SELECT id,note FROM chk_defects WHERE incident_id=?"); $s->execute([$id]); $up = $db->prepare("UPDATE chk_defects SET note=? WHERE id=?"); // Mängel (Issue #248): Namen in der Bemerkung
     foreach ($s->fetchAll() as $r) $up->execute([anonText($r['note'], $c), $r['id']]);
@@ -157,6 +164,7 @@ function anonStep($inc, $k, $how) { global $db; $id = (int)$inc['id'];
     $db->prepare("UPDATE sos SET lat=NULL, lon=NULL, ack_by=NULL, ended_by=NULL WHERE incident_id=?")->execute([$id]);
     $db->prepare("UPDATE dman SET lat=NULL, lon=NULL, ended_by=NULL WHERE incident_id=?")->execute([$id]);
     swAnon($id); // abgesuchte Strecken (Issue #243): ohne Person
+    phAnon($id, 'uid'); // Fotos (Issue #305): ebenso
     $db->prepare("UPDATE participants SET dm_lat=NULL, dm_lon=NULL WHERE incident_id=?")->execute([$id]);
     // übrige Verweise auf Konten in den Einsatzdaten (ausgelöst von, erfasst/markiert/gerettet von); das After Action Review bleibt unverändert
     $db->prepare("UPDATE incidents SET created_by=NULL WHERE id=?")->execute([$id]);
@@ -203,9 +211,10 @@ function anonRoute($route) { global $_, $any, $c, $cfg, $days, $db, $def, $done,
   out(['ok' => true]);
  /* ---------- Anonymisierung einstellen und anwenden (Issue #87) ---------- */
  case 'anon/cfg': need('anon'); // Stufen, Einstellung und alle beendeten Einsätze mit ihrem Stand (für die Massenanonymisierung)
-  $rows = array_map(fn($r) => kindAdd(ints($r, ['id', 'alarm_at', 'ended_at', 'recorded', 'rp_anon', 'log_anon', 'view_anon', 'txt_anon', 'part_anon', 'accepted', 'rec_del', 'voice_anon', 'voice_todo'])), $db->query(
+  $rows = array_map(fn($r) => kindAdd(ints($r, ['id', 'alarm_at', 'ended_at', 'recorded', 'rp_anon', 'log_anon', 'view_anon', 'txt_anon', 'part_anon', 'accepted', 'rec_del', 'voice_anon', 'voice_todo', 'photo_anon', 'photo_todo'])), $db->query(
     "SELECT i.id,i.message,i.alarm_at,i.ended_at,i.kind_id,i.recorded,CASE WHEN i.rp_anon IS NULL THEN 0 ELSE 1 END rp_anon,i.log_anon,i.view_anon,i.txt_anon,i.part_anon,COALESCE(i.voice_anon,0) voice_anon,
-      (SELECT COUNT(*) FROM voice v WHERE v.incident_id=i.id AND v.file IS NOT NULL) voice_todo,
+      (SELECT COUNT(*) FROM voice v WHERE v.incident_id=i.id AND v.file IS NOT NULL) voice_todo, COALESCE(i.photo_anon,0) photo_anon,
+      (SELECT COUNT(*) FROM photos f WHERE f.incident_id=i.id AND f.file IS NOT NULL) photo_todo,
       (SELECT COUNT(*) FROM participants p WHERE p.incident_id=i.id AND p.mode<>'declined') accepted,
       (SELECT COUNT(*) FROM incident_log l WHERE l.incident_id=i.id AND (l.kind='anon' AND l.text LIKE 'Aufzeichnung gelöscht%' OR l.kind='rec' AND l.text LIKE 'löscht die Aufzeichnung%')) rec_del FROM incidents i WHERE i.ended_at IS NOT NULL ORDER BY i.alarm_at DESC, i.id DESC")->fetchAll()); // rec_del: Aufzeichnung gelöscht, sonst nicht von «nie aufgezeichnet» zu unterscheiden; aus dem Log, gilt also auch für bereits gelöschte
   $kl = array_values(array_map(fn($k) => ['id' => $k['id'], 'name' => $k['name'], 'color' => $k['color']], array_filter(kinds(), fn($k) => !$k['deleted'])));

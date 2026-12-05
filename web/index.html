@@ -125,11 +125,20 @@ body.jb #dmBar{top:calc(7.2rem + env(safe-area-inset-top))}body.sosb #dmBar{top:
 #vxMicB{width:100%;padding:.2rem .3rem;border-radius:12px;background:#0f2430e6;border:1px solid var(--line);color:#fff;font-size:.72rem;line-height:1.15;box-shadow:0 2px 8px #0009}#vxMicB.on{background:#1f6b45;border-color:var(--ok)}
 #vxFcL{font-size:.7rem;background:#0f2430e6;border:1px solid var(--line);border-radius:10px;padding:0 .4rem;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:760px){body.so #vxFab{left:calc(400px + 1rem)}}
-#msgs,#pois,#res,#hyd,#docs,#ccp{position:fixed;right:.7rem;top:calc(7.4rem + env(safe-area-inset-top));bottom:calc(23.1rem + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 1.4rem));z-index:1050;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 10px #000a;display:flex;flex-direction:column}
+#msgs,#pois,#res,#hyd,#docs,#ccp,#phw{position:fixed;right:.7rem;top:calc(7.4rem + env(safe-area-inset-top));bottom:calc(23.1rem + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 1.4rem));z-index:1050;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 10px #000a;display:flex;flex-direction:column}
 .phead{display:flex;align-items:center;gap:.5rem;padding:.4rem .4rem .4rem .8rem;border-bottom:1px solid var(--line)}.phead b{flex:1}.phead button{padding:.3rem .6rem}
-#peopleList,#msgList,#poiList,#resList,#hydList,#docList,#ccpL{overflow:auto;padding:.2rem .7rem .7rem;flex:1;min-height:0}
+#peopleList,#msgList,#poiList,#resList,#hydList,#docList,#ccpL,#phList{overflow:auto;padding:.2rem .7rem .7rem;flex:1;min-height:0}
 /* am Handy decken die Seitenfenster die Kartenknöpfe ab (sonst bleibt zu wenig Höhe), geschlossen wird über ✕ */
-@media(max-width:759px){#vx{top:calc(4.2rem + env(safe-area-inset-top));left:.7rem;width:auto}#people,#msgs,#pois,#res,#hyd,#docs,#ccp{bottom:calc(.7rem + env(safe-area-inset-bottom))}}
+@media(max-width:759px){#vx{top:calc(4.2rem + env(safe-area-inset-top));left:.7rem;width:auto}#people,#msgs,#pois,#res,#hyd,#docs,#ccp,#phw{bottom:calc(.7rem + env(safe-area-inset-bottom))}}
+/* Fotos (Issue #305): Galerie, Kartensymbol, Grossansicht */
+#phForm{padding:.5rem .7rem;border-top:1px solid var(--line)}#phForm button{width:100%}.phq{background:#fff4d6;color:#5c4400;border-radius:6px;padding:.35rem .5rem;margin:.4rem 0;font-size:.85rem}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.4rem;margin-top:.4rem}.phit{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.phit img{width:100%;aspect-ratio:1;object-fit:cover;background:#26333b;display:block}.phit span{font-size:.72rem;padding:.2rem .3rem;color:var(--mut);overflow-wrap:anywhere}.phit b{color:var(--fg);font-weight:500}
+.phmk{width:38px;height:38px;border-radius:7px;border:3px solid #f59e0b;background:#26333b;box-shadow:0 1px 4px #0009;overflow:hidden;box-sizing:border-box}.phmk img{width:100%;height:100%;object-fit:cover;display:block}
+.phpop .phbig{display:block;padding:0;margin:0 0 .4rem;background:none;border:0;width:100%}.phpop .phbig img{width:100%;max-height:180px;object-fit:cover;border-radius:6px;display:block}
+.phprev{max-width:100%;max-height:40vh;border-radius:6px;display:block;margin:.4rem auto}
+#phv .phvc{max-width:min(960px,96vw);width:auto}#phv .phvbar{display:flex;align-items:center;gap:.6rem}#phv .phvbar span{flex:1}#phv .phvimg{position:relative;text-align:center;margin:.4rem 0}
+#phv .phvimg img{max-width:100%;max-height:68vh;border-radius:6px;background:#26333b}#phv .phnav{position:absolute;top:50%;transform:translateY(-50%);font-size:1.6rem;padding:.2rem .7rem;opacity:.85}#phv .phnav.l{left:.3rem}#phv .phnav.r{right:.3rem}
 /* Einsatzkonzepte (Issue #260): Hinweis auf der Karte, Seitenfenster «Einsatzkonzept laden», Karte im Register «Leitung» */
 #ccBan{position:fixed;top:calc(3.9rem + env(safe-area-inset-top));left:4rem;right:4rem;z-index:1001;background:#3b1f6e;border:1px solid #9b7be6;color:#fff;border-radius:8px;padding:.55rem .7rem;box-shadow:0 2px 8px #000a;font-size:.92rem}body.jb #ccBan{top:calc(7.4rem + env(safe-area-inset-top))}
 #ccBan>b{display:block;font-size:1rem}#ccBan .mut{color:#d6c8f5;font-size:.84rem}#ccBan .bb{display:flex;gap:.4rem;margin-top:.45rem}#ccBan .bb button{flex:1;padding:.45rem .4rem}#ccBan .bb .pri,#ccpF .pri,.ccrow .pri{background:#7b4bd6;border-color:#7b4bd6}
@@ -243,6 +252,7 @@ body.fc #wtSelf{top:calc(6.9rem + env(safe-area-inset-top))}body.jb #wtSelf{top:
 <script src="einsatz/meteo.js?v=0"></script><!-- Unwetterwarnungen (Issue #247) -->
 <script src="einsatz/karte.js?v=0"></script>
 <script src="einsatz/abgesucht.js?v=0"></script><!-- Abgesuchte Strecken (Issue #243) -->
+<script src="einsatz/fotos.js?v=0"></script><!-- Fotos mit Standort (Issue #305) -->
 <script src="einsatz/menue.js?v=0"></script>
 <script src="einsatz/aufgebot.js?v=0"></script>
 <script src="einsatz/fenster.js?v=0"></script>
