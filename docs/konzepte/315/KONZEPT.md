@@ -1,10 +1,10 @@
 # Konzept: Neubau auf .NET und Angular (Issue #315)
 
-Version 2 vom 05.12.2026, Entwurf. Grundlage: Issue #315 («Die Architektur der Software soll auf .NET Core und Angular-Frontend umgestellt werden. Dabei soll der Code nach einer professionellen Struktur erstellt werden.») und das Interview mit dem Auftraggeber vom 05.12.2026 (Zusammenfassung im [Kommentar im Issue](https://github.com/freakinChuck/SwiftwaterRescueApp/issues/315#issuecomment-7444176843)). Version 2 nimmt die Antworten auf die offenen Punkte aus einem zweiten Interview vom selben Tag auf (Entscheide 12 bis 19).
+Version 2 vom 05.12.2026, Entwurf. Grundlage: Issue #315 («Die Architektur der Software soll auf .NET Core und Angular-Frontend umgestellt werden. Dabei soll der Code nach einer professionellen Struktur erstellt werden.») und das Interview mit dem Auftraggeber vom 05.12.2026 (Zusammenfassung im [Kommentar im Issue](https://github.com/freakinChuck/SwiftwaterRescueApp/issues/315#issuecomment-7444176843)). Version 2 nimmt die Antworten auf die offenen Punkte aus einem zweiten Interview vom selben Tag auf (Entscheide 12 bis 20).
 
 Weitere Dokumente:
 - [FACHGEBIETE.md](FACHGEBIETE.md): Aufteilung in Module, Zuordnung der heutigen Tabellen, Dateien und Anforderungen, Reihenfolge der Umsetzung
-- [adr/](adr/): Architekturentscheide (ADR 0001 bis 0012)
+- [adr/](adr/): Architekturentscheide (ADR 0001 bis 0013)
 
 ## 1. Ziel und Rahmen
 
@@ -13,7 +13,7 @@ Weitere Dokumente:
 **Entscheide des Auftraggebers**
 1. Betrieb auf **Azure** als **mandantenfähige Plattform**; daneben **On-Premise auf Windows/IIS**. Die Vorgabe «läuft auf cyon Webhosting» gilt für den Neubau nicht.
 2. Bestehende Installationen werden **einmal migriert**, ein Parallelbetrieb ist nicht nötig.
-3. **MSSQL** (Azure SQL bzw. SQL Server) für die Systemdaten, **PostgreSQL/PostGIS getrennt** für die Geodaten.
+3. **MSSQL** (Azure SQL bzw. SQL Server) für die Systemdaten, **PostgreSQL/PostGIS getrennt** für die Geodaten, weiterhin **extern** betrieben und über die **PostGIS-API** angesprochen.
 4. Trennung der Mandanten **wahlweise**: gemeinsame Datenbank oder eigene Datenbank je Mandant.
 5. **Föderation bleibt**, auch zu On-Premise-Instanzen. Zwischen Mandanten derselben Plattform gelten **dieselben Regeln** wie heute zwischen getrennten Servern.
 6. **Eigene Benutzerkonten** (ASP.NET Core Identity), **ein Konto für mehrere Organisationen**.
@@ -30,6 +30,7 @@ Weitere Dokumente:
 17. **Fachbegriffe im Code deutsch**, technische Begriffe englisch.
 18. **.NET 10 LTS**, Wechsel auf die nächste LTS nach der Umschaltung.
 19. Das Konzept bleibt hier als Stand der Planung; **ADRs und Paritätsliste ziehen ab Etappe 0 ins neue Repository** (`docs/`).
+20. Kostenrahmen des Testsystems in zwei Stufen (etwa 0 bis 2 CHF bzw. 17 bis 21 CHF pro Monat), [ADR 0013](adr/0013-kostenrahmen-testsystem.md).
 
 **Nicht-Ziele**
 - Keine Microservices, kein Event-Sourcing, keine neue Fachlichkeit während des Neubaus. Neue Wünsche kommen nach der Umschaltung, ausser sie werden in der PHP-Version umgesetzt (Entscheid 8).
@@ -124,7 +125,7 @@ Details: [ADR 0003](adr/0003-datenhaltung.md), [ADR 0004](adr/0004-mandanten.md)
 
 - **MSSQL** für alle Systemdaten, Zugriff über **EF Core**, Schema über **EF-Migrationen** statt `ALTER TABLE` beim Aufruf. Ein `DbContext` je Modul mit eigenem Schema (`einsatz.*`, `identitaet.*` …), damit die Grenzen der Module auch in der Datenbank sichtbar sind.
 - **Standorte** (Einsatzkräfte, Markierungen, Bereiche, Suchgebiet, Spuren) im System als `geography` von SQL Server (NetTopologySuite). Damit sind Abfragen wie «Markierungen im Bereich» ohne PostGIS möglich.
-- **PostGIS** bleibt eine getrennte Datenbank, nur für die **Geodaten** (Gewässernetz, Objekte am Gewässer). Das Modul `Geodaten` liest sie über Npgsql bzw. die heutigen Rückfälle (PostGIS-API, Overpass, Cache). Die Befüllung mit den Skripten in `scripts/postgis/` bleibt; sie ziehen ins neue Repository um.
+- **PostGIS** bleibt eine getrennte Datenbank, nur für die **Geodaten** (Gewässernetz, Objekte am Gewässer). Sie bleibt extern auf dem bestehenden PostGIS-Server; das Modul `Geodaten` liest sie über die **PostGIS-API**, mit Rückfall Overpass und einem Zwischenspeicher in MSSQL bzw. der Ablage. Direkter Zugriff über Npgsql bleibt optional für On-Premise-Instanzen. Die Befüllung mit den Skripten in `scripts/postgis/` bleibt; sie ziehen ins neue Repository um.
 - **Dateien** (Fotos, Dokumente, Sprachaufnahmen, gesicherte After Action Reviews, Kartenkacheln `osm.pmtiles`) liegen nicht in der Datenbank, sondern in einer Ablage hinter `IDateiAblage`: Azure Blob Storage oder Dateisystem.
 - **Zahlen und Einheiten**: gespeichert wird wie heute in SI-Einheiten (m/s, m), Umrechnung nur in der Anzeige.
 - **Zeiten** als `DateTimeOffset` in UTC; die Zeitzone der Organisation ist eine Einstellung des Mandanten.
@@ -188,6 +189,7 @@ Details: [ADR 0008](adr/0008-azure-und-iis.md).
 | Overpass, PostGIS-API | Adapter im Modul Geodaten, Abrufe über `NetzPruefung` (heute `netCheck`) |
 
 - Hintergrunddienste sind `BackgroundService` im selben Prozess. Auf IIS braucht der App-Pool «AlwaysRunning» und «Preload». Mehrere Instanzen auf Azure stimmen sich über eine **Sperre in der Datenbank** ab, damit eine Aufgabe nur einmal läuft.
+- Hintergrunddienste greifen **nur bei einem Ereignis** auf die Datenbank zu: Zeitpläne (Totmann, Wasserzeit) und Einstellungen (E-Mail-Alarm) liegen im Speicher. So kann eine Serverless-Datenbank pausieren ([ADR 0013](adr/0013-kostenrahmen-testsystem.md)).
 - Jeder externe Dienst liegt hinter einer Schnittstelle in `Application` und einem Adapter in `Infrastructure`. Zeitlimits, Wiederholung und Protokoll laufen über `Microsoft.Extensions.Http.Resilience`.
 - Protokoll wie heute `alog`: Ereignisse der externen Dienste und wichtige Abläufe, **nie** Passwörter, Schlüssel, Standorte oder Einsatzinhalte. Umgesetzt mit strukturiertem Logging (Serilog bzw. `ILogger`), auf Azure nach Application Insights, im Programm einsehbar wie das heutige Applikationslog.
 
@@ -230,9 +232,9 @@ Details: [ADR 0012](adr/0012-migration.md).
 
 ## 15. Offene Punkte
 
-Geklärt im zweiten Interview (Entscheide 12 bis 19): Repository, Adressen der Mandanten, Azure-Abonnement und Region, .NET-Version, Umschaltung der App, Demo ohne Netz, Sprache im Code, Ort des Konzepts.
+Geklärt im zweiten Interview (Entscheide 12 bis 20): Repository, Adressen der Mandanten, Azure-Abonnement und Region, .NET-Version, Umschaltung der App, Demo ohne Netz, Sprache im Code, Ort des Konzepts.
 
 Noch offen:
-1. **Kostenrahmen** für Azure (App Service, Azure SQL, PostgreSQL, SignalR, Ablage). Wird vor Etappe 0 als ADR festgehalten, mit einer Schätzung für die heutigen Organisationen.
+1. **Kostenrahmen des Produktivbetriebs** (der des Testsystems steht in [ADR 0013](adr/0013-kostenrahmen-testsystem.md)); als ADR vor der Umschaltung, mit einer Schätzung für die heutigen Organisationen.
 2. **Vektorkarte** (`osm.pmtiles`): Vorschlag Ablage mit Auslieferung über Azure Front Door bzw. CDN; Entscheid in Etappe 5.
 3. **Umfang der Demo ohne Netz**: welche Abläufe sie zeigen muss (Vorschlag: Karte mit Lage, Nachrichten, Suchgebiet ansehen; keine Verwaltung).
