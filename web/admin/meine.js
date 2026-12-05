@@ -40,7 +40,7 @@ function myChk(box,C){if(!box)return;const L=(C&&C.items)||[];if(!L.length){box.
   box.innerHTML=`<h3>Offene Checklisten</h3><div class="mut">Listen nach Einsatzende und fällige Kontrollen, bis sie erledigt sind.</div><div class="scard">${L.map((e,i)=>chkRow(e,i,e.inc?` · Einsatz ${esc(chkFmtD(e.inc.alarm_at))}${e.inc.message?' <span translate="no">'+esc(e.inc.message)+'</span>':''}`:e.due_at?` · fällig seit ${esc(chkFmtD(e.due_at))}`:'')).join('')}</div>`;
   const re=()=>api('my/checks').then(c=>myChk(box,c)).catch(fail);
   box.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>{const e=L[+b.dataset.chk];chkOpen(e,x=>api('my/check',Object.assign({list_id:e.list_id,veh_id:e.veh_id,inc_id:e.inc_id},x)),it=>{if(it.done_at)re()})})}
-async function loadMy(){const el=$('#sMy');let r;const F=await api('my/fb').catch(()=>null),CK=await api('my/checks').catch(()=>null),RE=await api('me/reach',{dkey:myDevKey()}).catch(()=>null);
+async function loadMy(){const el=$('#sMy');let r;const F=await api('my/fb').catch(()=>null),CK=await api('my/checks').catch(()=>null),RE=await api('me/reach').catch(()=>null);
   try{r=await api('my/incidents');myPs=await api('my/stats').then(x=>x.rows).catch(()=>null);if(r.incidents.some(x=>x.aar_rel))aarC=await api('aar/cfg')}catch(e){el.innerHTML='<h2>Meine Einsätze</h2><div id="myReach"></div><div id="myChk"></div><div id="myFb"></div>'+(F&&F.items.length||CK&&CK.items.length?'':'<div class="mut">Nicht verfügbar: '+esc(e.message)+'</div>');myFb($('#myFb'),F);myChk($('#myChk'),CK);myReach($('#myReach'),RE);return}
   const dt=t=>new Date(t*1000).toLocaleString(LOC,{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}),forced=r.mode==='anon';myB=r.btns;const B=myB,bAar=B.aar||B.docx||B.pdf;
   const anyAn=x=>x.view_anon||x.rp_anon||x.log_anon||x.txt_anon;
@@ -59,15 +59,15 @@ async function loadMy(){const el=$('#sMy');let r;const F=await api('my/fb').catc
   el.querySelectorAll('[data-mw]').forEach(b=>b.onclick=()=>aarDl(+b.dataset.mw,'docx','',true));
   el.querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>aarDl(+b.dataset.mp,'pdf','',true));
   el.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>aarArchGet(+b.dataset.mc))}
-// Erreichbarkeit (Issue #308): Hinweis, solange ein eigenes Gerät Probleme hat (z. B. letzten stillen Test nicht erhalten, Push aus), mit Weg zum persönlichen Testalarm (#218)
-function myDevKey(){try{return localStorage.getItem('sw_devkey')||''}catch(e){return''}}
+// Erreichbarkeit (Issue #308): Hinweis, solange eine eigene App Probleme hat (z. B. letzten stillen Test nicht erhalten, Push aus), mit Weg zum persönlichen Testalarm (#218).
+// Geprüft werden nur die Apps; ohne App ein ruhiger Hinweis.
 function myReach(el,R){if(!el)return;if(!R){el.innerHTML='';return}
   const bad=R.devices.filter(d=>d.lvl!=='ok'),ta=NATIVE?'Prüfe es mit einem persönlichen Testalarm: in der App unter Profil → «Testalarm».':'Prüfe es mit einem persönlichen <a href="index.html#einstellungen">Testalarm</a> (Einsatz-App → Einstellungen).';
   const nx=R.drill_next?`<div class="mut">Nächster Probealarm: ${esc(new Date(R.drill_next*1000).toLocaleString(LOC,{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))}</div>`:'';
-  if(!R.devices.length){el.innerHTML=`<div class="rhint"><b>Kein Gerät gemeldet.</b> Öffne die App oder die Einsatz-App auf dem Gerät, mit dem du alarmiert werden willst, und schalte Push ein.</div>${nx}`;return}
+  if(!R.devices.length){el.innerHTML=`<div class="rhint warn"><b>Keine App angemeldet.</b> Alarme kommen am zuverlässigsten über die App Swiftwater Rescue. Installiere sie auf dem Gerät, mit dem du alarmiert werden willst, melde dich an und erlaube Benachrichtigungen.</div>${nx}`;return}
   if(!bad.length){el.innerHTML=nx;return}
-  el.innerHTML=`<div class="rhint${R.lvl==='ok'?' warn':''}"><b>${R.lvl==='ok'?'Nicht alle deine Geräte sind erreichbar.':'Deine Geräte erhalten Alarme möglicherweise nicht.'}</b>
-    <ul>${bad.map(d=>`<li><span translate="no">${esc(d.name||d.kind)}</span>${d.cur?' (dieses Gerät)':''}: ${d.why.filter(w=>w[0]!=='info').map(w=>esc(w[1])).join(', ')||'eingeschränkt'}</li>`).join('')}</ul><div>${ta}</div></div>${nx}`}
+  el.innerHTML=`<div class="rhint${R.lvl==='ok'?' warn':''}"><b>${R.lvl==='ok'?'Nicht alle deine Apps sind erreichbar.':'Deine App erhält Alarme möglicherweise nicht.'}</b>
+    <ul>${bad.map(d=>`<li><span translate="no">${esc(d.name||d.kind)}</span>${d.cur?' (diese App)':''}: ${d.why.filter(w=>w[0]!=='info').map(w=>esc(w[1])).join(', ')||'eingeschränkt'}</li>`).join('')}</ul><div>${ta}</div></div>${nx}`}
 // Einstellung der Verwaltung: ob und wie Einsatzkräfte ihre Einsätze einsehen (my_runs), sofort gespeichert
 async function loadMyS(){const el=$('#sMyS');let s;try{s=await api('settings')}catch(e){return secErr(el,'Einsicht für Einsatzkräfte',e)}
   el.innerHTML=`<h2>Einsicht für Einsatzkräfte</h2><div class="mut">Wer an einem Einsatz teilgenommen hat (angenommen, auch wenn später ausgetreten), sieht nach dem Einsatzende unter «Meine Einsätze» die unten gewählten Knöpfe. ${instH}</div><div data-inst>

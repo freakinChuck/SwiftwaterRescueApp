@@ -12,7 +12,7 @@ Pour chaque intervention, dans la mesure où l'administration le permet :
 - **Replay** : l'enregistrement sur la carte,
 - **AAR** : l'after action review libéré, en affichage, Word ou PDF.
 
-Si tes propres appareils ne sont pas ou seulement partiellement joignables (par exemple notifications désactivées, optimisation de la batterie, test silencieux non arrivé), une **remarque** en haut indique les raisons et renvoie à l'[alarme de test personnelle](#profil/alarmierung). S'il existe une alarme d'exercice régulière, la prochaine date y figure aussi. Si aucun appareil ne s'est encore signalé, ouvre l'app sur l'appareil avec lequel tu veux être alarmé.
+Si tes apps ne sont pas ou seulement partiellement joignables (par exemple notifications désactivées, optimisation de la batterie, test silencieux non arrivé), une **remarque** en haut indique les raisons et renvoie à l'[alarme de test personnelle](#profil/alarmierung). S'il existe une alarme d'exercice régulière, la prochaine date y figure aussi. Si aucune app n'est connectée, une remarque jaune « Aucune app connectée » apparaît : installe l'app sur l'appareil avec lequel tu veux être alarmé et connecte-toi. Les navigateurs ne sont pas suivis.
 
 Selon le réglage, les autres personnes apparaissent anonymes (« Intervenant 3 »), vous-même toujours avec votre nom. Après une anonymisation, journal et replay sont entièrement anonymes.
 

@@ -31,7 +31,7 @@ Da quel momento ogni accesso (browser e app) chiede il codice. Un codice errato 
 
 > Senza push sul dispositivo l'allarme di prova arriva solo finché l'app è aperta. È proprio ciò che mostra la prova.
 
-L'amministrazione può inoltre avviare regolarmente un **allarme di prova** per tutti; compare come un allarme di prova personale con il titolo «Allarme di prova». Se i tuoi dispositivi sono raggiungibili lo vedi in «I miei interventi».
+L'amministrazione può inoltre avviare regolarmente un **allarme di prova** per tutti; compare come un allarme di prova personale con il titolo «Allarme di prova». Se le tue app sono raggiungibili lo vedi in «I miei interventi».
 
 ## Assenza {#abwesenheit}
 

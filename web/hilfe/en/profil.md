@@ -31,7 +31,7 @@ From then on every login (browser and app) asks for the code. A wrong code count
 
 > Without push on the device, the test alarm only arrives while the app is open. That is exactly what the test shows.
 
-The administration can additionally trigger a regular **drill alarm** for everyone; it appears like a test alarm with the title “Drill alarm”. Whether your devices are reachable is shown under “My operations”.
+The administration can additionally trigger a regular **drill alarm** for everyone; it appears like a test alarm with the title “Drill alarm”. Whether your apps are reachable is shown under “My operations”.
 
 ## Absence {#abwesenheit}
 

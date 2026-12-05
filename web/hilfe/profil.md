@@ -31,7 +31,7 @@ Bei jeder Anmeldung (Browser und App) fragt die App danach nach dem Code. Ein fa
 
 > Ohne Push auf dem Gerät kommt der Testalarm nur, solange die App offen ist. Genau das zeigt der Test.
 
-Die Verwaltung kann zusätzlich regelmässig einen **Probealarm** an alle auslösen; er erscheint wie ein Testalarm mit dem Titel «Probealarm». Ob deine Geräte erreichbar sind, siehst du in «Meine Einsätze».
+Die Verwaltung kann zusätzlich regelmässig einen **Probealarm** an alle auslösen; er erscheint wie ein Testalarm mit dem Titel «Probealarm». Ob deine Apps erreichbar sind, siehst du in «Meine Einsätze».
 
 ## Abwesenheit {#abwesenheit}
 

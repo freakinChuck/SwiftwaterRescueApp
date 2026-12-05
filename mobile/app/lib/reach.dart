@@ -1,6 +1,7 @@
 // Erreichbarkeit (Issue #308, Gegenstück zu web/api/reach.php und reachReport in web/einsatz/offline.js): Die App meldet jedem aktiven Konto
 // den Zustand dieses Geräts (reach/report) beim Start und bei der Rückkehr (nach syncPush), höchstens alle 30 min, sofort bei Änderungen.
-// Stiller Test: Der Server sendet regelmässig einen Daten-Push mit ping (nichts anzeigen); die App quittiert ihn mit ack = ping, auch im Hintergrund.
+// Stiller Test: Der Server sendet regelmässig einen Daten-Push mit ping (nichts anzeigen); die App quittiert ihn mit ack = ping, auch geschlossen im Hintergrund
+// (Android: FCM-Datennachricht hoher Priorität weckt die App; iOS: Hintergrund-Push, das System stellt ihn nicht immer zu, nach Beenden durch den Benutzer gar nicht).
 import 'dart:convert';
 import 'dart:io';
 
@@ -47,14 +48,24 @@ Future<Map<String, dynamic>> _state() async {
 }
 
 /// Zustand an ein Konto melden; ack = stiller Test, den das Gerät gerade erhalten hat (immer senden)
+/// Mit ack nur die Quittung senden, ohne Zustand: Im Hintergrund (App geschlossen) stehen die eigenen Kanäle (sys.dart) nicht zur Verfügung,
+/// der Test soll nur zeigen, dass ein Push das Gerät erreicht und die App aufweckt.
 Future<void> reachReport(Account a, {int? ack, Map<String, dynamic>? st}) async {
   if (!a.active || a.loggedOut) return;
-  st ??= await _state();
   final pa = await prefs.getInt('reach_push');
-  final body = <String, dynamic>{'kind': Platform.isIOS ? 'ios' : 'android', 'st': st, 'push_at': ?pa, 'ack': ?ack};
+  if (ack != null) {
+    try {
+      await a.api.call('reach/report', body: <String, dynamic>{'kind': Platform.isIOS ? 'ios' : 'android', 'ack': ack, 'push_at': ?pa});
+    } catch (e) {
+      debugPrint('Erreichbarkeit ${a.label}: $e');
+    }
+    return;
+  }
+  st ??= await _state();
+  final body = <String, dynamic>{'kind': Platform.isIOS ? 'ios' : 'android', 'st': st, 'push_at': ?pa};
   final k = 'reach_${a.id}', sig = jsonEncode(st), now = DateTime.now().millisecondsSinceEpoch;
   final last = await prefs.getString(k);
-  if (ack == null && last != null) {
+  if (last != null) {
     final m = jsonDecode(last);
     if (m is Map && m['s'] == sig && now - (m['t'] as int? ?? 0) < _repMs) return;
   }

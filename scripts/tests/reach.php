@@ -26,8 +26,9 @@ $zh = new DateTimeZone(REACH_TZ); $ts = fn($s) => (new DateTime($s, $zh))->getTi
 
 // Einstellung: Standard, Grenzen, ungültige Werte
 $c = reachIn(null); $ok($c == REACH_DEFAULT, 'Standard');
-$c = reachIn(['days' => 99, 'idle' => 0, 'drill' => ['on' => 1, 'wd' => 9, 'hm' => '25:00', 'weeks' => 3, 'lvl' => 'none', 'grp' => ['2', 0, -1, 2, 'x']]]);
-$ok($c['days'] === 30 && $c['idle'] === 1, 'Grenzen Tage'); $ok($c['drill']['wd'] === 7 && $c['drill']['hm'] === '10:00' && $c['drill']['weeks'] === 4 && $c['drill']['lvl'] === 'normal', 'ungültiger Probealarm');
+$c = reachIn(['days' => 99, 'drill' => ['on' => 1, 'wd' => 9, 'hm' => '25:00', 'weeks' => 3, 'nth' => 5, 'lvl' => 'none', 'grp' => ['2', 0, -1, 2, 'x']]]);
+$ok($c['drill']['nth'] === 1 && reachIn(['drill' => ['weeks' => 0, 'nth' => -1]])['drill']['weeks'] === 0 && reachIn(['drill' => ['nth' => -1]])['drill']['nth'] === -1, 'monatlich und letzter');
+$ok($c['days'] === 30, 'Grenzen Tage'); $ok($c['drill']['wd'] === 7 && $c['drill']['hm'] === '10:00' && $c['drill']['weeks'] === 4 && $c['drill']['lvl'] === 'normal', 'ungültiger Probealarm');
 $ok($c['drill']['grp'] === [2], 'Gruppen');
 
 // Planung: nächster Termin
@@ -40,8 +41,17 @@ $now = $ts('2027-03-23 19:31'); $ok($fmt(reachDrillAfter($dr, $ts('2027-03-23 19
 // lange niemand da: nächster Termin in der Zukunft
 $now = $ts('2027-05-01 10:00'); $ok(reachDrillAfter($dr, $ts('2027-03-23 19:30')) > $now, 'verpasste Termine überspringen');
 
+// monatlich: erster Samstag, letzter Freitag
+$m1 = ['wd' => 6, 'hm' => '10:00', 'weeks' => 0, 'nth' => 1]; $ml = ['wd' => 5, 'hm' => '18:00', 'weeks' => 0, 'nth' => -1];
+$ok($fmt(reachDrillNext($m1, $ts('2026-12-01 08:00'))) === '2026-12-05 10:00 Sat', 'erster Samstag im Dezember');
+$ok($fmt(reachDrillNext($m1, $ts('2026-12-05 10:00'))) === '2027-01-02 10:00 Sat', 'danach erster Samstag im Januar');
+$ok($fmt(reachDrillNext($ml, $ts('2027-02-01 08:00'))) === '2027-02-26 18:00 Fri', 'letzter Freitag im Februar');
+$ok($fmt(reachDrillNext(['wd' => 1, 'hm' => '19:00', 'weeks' => 0, 'nth' => 4], $ts('2027-03-01 08:00'))) === '2027-03-22 19:00 Mon', 'vierter Montag');
+$now = $ts('2027-01-02 10:01'); $ok($fmt(reachDrillAfter($m1, $ts('2027-01-02 10:00'))) === '2027-02-06 10:00 Sat', 'nach dem Probealarm: nächster Monat');
+$now = $ts('2027-03-30 12:00'); $ok($fmt(reachDrillAfter($ml, $ts('2027-02-26 18:00'))) === '2027-04-30 18:00 Fri', 'verpasster Monat übersprungen');
+
 // Ampel
-$now = 1800000000; $dev = fn($o) => $o + ['kind' => 'android', 'st' => '{}', 'np' => 1, 'ns' => 0, 'seen' => $now - 60, 'ping_at' => null, 'ack_at' => null, 'app_ver' => null];
+$now = 1800000000; $dev = fn($o) => $o + ['kind' => 'android', 'st' => '{}', 'np' => 1, 'seen' => $now - 60, 'ping_at' => null, 'ack_at' => null, 'app_ver' => null];
 $ok(reachEval($dev([]))[0] === 'ok', 'Android in Ordnung');
 $ok(reachEval($dev(['np' => 0]))[0] === 'bad', 'ohne Push rot');
 $ok(reachEval($dev(['np' => 0, 'st' => '{"svc":1}']))[0] === 'warn', 'ohne Push mit Dienst gelb');
@@ -49,12 +59,10 @@ $ok(reachEval($dev(['ping_at' => $now - 3600]))[0] === 'ok', 'Test läuft');
 $ok(reachEval($dev(['ping_at' => $now - 2 * 86400]))[0] === 'bad', 'Test nicht quittiert (Android)');
 $ok(reachEval($dev(['kind' => 'ios', 'ping_at' => $now - 2 * 86400]))[0] === 'warn', 'Test nicht quittiert (iOS)');
 $ok(reachEval($dev(['ping_at' => $now - 2 * 86400, 'ack_at' => $now - 86400]))[0] === 'ok', 'Test quittiert');
-$ok(reachEval($dev(['seen' => $now - 30 * 86400]))[0] === 'warn', 'länger nicht geöffnet');
+$ok(reachEval($dev(['seen' => $now - 90 * 86400]))[0] === 'ok', 'lange nicht geöffnet zählt nicht');
 $ok(reachEval($dev(['st' => '{"bat":0,"crit":0}']))[0] === 'warn', 'Akku und «Nicht stören»');
 $ok(reachEval($dev(['st' => '{"notif":0}']))[0] === 'bad', 'Benachrichtigungen aus');
 $APPMIN = '1.2.0'; $ok(reachEval($dev(['app_ver' => '1.1.0+5']))[0] === 'warn', 'App veraltet'); $APPMIN = '';
-$ok(reachEval($dev(['kind' => 'web', 'np' => 0, 'ns' => 1]))[0] === 'ok', 'Browser mit Abo');
-$ok(reachEval($dev(['kind' => 'web', 'np' => 1, 'ns' => 0, 'st' => '{"ios":1,"inst":0}']))[1][0][1] === 'Kein Push: am iPhone nur als installierte App', 'iPhone nicht installiert');
 $ok(reachPerson([]) === 'bad' && reachPerson([['lvl' => 'bad'], ['lvl' => 'ok']]) === 'ok' && reachPerson([['lvl' => 'bad'], ['lvl' => 'warn']]) === 'warn', 'Person: bestes Gerät');
 
 echo $fail ? "$fail Fehler\n" : "Alle Tests bestanden\n"; exit($fail ? 1 : 0);
