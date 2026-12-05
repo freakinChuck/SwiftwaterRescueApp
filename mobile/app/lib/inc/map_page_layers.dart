@@ -365,8 +365,12 @@ extension _IncLayers on _IncPageState {
   /// eigener Standort (blauer Punkt, Issue #118), auch ohne Einsatz (Issue #172: stand bisher hinter dem Abbruch ohne Einsatz)
   void _selfLayer(List<Widget> out) {
     final me = s.selfAt;
+    // Richtungskegel (Issue #317) unter dem Punkt; Kompass erst nach dem Zeichnen ein- bzw. ausschalten
+    final cone = s.vis('cone');
+    WidgetsBinding.instance.addPostFrameCallback((_) => headingWatch(cone && mounted && s.selfAt != null));
     if (me == null) return;
     final acc = s.manualPos == null ? s.devPos?.accuracy : null;
+    if (cone) out.add(MarkerLayer(markers: [coneMarker(me, s.manualPos == null ? s.devPos : null)]));
     out.add(CircleLayer(circles: [
       if (acc != null && acc > 5) CircleMarker(point: me, radius: acc, useRadiusInMeter: true, color: const Color(0x332196F3), borderColor: const Color(0x662196F3), borderStrokeWidth: 1),
       CircleMarker(point: me, radius: 8, color: const Color(0xFF2196F3), borderColor: Colors.white, borderStrokeWidth: 3),

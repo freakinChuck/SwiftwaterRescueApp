@@ -24,7 +24,7 @@ The **»** button above the map buttons folds them away so that more map is visi
 The button at the top right (layers icon) opens the **View** window:
 
 - **Base map**: aerial images and maps that your organisation has switched on. The choice applies until the end of the operation.
-- **On the map**: one tick per category, for example responders, external parties, casualties, PLS, search area, markers, areas, lines, helicopters, gauging stations, vehicles and the geodata layer. “Show all” and “Hide all” switch all at once.
+- **On the map**: one tick per category, for example responders, external parties, casualties, PLS, search area, markers, areas, lines, helicopters, gauging stations, vehicles, the geodata layer and the **direction cone (own location)**. “Show all” and “Hide all” switch all at once.
 - **Fixed locations** with their categories and “Names on the map”.
 
 ![“View” window](img/ansicht.jpg)
@@ -50,6 +50,8 @@ On a phone you rotate the map with two fingers, on a computer with Shift + mouse
 ## Own location {#eigener-standort}
 
 The blue dot with the accuracy circle is your own location, also without an operation. It is for display only. Your location is only sent when you [take part](#alarm/standort) in an operation. If you take part with a response option without location, the dot is hidden.
+
+A blue **direction cone** that fades outwards at the dot shows the direction in which you hold the device. It uses the device compass; without a compass, your direction of movement applies (from about 1 m/s). On the iPhone the browser asks once for permission to use the compass; the request appears on the next touch of the screen. The direction stays on your device and is not sent. You switch the cone off in the [View](#karte/ansicht) window under “Direction cone (own location)”; the switch appears on touch devices or as soon as a compass value is available.
 
 Without an operation the map shows your location and your organisation's fixed locations when opened.
 

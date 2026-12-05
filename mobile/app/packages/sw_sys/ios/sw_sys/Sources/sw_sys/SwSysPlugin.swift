@@ -3,7 +3,7 @@ import CoreLocation
 import Flutter
 import UIKit
 
-// iOS-Teil des Kanals ch.swiftwaterrescue/sys: nur die Beacons der Fahrzeuge (Issue #177); die übrigen Systemfunktionen gibt es nur unter Android.
+// iOS-Teil des Kanals ch.swiftwaterrescue/sys: nur die Beacons der Fahrzeuge (Issue #177) und der Kompass (Kanal ch.swiftwaterrescue/heading, Heading.swift, Issue #317); die übrigen Systemfunktionen gibt es nur unter Android.
 // iOS erkennt iBeacons im Hintergrund nur über CoreLocation, und nur mit bekannter UUID:
 // - beaconScan: Ranging für ms Millisekunden auf die UUIDs (im Einsatz, «Beacon einlernen» nur für eingetragene UUIDs).
 // - beaconWatch: Region Monitoring je UUID (höchstens 20 Regionen je App). Das System überwacht selbst, fast ohne Akku, und weckt die App beim
@@ -19,6 +19,7 @@ import UIKit
 // dasselbe Gerät (CBPeripheral.identifier) im Scan auch den Frame «Device Info» mit MAC gesendet hat, dann als mv beim selben Eintrag.
 public class SwSysPlugin: NSObject, FlutterPlugin, CLLocationManagerDelegate, CBCentralManagerDelegate {
     private let lm = CLLocationManager()
+    private let heading = Heading()
     private var channel: FlutterMethodChannel?
     private var scanBest: [String: [String: Any]]? = nil // laufender Scan
     private var scanResult: FlutterResult?
@@ -37,6 +38,9 @@ public class SwSysPlugin: NSObject, FlutterPlugin, CLLocationManagerDelegate, CB
         let i = SwSysPlugin()
         i.channel = ch
         registrar.addMethodCallDelegate(i, channel: ch)
+        // Richtungskegel (Issue #317): Kompass als Ereigniskanal, die Instanz bleibt beim Plugin
+        let hd = FlutterEventChannel(name: "ch.swiftwaterrescue/heading", binaryMessenger: registrar.messenger())
+        hd.setStreamHandler(i.heading)
     }
 
     override init() {

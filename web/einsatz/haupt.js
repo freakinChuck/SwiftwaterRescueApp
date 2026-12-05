@@ -10,7 +10,7 @@ function hereLoc(){if(!navigator.geolocation){hereErr='nicht verfügbar';return}
 let selfWatch=null,selfPos=null,selfMk=null,selfAcc=null;
 function selfHidden(){const m=st&&st.incident&&st.me;return!!(m&&!m.left_at&&m.mode!=='declined'&&!shares(m.mode))}
 function selfSync(){if(!map)return;if(selfHidden()){if(selfWatch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(selfWatch);selfWatch=null;selfPos=null;selfDraw();return}
-  if(selfWatch==null&&navigator.geolocation)selfWatch=navigator.geolocation.watchPosition(p=>{selfPos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};herePos={lat:selfPos.lat,lon:selfPos.lon};hereErr='';selfDraw()},
+  if(selfWatch==null&&navigator.geolocation)selfWatch=navigator.geolocation.watchPosition(p=>{selfPos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};herePos={lat:selfPos.lat,lon:selfPos.lon};hereErr='';conePos(p.coords);selfDraw()},
     e=>{if(e.code===1){hereErr='nicht freigegeben (Standortzugriff im Browser erlauben)';navigator.geolocation.clearWatch(selfWatch)}},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
   selfDraw()}
 // Im Einsatz ist man selbst nur der blaue Punkt (kein eigenes Personen-Icon, drawMap): ohne Standort des Geräts gilt der zuletzt gemeldete aus dem Einsatz
@@ -20,8 +20,29 @@ function selfDraw(){const p=selfAt();homeView(); // manuell gesetzter Standort (
   if(selfMk&&selfMk._map!==map)selfMk=selfAcc=null; // Karte neu aufgebaut (shell)
   if(!p||!map){selfMk&&map.removeLayer(selfMk);selfAcc&&map.removeLayer(selfAcc);selfMk=selfAcc=null;return}
   const ll=[p.lat,p.lon],r=p===selfPos&&p.acc>15&&p.acc<2000?p.acc:0;
-  if(!selfMk)selfMk=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="self"></div>',iconSize:[24,24],iconAnchor:[12,12]}),interactive:false,keyboard:false,zIndexOffset:3000}).addTo(map);else selfMk.setLatLng(ll);
-  if(r){if(!selfAcc)selfAcc=L.circle(ll,{radius:r,color:'#1a73e8',weight:1,opacity:.5,fillOpacity:.1,interactive:false,className:'selfacc'}).addTo(map);else selfAcc.setLatLng(ll).setRadius(r)}else if(selfAcc){map.removeLayer(selfAcc);selfAcc=null}}
+  if(!selfMk)selfMk=L.marker(ll,{icon:L.divIcon({className:'',html:CONE_SVG+'<div class="self"></div>',iconSize:[24,24],iconAnchor:[12,12]}),interactive:false,keyboard:false,zIndexOffset:3000}).addTo(map);else selfMk.setLatLng(ll);
+  if(r){if(!selfAcc)selfAcc=L.circle(ll,{radius:r,color:'#1a73e8',weight:1,opacity:.5,fillOpacity:.1,interactive:false,className:'selfacc'}).addTo(map);else selfAcc.setLatLng(ll).setRadius(r)}else if(selfAcc){map.removeLayer(selfAcc);selfAcc=null}
+  coneSync()}
+// Richtungskegel (Issue #317, nativ heading.dart): zeigt am blauen Punkt wie bei Google Maps, wohin das Gerät zeigt; Kategorie cone in «Ansicht», pro Gerät ausschaltbar.
+// Kompass über deviceorientationabsolute (Android/Chrome: alpha gegen den Uhrzeigersinn) bzw. webkitCompassHeading (iOS: braucht eine Erlaubnis, die Safari
+// nur bei einer Berührung abfragen lässt, deshalb bei der nächsten Berührung). Ohne Kompass die Bewegungsrichtung des GPS (ab 1 m/s, höchstens 10 s alt).
+// Abgezogen werden die Drehung des Bildschirms und die der Karte (leaflet-rotate). Der Kompass läuft nur, solange der Kegel angezeigt wird.
+const CONE_SVG='<div class="scone" hidden><svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><defs><radialGradient id="sconeG" cx="48" cy="48" r="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a73e8" stop-opacity=".8"/><stop offset="1" stop-color="#1a73e8" stop-opacity="0"/></radialGradient></defs><path d="M48 48L26.4 7.4A46 46 0 0 1 69.6 7.4Z" fill="url(#sconeG)"/></svg></div>';
+let coneHd=null,coneGps=null,coneCmp=false,coneOn=false,coneAsk=false,coneRaf=0;
+const coneAvail=()=>coneCmp||!!window.DeviceOrientationEvent&&matchMedia('(pointer:coarse)').matches;
+function coneEv(e){let h;if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;else return;
+  const so=(screen.orientation&&screen.orientation.angle)||+window.orientation||0;coneHd=((h+so)%360+360)%360;if(!coneCmp){coneCmp=true;if($('#viewBox')&&!$('#viewBox').hidden)viewBox(true)}coneDraw()}
+function conePos(c){if(c.heading!=null&&!isNaN(c.heading)&&c.speed>=1)coneGps={h:c.heading,t:Date.now()};coneDraw()}
+function coneListen(){coneOn=true;addEventListener('deviceorientationabsolute',coneEv);addEventListener('deviceorientation',coneEv)}
+function coneSync(){const on=!!selfMk&&vis('cone')&&!!window.DeviceOrientationEvent;
+  if(!on){if(coneOn){coneOn=false;removeEventListener('deviceorientationabsolute',coneEv);removeEventListener('deviceorientation',coneEv);coneHd=null}}
+  else if(!coneOn){coneListen();const P=DeviceOrientationEvent.requestPermission; // ohne Erlaubnis kommen schlicht keine Ereignisse
+    if(typeof P==='function'&&!coneAsk){coneAsk=true;const go=()=>{['click','touchend'].forEach(t=>document.removeEventListener(t,go,true));P.call(DeviceOrientationEvent).catch(()=>{})};
+      ['click','touchend'].forEach(t=>document.addEventListener(t,go,true))}}
+  coneDraw()}
+function coneDraw(){if(!coneRaf)coneRaf=requestAnimationFrame(()=>{coneRaf=0;const e=selfMk&&selfMk.getElement(),c=e&&e.querySelector('.scone');if(!c)return;
+  const h=vis('cone')?(coneHd!=null?coneHd:coneGps&&Date.now()-coneGps.t<10000?coneGps.h:null):null;c.hidden=h==null;
+  if(h!=null)c.style.transform=`rotate(${Math.round(h-(map.getBearing?map.getBearing():0))}deg)`})}
 // Startansicht ohne Einsatz (Änderungswunsch #96): beim Öffnen der App eigener Standort und alle eingeblendeten festen Standorte im Bild.
 // Der Standort kommt oft erst nach Sekunden: bis HOME_WAIT_MS wird nachgeführt, sobald er da ist. Endet beim Verschieben/Zoomen von Hand und bei einem Einsatz (dort startView).
 const HOME_WAIT_MS=20000;let homeDone=false,homeT0=0,homeKey='',homeBusy=0;
@@ -71,7 +92,7 @@ $('#joinBan').onclick=joinOpen;const an=$('#areaNote');an.onclick=()=>{if(an.cla
   // Nachrichten-Markierungen als eigene, ausblendbare Ebene (Fenster «Ansicht» oder Häkchen im Nachrichten-Fenster, pro Gerät gemerkt)
   mtLayer=L.layerGroup().addTo(map);mtKey=''; // Unwetterwarnungen (Issue #247), unter allen anderen Ebenen
   msgLayer=L.layerGroup();msgLayerKey='';if(mmVisible())msgLayer.addTo(map);poiLayer=L.layerGroup().addTo(map);poiKey='';resLayer=L.layerGroup().addTo(map);resKey='';
-  airLayer=L.layerGroup().addTo(map);airLayer._air=new Map();airData=null;map.on('rotate',()=>airRot(map,airLayer)); // Helikopter (Issue #73)
+  airLayer=L.layerGroup().addTo(map);airLayer._air=new Map();airData=null;map.on('rotate',()=>{airRot(map,airLayer);coneDraw()}); // Helikopter (Issue #73)
   hyLayer=L.layerGroup().addTo(map);hyLayerKey='';flLayer=L.layerGroup().addTo(map);flKey=''; // Fliessgeschwindigkeit je Abschnitt (Issue #254)
   // Messstationen Pegel & Abfluss (Issue #125)
   vehLayer=L.layerGroup().addTo(map);vehKey=''; // Fahrzeuge (Issue #177)

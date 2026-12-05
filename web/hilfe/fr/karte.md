@@ -24,7 +24,7 @@ Le bouton **»** au-dessus des boutons de carte les replie, pour voir davantage 
 Le bouton en haut à droite (symbole des couches) ouvre la fenêtre **Affichage** :
 
 - **Carte de base** : images aériennes et cartes que votre organisation a activées. Le choix vaut jusqu'à la fin de l'intervention.
-- **Sur la carte** : une coche par catégorie, p. ex. intervenants, externes, victimes, PLS, zone de recherche, marqueurs, zones, lignes, hélicoptères, stations de mesure, véhicules et la couche de géodonnées. « Tout afficher » et « Tout masquer » agissent sur toutes à la fois.
+- **Sur la carte** : une coche par catégorie, p. ex. intervenants, externes, victimes, PLS, zone de recherche, marqueurs, zones, lignes, hélicoptères, stations de mesure, véhicules, la couche de géodonnées et le **cône de direction (ma position)**. « Tout afficher » et « Tout masquer » agissent sur toutes à la fois.
 - **Sites fixes** avec leurs catégories et « Noms sur la carte ».
 
 ![Fenêtre « Affichage »](img/ansicht.jpg)
@@ -50,6 +50,8 @@ Sur téléphone, vous tournez la carte avec deux doigts, sur ordinateur avec Maj
 ## Propre position {#eigener-standort}
 
 Le point bleu avec le cercle de précision est votre propre position, même sans intervention. Il sert seulement à l'affichage. Votre position n'est envoyée que si vous [participez](#alarm/standort) à une intervention. Si vous participez avec une option d'engagement sans position, le point est masqué.
+
+Un **cône de direction** bleu, qui s'estompe vers l'extérieur, part du point et indique la direction dans laquelle vous tenez l'appareil. Il utilise la boussole de l'appareil ; sans boussole, c'est votre direction de déplacement qui compte (dès env. 1 m/s). Sur iPhone, le navigateur demande une fois l'autorisation d'utiliser la boussole ; la demande apparaît au prochain contact avec l'écran. La direction reste sur votre appareil et n'est pas envoyée. Vous désactivez le cône dans la fenêtre [Affichage](#karte/ansicht) sous « Cône de direction (ma position) » ; l'interrupteur apparaît sur les appareils tactiles ou dès qu'une valeur de boussole est disponible.
 
 Sans intervention, la carte montre à l'ouverture votre position et les sites fixes de votre organisation.
 

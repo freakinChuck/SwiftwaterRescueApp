@@ -24,7 +24,7 @@ Der Knopf **»** über den Kartenknöpfen klappt sie ein, damit am Handy mehr Ka
 Der Knopf oben rechts (Ebenen-Symbol) öffnet das Fenster **Ansicht**:
 
 - **Grundkarte**: Luftbilder und Karten, die deine Organisation eingeschaltet hat. Die Wahl gilt bis zum Ende des Einsatzes.
-- **Auf der Karte**: je ein Häkchen pro Kategorie, zum Beispiel Einsatzkräfte, Externe, Rettlinge, PLS, Suchgebiet, Markierungen, Bereiche, Linien, Helikopter, Messstationen, Unwetterwarnungen, Abgesuchte Strecken, Fahrzeuge und die Geodaten-Ebene. «Alle einblenden» und «Alle ausblenden» schalten alle auf einmal.
+- **Auf der Karte**: je ein Häkchen pro Kategorie, zum Beispiel Einsatzkräfte, Externe, Rettlinge, PLS, Suchgebiet, Markierungen, Bereiche, Linien, Helikopter, Messstationen, Unwetterwarnungen, Abgesuchte Strecken, Fahrzeuge, die Geodaten-Ebene und der **Richtungskegel (eigener Standort)**. «Alle einblenden» und «Alle ausblenden» schalten alle auf einmal.
   - Unter **Unwetterwarnungen** stehen die Gefahrentypen, die deine Organisation eingeschaltet hat, mit der Zahl aktueller Warnungen. Jeden Typ schaltest du einzeln ein oder aus, auch wenn gerade keine Warnung besteht; ein Häkchen blendet die Kategorie wieder ein. Die Wahl gilt nur für die Karte und nur auf diesem Gerät.
 - **Feste Standorte** mit ihren Kategorien und «Namen auf der Karte».
 
@@ -53,6 +53,8 @@ Am Handy drehst du die Karte mit zwei Fingern, am Computer mit Shift + Mausrad o
 ## Eigener Standort {#eigener-standort}
 
 Der blaue Punkt mit dem Genauigkeitskreis ist dein eigener Standort, auch ohne Einsatz. Er dient nur der Anzeige. Gesendet wird dein Standort nur, wenn du an einem Einsatz [teilnimmst](#alarm/standort). Nimmst du mit einer Einrückoption ohne Standort teil, ist der Punkt ausgeblendet.
+
+Ein blauer, nach aussen verblassender **Richtungskegel** am Punkt zeigt, in welche Richtung du das Gerät hältst. Er nutzt den Kompass des Geräts; ohne Kompass gilt deine Bewegungsrichtung (ab etwa 1 m/s). Am iPhone fragt der Browser einmal nach der Erlaubnis für den Kompass, sie wird bei der nächsten Berührung des Bildschirms abgefragt. Die Richtung bleibt auf deinem Gerät und wird nicht gesendet. Den Kegel schaltest du im Fenster [Ansicht](#karte/ansicht) unter «Richtungskegel (eigener Standort)» aus; der Schalter erscheint auf Geräten mit Touchbedienung oder sobald ein Kompasswert vorliegt.
 
 Ohne Einsatz zeigt die Karte beim Öffnen deinen Standort und die festen Standorte deiner Organisation.
 
