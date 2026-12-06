@@ -176,17 +176,23 @@ function stEval($inc, $p, $la, $lo) { global $now; $sys = stSysOf($p['st']); $K 
     after(fn() => stRouteAsk($pid, [$la, $lo], $to)); }
   return $p; }
 // Fahrzeit über den eigenen Routingdienst (Nachlauf); Ausfall: alog ohne Standorte, Luftlinie bleibt
-function stRouteAsk($pid, $a, $b) { global $now; $c = stCfg()['route']; if ($c['url'] === '') return;
+// Anfrage an den Routingdienst ($c = kind, url) von $a nach $b: ['s' => Sekunden|null, 'm' => Meter|null, 'http' => Status, 'err' => Fehler|null, 'ms' => Dauer]
+function stRouteCall($c, $a, $b) { $t0 = microtime(true);
   if ($c['kind'] === 'valhalla') { $url = $c['url'] . '/route'; $body = json_encode(['locations' => [['lat' => $a[0], 'lon' => $a[1]], ['lat' => $b[0], 'lon' => $b[1]]], 'costing' => 'auto', 'directions_options' => ['narrative' => false]]); }
   else { $url = $c['url'] . '/route/v1/driving/' . $a[1] . ',' . $a[0] . ';' . $b[1] . ',' . $b[0] . '?overview=false&steps=false'; $body = null; }
-  [$err, $opt] = netCheck($url); if ($err) { alog('warn', 'status', 'Routingdienst: ' . $err); return; }
+  [$err, $opt] = netCheck($url); if ($err) return ['s' => null, 'm' => null, 'http' => 0, 'err' => $err, 'ms' => 0];
   $h = curl_init($url); curl_setopt_array($h, CURL_CA + $opt + [CURLOPT_RETURNTRANSFER => 1, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_USERAGENT => 'SwiftwaterRescue/status']
     + ($body !== null ? [CURLOPT_POST => 1, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => ['Content-Type: application/json']] : []));
-  $res = curl_exec($h); $code = (int)curl_getinfo($h, CURLINFO_HTTP_CODE);
-  $j = $res !== false ? json_decode((string)$res, true) : null;
+  $res = curl_exec($h); $code = (int)curl_getinfo($h, CURLINFO_HTTP_CODE); $cerr = $res === false ? curl_error($h) : '';
+  $j = $res !== false ? json_decode((string)$res, true) : null; $ms = (int)round((microtime(true) - $t0) * 1000);
   $s = $c['kind'] === 'valhalla' ? ($j['trip']['summary']['time'] ?? null) : ($j['routes'][0]['duration'] ?? null);
-  if (!is_numeric($s)) { alog('warn', 'status', 'Routingdienst ohne Ergebnis', ['kind' => $c['kind'], 'http' => $code]); return; }
-  stUpd($pid, ['st_rt_s' => (int)round((float)$s)]); }
+  $m = $c['kind'] === 'valhalla' ? (isset($j['trip']['summary']['length']) ? $j['trip']['summary']['length'] * 1000 : null) : ($j['routes'][0]['distance'] ?? null);
+  if (!is_numeric($s)) return ['s' => null, 'm' => null, 'http' => $code, 'ms' => $ms, 'err' => $cerr !== '' ? $cerr : ('Keine Route in der Antwort' . ($code ? " (HTTP $code)" : '') . (is_array($j) && isset($j['message']) ? ': ' . mb_substr((string)$j['message'], 0, 200) : (is_array($j) && isset($j['error']) ? ': ' . mb_substr((string)$j['error'], 0, 200) : '')))];
+  return ['s' => (int)round((float)$s), 'm' => is_numeric($m) ? (int)round((float)$m) : null, 'http' => $code, 'err' => null, 'ms' => $ms]; }
+function stRouteAsk($pid, $a, $b) { $c = stCfg()['route']; if ($c['url'] === '') return;
+  $r = stRouteCall($c, $a, $b);
+  if ($r['s'] === null) { alog('warn', 'status', 'Routingdienst ohne Ergebnis', ['kind' => $c['kind'], 'http' => $r['http'], 'err' => $r['err']]); return; }
+  stUpd($pid, ['st_rt_s' => $r['s']]); }
 
 // Navigationsabsprung (Knopf 🧭): Punkt als eigenes Ziel, ausser man ist schon dort
 function stNav($inc, $p, $ll, $name) { if (!feature($inc, 'status') || $p['st'] === null) return;
@@ -240,6 +246,10 @@ function statusRoute($route) { global $db, $in, $uid, $now;
     $ks = array_values(array_map(fn($k) => ['id' => $k['id'], 'name' => $k['name'], 'color' => $k['color'], 'on' => features($k['id'])['status']], array_filter(kinds(), fn($k) => !$k['deleted'])));
     $pl = array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name']], $db->query("SELECT id,name FROM places WHERE plan_id IS NULL AND active=1 AND lat IS NOT NULL ORDER BY name")->fetchAll()); // Ziele der Einrückoptionen
     out(['list' => stRows(true), 'cfg' => stCfg(), 'def' => ST_DEFAULT, 'kdef' => ST_KDEF, 'sys' => ST_SYS, 'rkeys' => ST_RKEYS, 'tgts' => ST_TGT, 'kinds' => $ks, 'places' => $pl]);
+  case 'status/route/test': need('cfg_inc'); // Routingdienst testen (ungespeichert, cfg = kind, url): Beispielfahrt Bern → Thun
+    $c = stIn(['route' => $in['cfg'] ?? []])['route']; if ($c['url'] === '') fail('Keine Adresse angegeben');
+    $r = stRouteCall($c, [46.9480, 7.4474], [46.7580, 7.6280]); alog($r['err'] ? 'warn' : 'info', 'status', 'Routingdienst getestet', ['kind' => $c['kind'], 'ok' => $r['err'] ? 0 : 1, 'ms' => $r['ms']]);
+    out(['ok' => $r['err'] === null, 'kind' => $c['kind'], 's' => $r['s'], 'm' => $r['m'], 'ms' => $r['ms'], 'http' => $r['http'], 'err' => $r['err']]);
   case 'status/cfg/save': need('cfg_inc'); setSetting('status', json_encode(stIn($in['cfg'] ?? null), JSON_UNESCAPED_UNICODE)); out(['ok' => true]);
   case 'status/save': need('cfg_inc'); // id (0 = neu), name, color, avail, active; Systemstatus bleiben aktiv
     $nm = mb_substr(trim((string)($in['name'] ?? '')), 0, 60); if ($nm === '') fail('Name fehlt');

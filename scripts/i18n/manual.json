@@ -1614,7 +1614,10 @@
 "Valhalla": "Valhalla",
 "unterwegs": "en route",
 "gemeldet": "reported",
-"danach": "then"
+"danach": "then",
+"✓ Antwort in {0} ms. Beispiel Bern → Thun: {1} min{2}. Noch nicht gespeichert, falls geändert.": "✓ Response in {0} ms. Example Bern → Thun: {1} min{2}. Not saved yet if changed.",
+"Keine Route in der Antwort": "No route in the response",
+"Keine Adresse angegeben": "No address specified"
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -3231,7 +3234,10 @@
 "Valhalla": "Valhalla",
 "unterwegs": "en route",
 "gemeldet": "signalé",
-"danach": "ensuite"
+"danach": "ensuite",
+"✓ Antwort in {0} ms. Beispiel Bern → Thun: {1} min{2}. Noch nicht gespeichert, falls geändert.": "✓ Réponse en {0} ms. Exemple Berne → Thoune : {1} min{2}. Pas encore enregistré en cas de modification.",
+"Keine Route in der Antwort": "Aucun itinéraire dans la réponse",
+"Keine Adresse angegeben": "Aucune adresse indiquée"
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -4848,6 +4854,9 @@
 "Valhalla": "Valhalla",
 "unterwegs": "in viaggio",
 "gemeldet": "segnalato",
-"danach": "poi"
+"danach": "poi",
+"✓ Antwort in {0} ms. Beispiel Bern → Thun: {1} min{2}. Noch nicht gespeichert, falls geändert.": "✓ Risposta in {0} ms. Esempio Berna → Thun: {1} min{2}. Non ancora salvato in caso di modifica.",
+"Keine Route in der Antwort": "Nessun percorso nella risposta",
+"Keine Adresse angegeben": "Nessun indirizzo indicato"
 }
 }

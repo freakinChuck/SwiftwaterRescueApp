@@ -98,7 +98,7 @@ Verwaltet die Statusmeldungen der Einsatzkräfte (Recht für Einsatzeinstellunge
 
 - **Statusliste**: Name, Farbe, Reihenfolge, ob der Status als **verfügbar** zählt, und aktiv oder deaktiviert. Vorgaben sind Unterwegs, Am Stützpunkt, Vor Ort, Im Auftrag, Im Wasser, Pause, Abgelöst, **Kein Standort** und **Unterwegs / Ziel unbekannt**. Systemstatus (mit Kennzeichnung) lassen sich umbenennen und färben, aber nicht löschen; «Kein Standort» und «Ziel unbekannt» setzt nur die App.
 - **Eintreffzeit**: **Umwegfaktor** (Vorgabe 1.4) und **Rückfallgeschwindigkeit** (Vorgabe 50 km/h, gilt, wenn jemand steht). Die App schätzt die Ankunft aus der Luftlinie zum Ziel.
-- **Eigener Routingdienst** (optional): Art (OSRM oder Valhalla) und Adresse. Der Dienst erhält die Standorte der Einsatzkräfte und ihr Ziel; ohne Antwort oder bei leerer Adresse gilt die Luftlinie.
+- **Eigener Routingdienst** (optional): Art (OSRM oder Valhalla) und Adresse. Der Dienst erhält die Standorte der Einsatzkräfte und ihr Ziel; ohne Antwort oder bei leerer Adresse gilt die Luftlinie. Mit «Verbindung testen» fragen Sie eine Beispielfahrt Bern → Thun ab und sehen Antwortzeit, Fahrzeit und Strecke oder den Fehler; getestet werden auch noch nicht gespeicherte Angaben.
 - **Je Einsatztyp**: **Radius** in Metern, ab dem ein Ziel als erreicht gilt (Vorgabe PLS 300 m, Posten, feste Standorte und Markierungen 100 m), die **Warnung «Unterwegs / Ziel unbekannt»** (wenn sich jemand vor Ort mehr als den doppelten Radius entfernt) und die **angebotenen Status**, die man von Hand wählen kann.
 
 Das Ziel jeder Einsatzgruppe stellst du bei den [Einrückoptionen](#einrueckoptionen) ein.
