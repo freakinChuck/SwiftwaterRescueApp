@@ -218,6 +218,11 @@ body.picking .pinfo{pointer-events:none;opacity:.6}
 .wtps{margin:.4rem 0}.wtps summary{cursor:pointer;font-weight:600}.wtps .mli select{max-width:55%}
 .wtc{display:inline-flex;align-items:center;gap:.2rem;padding:0 .35rem;border-radius:4px;background:#1d6fa5;color:#fff;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wtm{position:absolute;top:36px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.72rem;line-height:1.25;padding:0 .3rem;border-radius:4px;background:#1d6fa5;color:#fff;font-weight:700;box-shadow:0 1px 3px #0008;pointer-events:none}
+/* Statusmeldungen (Issue #306): Punkt am Marker, Zeile bei der Person, Knöpfe «Mein Status», Zusammenfassung im Fenster «Einsatzkräfte» */
+.stm{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px #000b;pointer-events:none}.stm.warn{outline:3px solid #ea580c}
+.stl{display:flex;align-items:center}.stl i{width:.65rem;height:.65rem;border-radius:50%;display:inline-block;flex:0 0 auto;margin-right:.35rem;vertical-align:-.05rem}.stl.warn{color:#ea580c;font-weight:700}
+.stbtns{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}.stbtns button{border-left:6px solid var(--sc)}.stbtns button[aria-pressed=true]{background:var(--sc);color:#fff;font-weight:700}
+.stsum{display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.3rem 0;font-size:.85rem}.stsum button{flex:0 0 auto;padding:.2rem .5rem}
 .wtc.s1,.wtm.s1{background:#ffd23f;color:#231400}.wtc.s2,.wtm.s2{background:#e0242b;color:#fff;animation:wtBl 1s steps(2) infinite}
 @keyframes wtBl{50%{opacity:.55}}@media(prefers-reduced-motion:reduce){.wtc.s2,.wtm.s2{animation:none}}
 #wtSelf{position:fixed;top:calc(4.3rem + env(safe-area-inset-top));left:.7rem;z-index:1000;display:flex;gap:.4rem;align-items:center;background:#0d2a3a;border-radius:6px;padding:.25rem .3rem .25rem .4rem;font-size:.95rem;box-shadow:0 1px 4px #0008}
@@ -271,6 +276,7 @@ body.fc #wtSelf{top:calc(6.9rem + env(safe-area-inset-top))}body.jb #wtSelf{top:
 <script src="einsatz/fluss.js?v=0"></script>
 <script src="einsatz/verbund.js?v=0"></script>
 <script src="einsatz/wasser.js?v=0"></script>
+<script src="einsatz/status.js?v=0"></script><!-- Statusmeldungen (Issue #306) -->
 <script src="einsatz/totmann.js?v=0"></script><!-- Totmann (Issue #242) -->
 <script src="einsatz/polling.js?v=0"></script>
 <script src="einsatz/funk.js?v=0"></script>

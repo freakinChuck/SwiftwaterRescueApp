@@ -30,6 +30,26 @@ Der Kartenknopf **Einsatzkräfte** öffnet die Liste aller Teilnehmenden, gruppi
 
 Die Einsatzleitung kann hier Spezialrollen ändern, Personen aus dem Einsatz entfernen und [externe Einsatzkräfte](#leitung/externe) erfassen.
 
+## Status und Eintreffzeit {#status}
+
+Ist die Funktion **Statusmeldungen** für den Einsatztyp eingeschaltet, hat jede Einsatzkraft einen Status (zum Beispiel Unterwegs, Vor Ort, Pause). Er ist unabhängig von der Einrückoption; diese bestimmt nur das **Ziel**, zu dem du fährst (meist der PLS, ein Stützpunkt oder dein Posten gemäss Einsatzkonzept).
+
+**Mein Status** (Register «Einsatz»):
+
+- Mit den **Statusknöpfen** meldest du, was du gerade tust. Die Farben entsprechen der Liste der Einsatzkräfte.
+- Bis du am Ziel bist, gilt **Unterwegs** mit der voraussichtlichen Eintreffzeit («~12 min»). Sobald du im Umkreis des Ziels bist, wechselt der Status selbst auf **Vor Ort**; bei einem Stützpunkt zuerst auf **Am Stützpunkt** und beim Weiterfahren wieder auf «Unterwegs» zum nächsten Ziel. Von Hand gewählte Status (zum Beispiel Pause) ändert die App nicht.
+- **Zum Ziel** übergibt das Ziel an deine [Navigations-App](#einsatz/navigation), **Ziel entfernen** löscht es.
+- Teilst du keinen Standort, steht **Kein Standort**. Du kannst dann **Eintreffen in (Minuten)** angeben.
+- Navigierst du mit 🧭 zu einem Ort, wird er automatisch dein neues Ziel.
+- **Im Wasser** ist mit der [Wasserzeit](#einsatz/wasserzeit) gekoppelt: Wer ins Wasser geht, hat den Status, und wer an Land geht, kehrt zum früheren Status zurück.
+- Bei **Abgelöst** fragt die App, ob du den Einsatz auch verlassen willst.
+
+Im Fenster **Einsatzkräfte** schaltest du mit dem Knopf oben zwischen **Nach Rolle** und **Nach Status** um (das Gerät merkt es sich). Nach Status siehst du mit Zähler, wer vor Ort und wer unterwegs ist, samt Ziel und Eintreffzeit. Der Statuspunkt erscheint auch am Marker, die Zahlen im Einsatz-Chip.
+
+**Einsatzleitung:** Der Knopf **Status** bei einer Person (Liste und Personeninfo) öffnet einen Dialog, in dem du ihren Status änderst und ihr ein **neues Ziel** gibst: PLS, Posten gemäss Einsatzkonzept, eine Markierung, einen festen Standort oder einen Punkt auf der Karte. Die Person erhält eine Nachricht mit dem Ziel. Ist die Warnung am Einsatztyp eingeschaltet, kennzeichnet die App Personen orange, die sich vom Ziel entfernt haben («Unterwegs / Ziel unbekannt»); nur die Einsatzleitung sieht das. Ein neues Ziel beendet die Warnung.
+
+Die [öffentliche Ansicht](#leitung/oeffentlich) zeigt nur anonyme Zähler.
+
 ## Nachrichten {#nachrichten}
 
 Der Kartenknopf **Nachrichten** öffnet den Verlauf. Alle, die den Einsatz angenommen haben, sehen alle Nachrichten. Die Empfänger bestimmen nur, wer benachrichtigt wird; an dich gerichtete Nachrichten sind markiert. Die rote Zahl am Knopf zeigt Ungelesenes.

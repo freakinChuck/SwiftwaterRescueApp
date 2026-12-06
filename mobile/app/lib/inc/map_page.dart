@@ -43,6 +43,7 @@ import 'store.dart';
 import 'util.dart';
 import 'veh.dart';
 import 'voice.dart';
+import 'status.dart';
 import 'wtime.dart';
 import '../i18n.dart';
 

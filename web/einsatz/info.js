@@ -62,9 +62,9 @@ function pinfoHtml(it){const gs=(st&&st.groups)||[];
       :[r?`<span style="color:${esc(r.color)}">●</span> ${esc(r.name)}`:'Ohne Spezialrolle',p.ext?'Externe Einsatzkraft':esc(modeOf(p.mode).name)].join(' · ');
     return `<div class="pih">${imgOk(p.photo)?`<img src="${esc(p.photo)}" alt="">`:mk(p)}<div><b>${esc(p.name)}</b><small>${sub}</small></div></div>`+
       (g.length?`<div class="pig">${g.map(x=>`<span class="gchip"><i style="background:${esc(x.color)}"></i>${esc(x.name)}</span>`).join('')}</div>`:'')+
-      (p.ext&&p.descr?`<div class="pid">${esc(p.descr)}</div>`:'')+(p.ext||p.jk?'':vehOf(p)+wtLine(p))+(telTxt(p)?`<div class="pid">${telTxt(p)}</div>`:'')+
+      (p.ext&&p.descr?`<div class="pid">${esc(p.descr)}</div>`:'')+(p.ext||p.jk?'':vehOf(p)+stLine(p)+wtLine(p))+(telTxt(p)?`<div class="pid">${telTxt(p)}</div>`:'')+
       `<small class="mut">${p.ext?'Fester Standort':p.loc_at?'Standort '+esc(ago(p.loc_at)):'Standort'}${esc(fcs(p.lat,p.lon))}</small>`+(p.jk?'':etaS([p]))+
-      `<div class="pib">${p.ext?'':`<button data-pif="${esc(p.jk||p.user_id)}" aria-pressed="${f}" title="Karte folgt dieser Person">${f?'Folgt':'Folgen'}</button>`}${navBtn(p.lat,p.lon,p.name)}${telBtn(p)}${wtBtn(p)}</div>`};
+      `<div class="pib">${p.ext?'':`<button data-pif="${esc(p.jk||p.user_id)}" aria-pressed="${f}" title="Karte folgt dieser Person">${f?'Folgt':'Folgen'}</button>`}${navBtn(p.lat,p.lon,p.name)}${telBtn(p)}${stBtn(p)}${wtBtn(p)}</div>`};
   return `<div class="pinfo" role="dialog" aria-label="Personeninfo"><button class="pix" data-pix="1" aria-label="Infofenster schliessen" title="Schliessen">✕</button>${it.map(one).join('<hr>')}</div>`}
 function pinfoDraw(){const it=pinfo&&feat('pinfo')&&st&&st.incident?pinfoItems():[];
   if(!it.length){pinfo=null;pinfoKey='';if(pinfoMk){map.removeLayer(pinfoMk);pinfoMk=null}return}

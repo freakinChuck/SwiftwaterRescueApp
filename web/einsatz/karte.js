@@ -67,9 +67,9 @@ function drawMap(){const n=$('#areaNote');selfSync();pinfoDraw();drawMsgMarks();
   const act=[...(vis('app')?st.participants.filter(p=>p.lat!=null&&!p.left_at&&p.mode!=='declined'&&p.user_id!=me.id):[]), /* man selbst = blauer Punkt (selfDraw) */...(vis('ext')?extList():[])],groups=[];
   act.forEach(p=>{const pt=map.latLngToLayerPoint([p.lat,p.lon]);const g=groups.find(g=>g.pt.distanceTo(pt)<40);g?g.items.push(p):groups.push({pt,items:[p]})});
   layers.pp=L.layerGroup(groups.map(g=>{const a=g.items[0];const ll=[a.lat,a.lon];
-    if(g.items.length===1)return pplOn(L.marker(ll,{icon:L.divIcon({className:'',html:mk(a)+wtMk([a]),iconSize:[38,38],iconAnchor:[19,19]})}).bindTooltip(esc(a.name)+(roleName(a)?' – '+esc(roleName(a)):'')+(a.ext?' · extern':'')),[a]);
+    if(g.items.length===1)return pplOn(L.marker(ll,{icon:L.divIcon({className:'',html:mk(a)+wtMk([a])+stMk([a]),iconSize:[38,38],iconAnchor:[19,19]})}).bindTooltip(esc(a.name)+(roleName(a)?' – '+esc(roleName(a)):'')+(a.ext?' · extern':'')),[a]);
     // Gruppe: am selben Ort (≤ 30 m) Personeninfo bzw. direkt navigieren, sonst hineinzoomen, damit man die einzelne Person antippen kann
-    const m=L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="mk cl">${g.items.length}</div>`+wtMk(g.items),iconSize:[38,38],iconAnchor:[19,19]})}).bindTooltip(g.items.map(x=>esc(x.name)).join(', '));
+    const m=L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="mk cl">${g.items.length}</div>`+wtMk(g.items)+stMk(g.items),iconSize:[38,38],iconAnchor:[19,19]})}).bindTooltip(g.items.map(x=>esc(x.name)).join(', '));
     return g.items.every(x=>geoDist(x,a)<=30)?pplOn(m,g.items):m.on('click',()=>{stopFollow();map.fitBounds(L.latLngBounds(g.items.map(x=>[x.lat,x.lon])),{padding:[60,60],maxZoom:19})})})).addTo(map);
   layers.rm=L.layerGroup((vis('res')&&st.marks||[]).map(x=>navOn(L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',html:'<div class="rm">R</div>',iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:1000}).bindTooltip('Rettling – '+(x.manual?'manuell (Einsatzleitung)':esc(x.name))+' · '+fmtT(x.ts)),x.lat,x.lon,'Rettling'))).addTo(map);
   if(areaFocus)areaFocusNow();if(fitted!==i.id)startView(i)}

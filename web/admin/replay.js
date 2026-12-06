@@ -93,7 +93,7 @@ function seek(t){if(!rp)return;rp.t=Math.max(rp.t0,Math.min(rp.t1,t));drawReplay
 document.addEventListener('keydown',e=>{if(!rp)return;if(e.key==='Escape'){const b=$('#replay #viewBox');if(b&&!b.hidden){rpViewBox(false);return $('#rpView').focus()}return closeReplay()}
   if(e.key===' '&&!e.target.closest('input,textarea,select,button')){e.preventDefault();playReplay(!rp.play)}});
 function drawReplay(){const{d,t}=rp,i=d.incident,on=(a,b)=>a!=null&&a<=t&&(b==null||t<b);
-  $('#rpRange').value=Math.floor(t);$('#rpTime').textContent=new Date(t*1000).toLocaleString(LOC)+' · T+'+durT(t-i.alarm_at);
+  rp.tNow=t;$('#rpRange').value=Math.floor(t);$('#rpTime').textContent=new Date(t*1000).toLocaleString(LOC)+' · T+'+durT(t-i.alarm_at);
   // Personen: Position zum Zeitpunkt t (zwischen zwei Meldungen interpoliert), Spur bis t
   const info=[];
   const pi=rp.perIdx(t),rec=pi>=0; // zum Zeitpunkt t aufgezeichnet?
@@ -158,6 +158,8 @@ function rpPeople(info){const cs=me&&(me.coord_sys||me.coord_default)||'lv95',f=
   if(key!==rp.pKey){rp.pKey=key;$('#rpPH').textContent=`Einsatzkräfte (${info.length})`;
     $('#rpPeople').innerHTML=grp.map(g=>`<div class="rpg">${g.c?`<span style="color:${esc(g.c)}">●</span> `:''}${esc(g.n)} (${g.items.length})</div>`+g.items.map(([p])=>{const fo=rp.follow===p.user_id;
       return `<div class="rpp"><i style="background:${esc(p.col)}"></i><span class="nm"><b>${esc(p.name)}</b>${rp.d.anon?'':gdots(p.user_id)}${p.mode_name?' <span class="mut">· '+esc(p.mode_name)+'</span>':''}<small data-st="${p.user_id}"></small></span>${p.ll?`<button data-c="${p.user_id}" title="Auf der Karte zentrieren">Zentrieren</button>`:''}${p.ll||fo?`<button data-f="${p.user_id}" aria-pressed="${fo}" title="Karte folgt dieser Person">${fo?'Folgt':'Folgen'}</button>`:''}</div>`}).join('')).join('')||'<div class="mut">Noch niemand im Einsatz</div>'}
-  info.forEach(([p,s])=>{const e=$(`#rpPeople [data-st="${p.user_id}"]`),c=p.ll&&fmtC(p.ll[0],p.ll[1],cs);if(e)e.textContent=s+(c?' · '+c:'')});
+  info.forEach(([p,s])=>{const e=$(`#rpPeople [data-st="${p.user_id}"]`),c=p.ll&&fmtC(p.ll[0],p.ll[1],cs),x=rpStAt(p.user_id,rp.tNow);if(e)e.textContent=(x?x+' · ':'')+s+(c?' · '+c:'')});
   // Folgen: Karte bei jedem Bild auf die Person schieben (Zoom bleibt); ohne Standort (Pause, ausgetreten) bleibt die Karte stehen
   const fc=$('#rpFollow');fc.hidden=!f&&!rp.auto;fc.firstChild.textContent=f?'Folgt: '+f.name+(f.ll?'':' (kein Standort)'):'Auto-Übersicht';$('#rpUnf').title=f?'Folgen beenden':'Auto-Übersicht beenden';$('#rpUnf').setAttribute('aria-label',$('#rpUnf').title);if(f&&f.ll)rp.map.panTo(f.ll,{animate:false})}
+// Status einer Person zum Zeitpunkt t (Issue #306): letzter Wechsel bis t aus d.status (h = {user_id: [[Zeit, code], …]}, list = Statusliste)
+function rpStAt(u,t){const S=rp.d&&rp.d.status;if(!S)return'';const h=(S.h||{})[u]||[];let c=null;for(const[a,x]of h){if(a>t)break;c=x}const r=c&&S.list.find(l=>l.code===c);return r?r.name:''}

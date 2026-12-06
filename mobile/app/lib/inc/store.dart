@@ -33,6 +33,7 @@ import 'docs.dart';
 import 'heading.dart' show headingWatch;
 import 'pois.dart' show poiPts, placePts;
 import 'rd.dart' show durS;
+import 'status.dart' show stNoPos;
 import 'swept.dart';
 import 'photos.dart' show IncPhotos;
 import 'util.dart';

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'status.dart' show stNav;
 import 'store.dart';
 import 'web.dart';
 import 'util.dart';
@@ -220,6 +221,7 @@ String navApp(IncStore s) {
 
 /// Ziel direkt an die Navigations-App übergeben (navGo)
 Future<void> navGo(IncStore s, double lat, double lon, String name) async {
+  stNav(s, lat, lon, name); // Ziel für die Statusmeldungen (Issue #306)
   final ll = '${lat.toStringAsFixed(6)},${lon.toStringAsFixed(6)}', q = Uri.encodeComponent(name.isEmpty ? 'Ziel' : name);
   final u = switch (navApp(s)) {
     'apple' => 'https://maps.apple.com/?daddr=$ll&q=$q',

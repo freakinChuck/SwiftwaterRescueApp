@@ -6,7 +6,7 @@
 // Das Dokument (Word/PDF) entsteht im Browser (admin.html, aarModel); der Server liefert nur die Daten. Logo als PNG-/JPEG-Data-URL in der Einstellung aar_logo.
 const AAR_TYPES = ['head' => 'Zwischentitel', 'text' => 'Text einzeilig', 'area' => 'Text mehrzeilig', 'date' => 'Datum', 'time' => 'Uhrzeit', 'number' => 'Zahl', 'select' => 'Auswahl', 'check' => 'Ja/Nein', 'img' => 'Bilder'];
 const AAR_IMG_MAX = 50; // Bilder je Review, je höchstens 3 MB (der Browser verkleinert auf 1600 px JPEG)
-const AAR_AUTO = ['inc' => 'Einsatzdaten (Art, Zeiten, Kennzahlen)', 'people' => 'Einsatzkräfte', 'res' => 'Rettlinge', 'ext' => 'Externe Einsatzkräfte', 'wt' => 'Wasserzeiten', 'chk' => 'Checklisten und Mängel', 'fb' => 'Feedback der Einsatzkräfte', 'log' => 'Einsatzlog'];
+const AAR_AUTO = ['inc' => 'Einsatzdaten (Art, Zeiten, Kennzahlen)', 'people' => 'Einsatzkräfte', 'res' => 'Rettlinge', 'ext' => 'Externe Einsatzkräfte', 'wt' => 'Wasserzeiten', 'st' => 'Statusverlauf der Einsatzkräfte', 'chk' => 'Checklisten und Mängel', 'fb' => 'Feedback der Einsatzkräfte', 'log' => 'Einsatzlog'];
 // Einsatzfeedback (Issue #103): Fragen an die Einsatzkräfte nach dem Einsatz, Antworten fürs After Action Review. Arten wie im Review ohne Bilder.
 // on = Anfragen möglich, intro = Text über den Fragen, days = Frist (Tage), anon = Antworten in Review und Dokument ohne Namen («Rückmeldung N»),
 // kinds = Einsatztypen, bei denen das Einsatzende das Feedback automatisch anfordert; seq wie im Review (nie wieder vergebene Feld-IDs)
@@ -24,7 +24,7 @@ const AAR_DL = ['docx' => 'Word (.docx)', 'pdf' => 'PDF']; // Download je Format
 const AAR_DL_ST = ['wip' => 'In Arbeit', 'rel' => 'Freigegeben', 'nr' => 'Nicht relevant']; // «noch kein AAR» zählt als in Arbeit
 // dl je Format und Zustand; die frühere Einstellung (nur Format ein/aus) gilt für «Freigegeben»
 function aarDlNorm($d) { $r = []; foreach (AAR_DL as $k => $_) { $v = $d[$k] ?? null; foreach (AAR_DL_ST as $s => $__) $r[$k][$s] = is_array($v) ? (int)!empty($v[$s]) : ($s === 'rel' ? (int)($v ?? 1) : 0); } return $r; }
-const AAR_DEFAULT = ['title' => 'After Action Review', 'org' => '', 'seq' => 13, 'auto' => ['inc' => 1, 'people' => 1, 'res' => 1, 'ext' => 1, 'wt' => 1, 'chk' => 1, 'fb' => 1, 'log' => 0], 'dl' => ['docx' => ['wip' => 0, 'rel' => 1, 'nr' => 0], 'pdf' => ['wip' => 0, 'rel' => 1, 'nr' => 0]], 'fields' => [
+const AAR_DEFAULT = ['title' => 'After Action Review', 'org' => '', 'seq' => 13, 'auto' => ['inc' => 1, 'people' => 1, 'res' => 1, 'ext' => 1, 'wt' => 1, 'st' => 1, 'chk' => 1, 'fb' => 1, 'log' => 0], 'dl' => ['docx' => ['wip' => 0, 'rel' => 1, 'nr' => 0], 'pdf' => ['wip' => 0, 'rel' => 1, 'nr' => 0]], 'fields' => [
   ['id' => 'f1', 'type' => 'date', 'label' => 'Datum des Reviews', 'hint' => ''],
   ['id' => 'f2', 'type' => 'text', 'label' => 'Moderation', 'hint' => ''],
   ['id' => 'f3', 'type' => 'area', 'label' => 'Teilnehmende am Review', 'hint' => ''],
@@ -118,6 +118,7 @@ function aarDoc($inc, $c, $anon, $forced, $mine, $self) { global $db; $id = (int
     'data' => $a ? (json_decode($a['data'], true) ?: (object)[]) : (object)[], 'updated' => $a && $a['updated'] !== null ? (int)$a['updated'] : null, 'updated_by' => $a ? $nm($a['updated_by']) : null,
     'status' => $a ? (int)$a['status'] : 0, 'rel_at' => $a && $a['rel_at'] !== null ? (int)$a['rel_at'] : null, 'rel_by' => $a ? $nm($a['rel_by']) : null,
     'wt' => wtDoc($id, $c), // Wasserzeiten (Issue #241)
+    'st' => stDoc($id, $c), // Statusverlauf (Issue #306)
     'chk' => chkDoc($id, $c), // Checklisten und Mängel (Issue #248)
     'fb' => fbAnswers($id, $c), // Einsatzfeedback (Issue #103), Fragen in der Einstellung (aarCfg()['fb'])
     'imgs' => array_map(fn($r) => ints($r, ['id', 'w', 'h']), $q("SELECT id,field_id field,caption,w,h FROM aar_img WHERE incident_id=? ORDER BY id"))]; } // Bilder ohne Inhalt, der kommt einzeln über aar/img

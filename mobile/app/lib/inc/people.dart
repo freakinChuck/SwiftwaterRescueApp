@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'ctx.dart';
 import 'store.dart';
 import 'util.dart';
+import 'status.dart';
 import 'veh.dart';
 import 'wtime.dart';
 import '../i18n.dart';
@@ -302,13 +303,14 @@ class _PeoplePanelState extends State<PeoplePanel> {
       lead: _mk(p),
       title: '${js(p['name'])}${me ? ' (du)' : ''}',
       lines: ['${js(s.modeOf(js(p['mode']))['name'])} · ${has ? 'Standort ${agoS(s.now, jn(p['loc_at']) ?? s.now)}' : 'kein Standort'}', ?vehOfPerson(s, p), ?telTxt(s, p), if (cs.isNotEmpty) cs, if (has) s.etaTxt([llOf(p)])].where((x) => x.isNotEmpty).toList(),
-      extra: wtLine(s, p),
+      extra: _extra([stLine(s, p), wtLine(s, p)]), // Statusmeldungen (Issue #306), Wasserzeit (Issue #241)
       buttons: [
         if (has) smallBtn('Zentrieren', () => _center(p)),
         if (has && uid != null) smallBtn(f ? 'Folgt' : 'Folgen', () => _follow(uid), primary: f),
         ?_infoBtn(p),
         ?nav,
         ?telBtn(s, p),
+        ?stBtn(context, s, map, p),
         ?wtBtn(context, s, p),
       ],
       trailing: mgr,
@@ -364,6 +366,25 @@ class _PeoplePanelState extends State<PeoplePanel> {
         ?trailing,
       ]));
 
+  Widget? _extra(List<Widget?> w) {
+    final l = w.whereType<Widget>().toList();
+    return l.isEmpty ? null : (l.length == 1 ? l.first : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: l));
+  }
+
+  /// nach Status gruppiert (Statusmeldungen, Issue #306), Reihenfolge der Statusliste
+  List<Widget> _stGroups(List<J> l, Widget Function(J) row) => [
+        for (final g in stGroups(s, l)) ...[
+          Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 2),
+              child: Row(children: [
+                Icon(Icons.circle, size: 11, color: g.$1 != null ? hexColor(g.$1!['color']) : Colors.grey),
+                const SizedBox(width: 6),
+                Expanded(child: Text('${g.$1 != null ? js(g.$1!['name']) : 'Ohne Status'} (${g.$2.length})', style: Theme.of(context).textTheme.labelLarge)),
+              ])),
+          ...g.$2.map(row),
+        ],
+      ];
+
   List<Widget> _roleGroups(List<J> l, Widget Function(J) row) => [
         for (final g in _byRole(l)) ...[
           Padding(
@@ -383,7 +404,7 @@ class _PeoplePanelState extends State<PeoplePanel> {
         count: l.length,
         open: open,
         onToggle: () => _toggleFold(k),
-        children: l.isEmpty ? [Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Mut(empty))] : _roleGroups(l, row));
+        children: l.isEmpty ? [Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Mut(empty))] : (k == 'int' && stGrp(s) ? _stGroups(l, row) : _roleGroups(l, row)));
   }
 
   /// Einsatzkräfte der verknüpften Einsätze von Partnerorganisationen (Issue #60), nach Spezialrolle; Zentrieren, Folgen, Info, 🧭 und Anruf wie bei den eigenen
@@ -460,6 +481,11 @@ class _PeoplePanelState extends State<PeoplePanel> {
                       ? const Padding(padding: EdgeInsets.all(12), child: Mut('Keine Fahrzeuge.'))
                       : ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 12), children: vehRows(context, s, map))
                   : ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 12), children: [
+                      if (stOn(s)) // Statusmeldungen (Issue #306): Zähler und Gruppierung
+                        Row(children: [
+                          Expanded(child: Mut(stSum(s), size: 12)),
+                          TextButton(onPressed: () => setState(() => stByRole = !stByRole), child: Text(stGrp(s) ? 'Nach Rolle' : 'Nach Status')),
+                        ]),
                       _group('int', 'Einsatzkräfte mit App', ap, 'Noch niemand im Einsatz.', _row),
                       if (showExt) _group('ext', 'Externe Einsatzkräfte', xl, 'Keine erfasst.', _xrow),
                       ..._joint(),
