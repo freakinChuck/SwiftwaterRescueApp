@@ -191,6 +191,15 @@ class SwSysPlugin : FlutterPlugin, ActivityAware, PluginRegistry.RequestPermissi
     @SuppressLint("BatteryLife")
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
+            // Bildschirm wach halten, solange ein Einsatz angezeigt wird (Issue #310, Einstellung «Bildschirm wach halten»)
+            "keepOn" -> {
+                val on = call.argument<Boolean>("on") == true
+                activity?.runOnUiThread {
+                    val w = activity?.window
+                    if (on) w?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else w?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+                result.success(activity != null)
+            }
             "batteryExempt" -> result.success((ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName))
             "requestBatteryExempt" -> {
                 try {

@@ -18,6 +18,7 @@ import 'accounts.dart';
 import 'beacon.dart';
 import 'demo.dart';
 import 'demo_ui.dart' show demoSource;
+import 'disp.dart';
 import 'api.dart';
 import 'i18n.dart';
 
@@ -91,6 +92,7 @@ Future<void> main() async {
   if (start?.didNotificationLaunchApp == true) _pendingOpen = start!.notificationResponse?.payload;
   await configureService();
   Beacons.listen(); // iOS: Sichtungen der Fahrzeuge melden, wenn das System die App weckt (Issue #177)
+  await Disp.i.load(); // Nachtmodus und Handschuhbedienung (Issue #310)
   runApp(const SwiftwaterApp());
 }
 
@@ -177,14 +179,26 @@ class _AppState extends State<SwiftwaterApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     const blue = Color(0xFF0B3A5B);
-    return MaterialApp(
-      key: ValueKey('lang${I18n.lang}'), // neue Sprache (Issue #66): ganz neu aufbauen, auch die const-Texte
-      navigatorKey: navKey,
-      title: 'Swiftwater Rescue',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: blue), useMaterial3: true),
-      darkTheme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.dark), useMaterial3: true),
-      home: HomePage(onIntervalChanged: _iosPoll),
-    );
+    // Nachtmodus und Handschuhbedienung (Issue #310, disp.dart): Nacht = dunkles Schema, alles per ColorFilter rot; Handschuhe = grössere Bedienelemente
+    return ListenableBuilder(
+        listenable: Disp.i,
+        builder: (context, _) {
+          final d = Disp.i, vd = d.glove ? const VisualDensity(horizontal: 3, vertical: 3) : null;
+          return MaterialApp(
+            key: ValueKey('lang${I18n.lang}'), // neue Sprache (Issue #66): ganz neu aufbauen, auch die const-Texte
+            navigatorKey: navKey,
+            title: 'Swiftwater Rescue',
+            debugShowCheckedModeBanner: false,
+            themeMode: d.nightNow ? ThemeMode.dark : ThemeMode.system,
+            theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: blue), useMaterial3: true, visualDensity: vd),
+            darkTheme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.dark), useMaterial3: true, visualDensity: vd),
+            builder: (c, child) {
+              var w = child ?? const SizedBox.shrink();
+              if (d.glove) w = MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: MediaQuery.of(c).textScaler.clamp(minScaleFactor: 1.15)), child: w);
+              return d.nightNow ? ColorFiltered(colorFilter: Disp.red, child: w) : w;
+            },
+            home: HomePage(onIntervalChanged: _iosPoll),
+          );
+        });
   }
 }

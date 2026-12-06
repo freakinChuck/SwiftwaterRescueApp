@@ -88,7 +88,7 @@ body.jb #followChip{top:calc(7.6rem + env(safe-area-inset-top))}
 #sosB{top:calc(4.2rem + env(safe-area-inset-top));background:#c40000;border-color:#ff6b6b;color:#fff;font-weight:800;font-size:.85rem;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #sosB .sost{position:relative;z-index:1}#sosB .sosr{position:absolute;inset:0;background:#ff2d2d;transform:scaleY(0);transform-origin:bottom}
 #sosB.hold .sosr{transform:scaleY(1);transition:transform var(--sosh,2s) linear}#sosB.on{width:auto;padding:0 .6rem;animation:sosPulse 1s ease-in-out infinite}
-body.so #sosB{display:none}body.off #sosB{margin-top:var(--offH,2.4rem)}
+body.so #sosB{display:none}body.off #sosB{margin-top:var(--offH,2.4rem)}body.demo #sosB{margin-top:1.6rem}body.demo.off #sosB{margin-top:calc(var(--offH,2.4rem) + 1.6rem)} /* unter der Kennzeichnung DEMO */
 @media(min-width:760px){body.so #sosB{display:block;left:calc(400px + 1rem)}}
 @keyframes sosPulse{0%,100%{box-shadow:0 0 0 0 #ff2d2dcc}50%{box-shadow:0 0 0 10px #ff2d2d00}}
 #sosBar{position:fixed;top:calc(3.9rem + env(safe-area-inset-top));left:4rem;right:4rem;z-index:1001;display:flex;flex-direction:column;gap:.3rem}
@@ -235,6 +235,17 @@ body.fc #wtSelf{top:calc(6.9rem + env(safe-area-inset-top))}body.jb #wtSelf{top:
 /* übrige laufende Einsätze (Issue #167): blass, Rand in der Farbe des Einsatztyps */
 .pls.oth{opacity:.6}.othp{min-width:20px;height:20px;padding:0 3px;border-radius:10px;background:#fff;border:3px solid;box-sizing:border-box;font:700 10px/14px system-ui,sans-serif;color:#333;text-align:center;opacity:.8;white-space:nowrap}.othp.sq{border-radius:3px;border-style:dashed}
 .mli.cur{font-weight:600}.pls.off,.plsw.off{opacity:.45}
+/* Handschuhmodus (Issue #310): <html data-glove>, gesetzt von i18n.js (sw_glove, Einstellungen → Anzeige). Grössere Kartenknöpfe, Listenzeilen und Kontrollkästchen für nasse Neoprenhandschuhe. */
+:root[data-glove] .fab{width:60px;height:60px;font-size:1.7rem}
+/* Lage der Banner und Knopfleiste nur mit :where() (Spezifität wie #id): Regeln wie body.so #chip (Menü offen) oder body.sosb … gehen vor */
+:where(:root[data-glove]) #chip,:where(:root[data-glove]) #joinBan,:where(:root[data-glove]) #sosBar,:where(:root[data-glove]) #dmBar,:where(:root[data-glove]) #ccBan{left:4.9rem;right:4.9rem}
+:where(:root[data-glove]) #wtSelf,:where(:root[data-glove]) #followChip{margin-top:1rem}
+:where(:root[data-glove]) #sosB{top:calc(5.1rem + env(safe-area-inset-top))}:where(:root[data-glove]) #demoBadge{top:calc(4.6rem + env(safe-area-inset-top))}:root[data-glove] body.sosk #followChip{left:4.9rem} /* SOS-Knopf unter dem grösseren Menüknopf */
+:where(:root[data-glove]) #fitBtns{bottom:calc(12.4rem + env(safe-area-inset-bottom));gap:.55rem}:root[data-glove] #fitList{gap:.55rem}:root[data-glove] #fitBtns button{font-size:1.05rem;padding:.75rem .9rem;min-height:3.1rem}
+:root[data-glove] .leaflet-control-zoom a{width:50px;height:50px;line-height:50px;font-size:28px}:root[data-glove] .compass{width:50px;height:50px}
+:root[data-glove] #app button,:root[data-glove] #app a.btn,:root[data-glove] #app select,:root[data-glove] .dlg button,:root[data-glove] .dlg select{min-height:2.9rem;min-width:2.9rem}
+:root[data-glove] #app input[type=checkbox],:root[data-glove] .dlg input[type=checkbox]{width:1.7rem;height:1.7rem}
+:root[data-glove] #vxFab .vxptt{width:76px;height:76px;font-size:2rem}
 </style></head><body>
 <div id="offline" role="status" hidden></div>
 <div id="toasts" aria-live="polite"></div>

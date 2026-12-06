@@ -62,6 +62,10 @@ public class SwSysPlugin: NSObject, FlutterPlugin, CLLocationManagerDelegate, CB
         let args = call.arguments as? [String: Any] ?? [:]
         let uuids = (args["uuids"] as? [String] ?? []).compactMap { UUID(uuidString: $0) }
         switch call.method {
+        case "keepOn": // Bildschirm wach halten, solange ein Einsatz angezeigt wird (Issue #310)
+            let on = args["on"] as? Bool ?? false
+            DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = on }
+            result(true)
         case "btState": result(state())
         case "requestBluetooth": // die Standortberechtigung fragt geolocator an; hier nur der genaue Standort
             if state() != 3 { result(state()); return }

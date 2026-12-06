@@ -10,6 +10,14 @@
 :root[data-theme=light] .vehhint{background:#fff1c7}:root[data-theme=light] .dkfb{background:#dbe4ea}:root[data-theme=light] .vxpp .av{background:#d8e5ec}
 :root[data-theme=light] .vxptt{border-color:var(--tx)}:root[data-theme=light] .symgrid button[aria-pressed=true]{border-color:var(--tx)}
 :root[data-theme=light] .flsvg{background:#0f2430} /* Profil der Fliessgeschwindigkeit bleibt dunkel (Farben der Zeichnung) */
+/* Nachtmodus (Issue #310): <html data-theme="night">. Dunkles Schema mit roten Tönen; darüber zwei Schichten über die ganze Seite (auch Karte, Symbole und Fotos):
+   ::before macht alles grau (backdrop-filter), ::after färbt es per multiply rot und gedämpft. So bleibt kein weisses, blaues oder grünes Licht, das die Nachtsicht stört. */
+:root[data-theme=night]{--bg:#000;--panel:#120202;--line:#4a1010;--tx:#ff6a5a;--mut:#c0483c;--alarm:#ff2a1a;--ok:#9be07a;--ex:#3d7fff;
+  --in:#080000;--lk:#ff8a7a;--hov:#ff30200f;--errtx:#ffb0a0;--fo:#ff6a5a;--fl:#000000eb;--card:#1a000066;--wtx:#ffc070;color-scheme:dark}
+:root[data-theme=night]::before,:root[data-theme=night]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147483646}
+:root[data-theme=night]::before{-webkit-backdrop-filter:grayscale(1) contrast(1.1);backdrop-filter:grayscale(1) contrast(1.1)}
+:root[data-theme=night]::after{z-index:2147483647;background:#c81000;mix-blend-mode:multiply}
+:root[data-theme=night] .leaflet-tile-pane{filter:brightness(.55)} /* Karte zusätzlich abgedunkelt */
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx)}
 button,input,select,textarea{font:inherit;color:var(--btx,inherit);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:.6rem .7rem}
 button{cursor:pointer;background:var(--panel)}button.pri{background:var(--alarm);border-color:var(--alarm);color:#fff;font-weight:600}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--fo);outline-offset:2px}
@@ -164,7 +172,7 @@ button.aib{border-color:#a78bfa88;flex:0 0 auto;width:auto}button.aib.ico{font-s
 #demoBadge{position:fixed;z-index:1200;top:calc(env(safe-area-inset-top) + 3.7rem);left:.75rem;background:#7b1fa2;color:#fff;border:2px solid #fff;border-radius:999px;padding:.1rem .7rem;font-weight:700;font-size:.75rem;letter-spacing:.08em;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;min-height:0}
 .demoDlg .card{max-width:34rem}
 .pre{white-space:pre-wrap}button.thb{min-width:2.4rem;padding-left:.55rem;padding-right:.55rem;flex:0 0 auto;align-self:stretch} /* Sonne/Mond: hell/dunkel wechseln (Issue #321) */
-#viewBox .vh .thb{margin-left:auto;margin-right:.4rem}.lglang .lglang{margin:0}.lglang .thb{padding-top:.2rem;padding-bottom:.2rem}.wtx,.mut.wtx{color:var(--wtx)} /* Warnungen im Text (Issue #321) */
+#viewBox .vh .thb{margin-left:auto;margin-right:.4rem}#viewBox .vh .glb{margin-right:.3rem}#viewBox .vh .glb+.thb{margin-left:0}button.glb[aria-pressed=true]{background:var(--ex);border-color:var(--ex)} /* 🧤 Handschuhmodus (Issue #310) */.lglang .lglang{margin:0}.lglang .thb{padding-top:.2rem;padding-bottom:.2rem}.wtx,.mut.wtx{color:var(--wtx)} /* Warnungen im Text (Issue #321) */
 /* Organisation mit Logo (Issue #123): Logo auf hellem Grund, damit auch dunkle Logos auf dem dunklen Hintergrund gut sichtbar sind */
 .org{display:inline-flex;align-items:center;gap:.45rem;min-width:0;vertical-align:middle}.org img{height:1.9em;max-width:7em;object-fit:contain;background:#fff;border-radius:5px;padding:2px 4px;flex:0 0 auto}
 .orgn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}

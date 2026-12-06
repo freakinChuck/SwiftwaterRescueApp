@@ -22,21 +22,38 @@ window.LANG=L;window.LOC=LOCS[L];window.LANGS=LANGS;
 try{document.documentElement.lang=L}catch(e){}
 
 /* ---------- Farbschema (Issue #321): Hell oder Dunkel, hier statt in common.js, damit die Seite ohne Flackern im richtigen Schema aufbaut ----------
-   Wahl je Gerät in sw_theme ('' = wie das Gerät, 'dark', 'light'); gesetzt als <html data-theme>, Farben in common.css (:root bzw. :root[data-theme=light]). */
-const THM={'':'Automatisch (wie Gerät)',dark:'Dunkel',light:'Hell'};let mq=null;try{mq=window.matchMedia('(prefers-color-scheme: light)')}catch(e){}
-const thmCur=()=>{const t=get('sw_theme');return t==='dark'||t==='light'?t:''};
+   Wahl je Gerät in sw_theme ('' = wie das Gerät, 'dark', 'light', 'night', 'sun'); gesetzt als <html data-theme>, Farben in common.css (:root bzw. :root[data-theme=light|night]).
+   Nachtmodus (Issue #310): 'night' = rot-schwarz für die Nachtsicht, 'sun' = tagsüber wie das Gerät, nach Sonnenuntergang am Einsatzort rot
+   (Ort sw_sunpos «lat,lon», gesetzt von der Einsatz-App über THEME.pos; ohne Ort Mitte der Schweiz). Handschuhmodus: sw_glove → <html data-glove>. */
+const THM={'':'Automatisch (wie Gerät)',dark:'Dunkel',light:'Hell',night:'Nacht (rot)',sun:'Nachts automatisch rot (ab Sonnenuntergang)'};let mq=null;try{mq=window.matchMedia('(prefers-color-scheme: light)')}catch(e){}
+const thmCur=()=>{const t=get('sw_theme');return Object.prototype.hasOwnProperty.call(THM,t)?t:''};
+// Sonnenhöhe (vereinfachte Formel der NOAA, genau auf wenige Minuten): true = Sonne über dem Horizont (inkl. Refraktion −0.833°)
+function sunUp(lat,lon,ms){const r=Math.PI/180,n=ms/864e5-10957.5,L=280.46+.9856474*n,g=(357.528+.9856003*n)*r,lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,eps=(23.439-4e-7*n)*r;
+  const ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam)),dec=Math.asin(Math.sin(eps)*Math.sin(lam)),ha=(280.46061837+360.98564736629*n+lon)*r-ra;
+  return Math.asin(Math.sin(lat*r)*Math.sin(dec)+Math.cos(lat*r)*Math.cos(dec)*Math.cos(ha))/r>-.833}
+const sunPos=()=>{const m=/^(-?[\d.]+),(-?[\d.]+)$/.exec(get('sw_sunpos')||'');return m?[+m[1],+m[2]]:[46.8,8.2]};
+const isNight=()=>{const p=sunPos();return!sunUp(p[0],p[1],Date.now())};
 // Knopf ☀️/🌙 (data-thm, Kopfzeilen, Fenster «Ansicht», Anmeldung): wechselt zum anderen Schema und speichert die Wahl; zurück zu «Automatisch» über die Auswahl
 const thmEff=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
 const thmTip=()=>{const s=thmEff()==='light'?'Zum dunklen Farbschema wechseln':'Zum hellen Farbschema wechseln';return typeof window.T==='function'?window.T(s):s};
 const thmIco=()=>thmEff()==='light'?'🌙':'☀️';
-function thmApply(){const t=thmCur()||(mq&&mq.matches?'light':'dark');document.documentElement.dataset.theme=t;
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef3f6':'#0f2430';
+function thmApply(){const c=thmCur(),dev=mq&&mq.matches?'light':'dark',t=c==='sun'?(isNight()?'night':dev):(c||dev),de=document.documentElement;de.dataset.theme=t;
+  if(get('sw_glove')==='1')de.setAttribute('data-glove','');else de.removeAttribute('data-glove');
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef3f6':t==='night'?'#000000':'#0f2430';
   document.querySelectorAll('[data-thm]').forEach(b=>{b.textContent=thmIco();b.title=thmTip();b.setAttribute('aria-label',b.title)});
-  document.querySelectorAll('select[data-thmsel]').forEach(s=>{s.value=thmCur()})}
+  document.querySelectorAll('[data-glv]').forEach(b=>b.setAttribute('aria-pressed',get('sw_glove')==='1'?'true':'false'));
+  document.querySelectorAll('select[data-thmsel]').forEach(s=>{s.value=c})}
 thmApply();document.addEventListener('DOMContentLoaded',thmApply);if(mq){try{mq.addEventListener('change',thmApply)}catch(e){try{mq.addListener(thmApply)}catch(x){}}}
-window.addEventListener('storage',e=>{if(e.key==='sw_theme')thmApply()}); // Wechsel in einem anderen Tab
+setInterval(()=>{if(thmCur()==='sun')thmApply()},60000); // Sonnenuntergang bzw. -aufgang
+window.addEventListener('storage',e=>{if(e.key==='sw_theme'||e.key==='sw_glove'||e.key==='sw_sunpos')thmApply()}); // Wechsel in einem anderen Tab
+// Knopf 🧤 (data-glv, Fenster «Ansicht»): Handschuhmodus ein/aus (Issue #310)
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-glv]');if(!b)return;e.preventDefault();window.THEME.glove(get('sw_glove')!=='1')});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-thm]');if(!b)return;e.preventDefault();window.THEME.set(thmEff()==='light'?'dark':'light')});
-window.THEME={get:thmCur,set(v){put('sw_theme',v==='dark'||v==='light'?v:null);thmApply()},
+window.THEME={get:thmCur,set(v){put('sw_theme',v&&Object.prototype.hasOwnProperty.call(THM,v)?v:null);thmApply()},night:isNight,
+  // Ort für «nachts automatisch rot» (PLS bzw. eigener Standort); auf 0.1° gerundet, damit nicht bei jeder Bewegung gespeichert wird
+  pos(lat,lon){if(!isFinite(lat)||!isFinite(lon))return;const v=(+lat).toFixed(1)+','+(+lon).toFixed(1);if(get('sw_sunpos')!==v){put('sw_sunpos',v);if(thmCur()==='sun')thmApply()}},
+  glove(v){if(v===undefined)return get('sw_glove')==='1';put('sw_glove',v?'1':null);thmApply()},
+  gbtn(cls){const t=typeof window.T==='function'?window.T('Handschuhmodus: grössere Knöpfe ein- oder ausschalten'):'Handschuhmodus: grössere Knöpfe ein- oder ausschalten';return `<button type="button" class="thb glb${cls?' '+cls:''}" data-glv aria-pressed="${get('sw_glove')==='1'}" title="${t}" aria-label="${t}">🧤</button>`},
   btn(cls){return `<button type="button" class="thb${cls?' '+cls:''}" data-thm title="${thmTip()}" aria-label="${thmTip()}">${thmIco()}</button>`},
   select(id){const c=thmCur();return `<select id="${id}" data-nodirty data-thmsel>${Object.keys(THM).map(k=>`<option value="${k}"${k===c?' selected':''}>${THM[k]}</option>`).join('')}</select>`}};
 
