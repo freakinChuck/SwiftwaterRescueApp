@@ -17,7 +17,8 @@ Below the “Log in” button you will find:
 - **Try the demo**: get to know the app without an account (see below),
 - **User guide**: this page,
 - **Legal notice, licences, privacy** of the organisation,
-- the **language** selection (“Automatic” uses the device's language).
+- the **language** selection (“Automatic” uses the device's language),
+- the ☀️/🌙 button for the **colour scheme** (light or dark; the default is the device setting).
 
 Forgot your password? The administration resets it. You receive a new initial password and then set your own.
 

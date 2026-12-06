@@ -29,7 +29,7 @@ The button at the top right (layers icon) opens the **View** window:
 
 ![“View” window](img/ansicht.jpg)
 
-The selection only applies to the map on this device; the lists in the side windows remain complete. Hidden safety posts still limit the search area.
+Next to ✕, the ☀️/🌙 button switches between the light and dark colour scheme (see “Profile and settings”). The selection only applies to the map on this device; the lists in the side windows remain complete. Hidden safety posts still limit the search area.
 
 ## Camera focus {#kamerafokus}
 

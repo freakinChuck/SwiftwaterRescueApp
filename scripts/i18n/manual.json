@@ -1433,7 +1433,9 @@
 "Farbschema{0}": "Colour scheme{0}",
 "Automatisch (wie Gerät)": "Automatic (like device)",
 "Dunkel": "Dark",
-"Hell": "Light"
+"Hell": "Light",
+"Zum dunklen Farbschema wechseln": "Switch to the dark colour scheme",
+"Zum hellen Farbschema wechseln": "Switch to the light colour scheme"
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -2869,7 +2871,9 @@
 "Farbschema{0}": "Thème de couleurs{0}",
 "Automatisch (wie Gerät)": "Automatique (comme l'appareil)",
 "Dunkel": "Sombre",
-"Hell": "Clair"
+"Hell": "Clair",
+"Zum dunklen Farbschema wechseln": "Passer au thème sombre",
+"Zum hellen Farbschema wechseln": "Passer au thème clair"
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -4305,6 +4309,8 @@
 "Farbschema{0}": "Schema di colori{0}",
 "Automatisch (wie Gerät)": "Automatico (come il dispositivo)",
 "Dunkel": "Scuro",
-"Hell": "Chiaro"
+"Hell": "Chiaro",
+"Zum dunklen Farbschema wechseln": "Passa allo schema scuro",
+"Zum hellen Farbschema wechseln": "Passa allo schema chiaro"
 }
 }

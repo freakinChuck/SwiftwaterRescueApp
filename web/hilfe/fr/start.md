@@ -17,7 +17,8 @@ Sous le bouton « Se connecter », vous trouvez :
 - **Essayer la démo** : découvrir l'app sans compte (voir ci-dessous),
 - **Mode d'emploi** : cette page,
 - **Mentions légales, licences, protection des données** de l'organisation,
-- le choix de la **langue** (« Automatique » utilise la langue de l'appareil).
+- le choix de la **langue** (« Automatique » utilise la langue de l'appareil),
+- le bouton ☀️/🌙 pour le **thème de couleurs** (clair ou sombre ; par défaut, le réglage de l'appareil).
 
 Mot de passe oublié ? L'administration le réinitialise. Vous recevez à nouveau un premier mot de passe et définissez ensuite le vôtre.
 

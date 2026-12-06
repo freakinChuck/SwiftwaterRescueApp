@@ -32,7 +32,7 @@ Gruppen mit Unterpunkten (**Feste Standorte**, **Geodaten**, **Unwetterwarnungen
 
 ![Fenster «Ansicht»](img/ansicht.jpg)
 
-Die Auswahl gilt nur für die Karte auf diesem Gerät; die Listen in den Seitenfenstern bleiben vollständig. Ausgeblendete Sicherungsposten begrenzen das Suchgebiet weiterhin.
+Neben ✕ wechselt der Knopf ☀️/🌙 zwischen hellem und dunklem Farbschema (siehe «Profil und Einstellungen»). Die Auswahl gilt nur für die Karte auf diesem Gerät; die Listen in den Seitenfenstern bleiben vollständig. Ausgeblendete Sicherungsposten begrenzen das Suchgebiet weiterhin.
 
 ## Kamerafokus {#kamerafokus}
 

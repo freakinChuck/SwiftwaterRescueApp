@@ -29,7 +29,7 @@ Le bouton en haut à droite (symbole des couches) ouvre la fenêtre **Affichage*
 
 ![Fenêtre « Affichage »](img/ansicht.jpg)
 
-La sélection ne vaut que pour la carte sur cet appareil ; les listes des fenêtres latérales restent complètes. Les postes de sécurité masqués limitent toujours la zone de recherche.
+À côté de ✕, le bouton ☀️/🌙 bascule entre le thème clair et le thème sombre (voir « Profil et réglages »). La sélection ne vaut que pour la carte sur cet appareil ; les listes des fenêtres latérales restent complètes. Les postes de sécurité masqués limitent toujours la zone de recherche.
 
 ## Cadrage {#kamerafokus}
 

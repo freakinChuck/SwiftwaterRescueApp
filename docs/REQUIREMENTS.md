@@ -631,7 +631,7 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 ## 43. Farbschema hell und dunkel (FS)
 
 - **FS-01** – Alle Seiten der Web-Oberfläche (Einsatz-App, Verwaltung, öffentliche Ansicht, Funk-Gastseite, Dokumentseite, Lagebild, Rechtliches, Bedienungsanleitung) gibt es in einem hellen und einem dunklen Farbschema. Text, Felder, Knöpfe, Links und Warnungen bleiben in beiden gut lesbar (#321).
-- **FS-02** – Jede Person wählt das Farbschema je Gerät und Browser: «Automatisch (wie Gerät)» (Standard), «Dunkel» oder «Hell». Die Wahl steht in den Einstellungen der Einsatz-App (Abschnitt «Anzeige») und im Konto-Menü der Verwaltung, gilt für alle Seiten im Browser und wird nicht auf dem Server gespeichert (#321).
+- **FS-02** – Jede Person wählt das Farbschema je Gerät und Browser: «Automatisch (wie Gerät)» (Standard), «Dunkel» oder «Hell». Die Wahl steht in den Einstellungen der Einsatz-App (Abschnitt «Anzeige») und im Konto-Menü der Verwaltung, gilt für alle Seiten im Browser und wird nicht auf dem Server gespeichert. Ein Knopf ☀️/🌙 wechselt ohne Umweg zwischen hell und dunkel (Fenster «Ansicht», Kopfzeilen der Verwaltung und aller Seiten, Anmeldebildschirm, Einstellungen); zurück zu «Automatisch» nur über die Auswahl (#321).
 - **FS-03** – Bei «Automatisch» folgt die Oberfläche der Geräteeinstellung auch während der Anzeige; die Farbe der Browser-Leiste passt sich an (#321).
 - **FS-04** – Kartensymbole, Kartenbeschriftungen und das Profil der Fliessgeschwindigkeit bleiben in beiden Schemata dunkel, damit sie auf der Karte lesbar bleiben (#321).
 - **FS-05** – **Grenze:** Die native App (Flutter) ist nicht betroffen; ihre WebView-Seiten (Verwaltung, «Meine Einsätze») folgen dem Schema der WebView (#321).
