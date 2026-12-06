@@ -29,7 +29,7 @@ Il pulsante in alto a destra (simbolo dei livelli) apre la finestra **Vista**:
 
 ![Finestra «Vista»](img/ansicht.jpg)
 
-Accanto a ✕, il pulsante ☀️/🌙 passa dallo schema chiaro a quello scuro (vedi «Profilo e impostazioni»). La selezione vale solo per la mappa su questo dispositivo; gli elenchi nelle finestre laterali restano completi. I posti di sicurezza nascosti limitano comunque l'area di ricerca.
+Accanto a ✕, il pulsante ☀️/🌙 passa dallo schema chiaro a quello scuro (vedi «Profilo e impostazioni»). Alla sua sinistra, il pulsante 🧤 attiva e disattiva la modalità guanti (blu = attiva). Nell'app la finestra mostra invece gli interruttori «🧤 Modalità guanti» e «🌙 Modalità notte» (Sempre/No; «automatica di notte» si trova nelle impostazioni). La selezione vale solo per la mappa su questo dispositivo; gli elenchi nelle finestre laterali restano completi. I posti di sicurezza nascosti limitano comunque l'area di ricerca.
 
 ## Inquadratura {#kamerafokus}
 

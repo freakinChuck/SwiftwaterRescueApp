@@ -41,15 +41,19 @@ function thmApply(){const c=thmCur(),dev=mq&&mq.matches?'light':'dark',t=c==='su
   if(get('sw_glove')==='1')de.setAttribute('data-glove','');else de.removeAttribute('data-glove');
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef3f6':t==='night'?'#000000':'#0f2430';
   document.querySelectorAll('[data-thm]').forEach(b=>{b.textContent=thmIco();b.title=thmTip();b.setAttribute('aria-label',b.title)});
+  document.querySelectorAll('[data-glv]').forEach(b=>b.setAttribute('aria-pressed',get('sw_glove')==='1'?'true':'false'));
   document.querySelectorAll('select[data-thmsel]').forEach(s=>{s.value=c})}
 thmApply();document.addEventListener('DOMContentLoaded',thmApply);if(mq){try{mq.addEventListener('change',thmApply)}catch(e){try{mq.addListener(thmApply)}catch(x){}}}
 setInterval(()=>{if(thmCur()==='sun')thmApply()},60000); // Sonnenuntergang bzw. -aufgang
 window.addEventListener('storage',e=>{if(e.key==='sw_theme'||e.key==='sw_glove'||e.key==='sw_sunpos')thmApply()}); // Wechsel in einem anderen Tab
+// Knopf 🧤 (data-glv, Fenster «Ansicht»): Handschuhmodus ein/aus (Issue #310)
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-glv]');if(!b)return;e.preventDefault();window.THEME.glove(get('sw_glove')!=='1')});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-thm]');if(!b)return;e.preventDefault();window.THEME.set(thmEff()==='light'?'dark':'light')});
 window.THEME={get:thmCur,set(v){put('sw_theme',v&&Object.prototype.hasOwnProperty.call(THM,v)?v:null);thmApply()},night:isNight,
   // Ort für «nachts automatisch rot» (PLS bzw. eigener Standort); auf 0.1° gerundet, damit nicht bei jeder Bewegung gespeichert wird
   pos(lat,lon){if(!isFinite(lat)||!isFinite(lon))return;const v=(+lat).toFixed(1)+','+(+lon).toFixed(1);if(get('sw_sunpos')!==v){put('sw_sunpos',v);if(thmCur()==='sun')thmApply()}},
   glove(v){if(v===undefined)return get('sw_glove')==='1';put('sw_glove',v?'1':null);thmApply()},
+  gbtn(cls){const t=typeof window.T==='function'?window.T('Handschuhmodus: grössere Knöpfe ein- oder ausschalten'):'Handschuhmodus: grössere Knöpfe ein- oder ausschalten';return `<button type="button" class="thb glb${cls?' '+cls:''}" data-glv aria-pressed="${get('sw_glove')==='1'}" title="${t}" aria-label="${t}">🧤</button>`},
   btn(cls){return `<button type="button" class="thb${cls?' '+cls:''}" data-thm title="${thmTip()}" aria-label="${thmTip()}">${thmIco()}</button>`},
   select(id){const c=thmCur();return `<select id="${id}" data-nodirty data-thmsel>${Object.keys(THM).map(k=>`<option value="${k}"${k===c?' selected':''}>${THM[k]}</option>`).join('')}</select>`}};
 

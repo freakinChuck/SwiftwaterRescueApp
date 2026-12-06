@@ -1444,7 +1444,10 @@
 "Bildschirm während eines Einsatzes wach halten": "Keep the screen awake during an incident",
 "Dieser Browser kann den Bildschirm nicht wach halten.": "This browser cannot keep the screen awake.",
 "Farbschema, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Colour scheme, glove mode and screen apply to this device only.",
-"Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Night mode, glove mode and screen apply to this device only."
+"Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Night mode, glove mode and screen apply to this device only.",
+"Handschuhmodus: grössere Knöpfe ein- oder ausschalten": "Glove mode: switch larger buttons on or off",
+"🧤 Handschuhmodus": "🧤 Glove mode",
+"🌙 Nachtmodus": "🌙 Night mode"
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -2891,7 +2894,10 @@
 "Bildschirm während eines Einsatzes wach halten": "Garder l'écran allumé pendant une intervention",
 "Dieser Browser kann den Bildschirm nicht wach halten.": "Ce navigateur ne peut pas garder l'écran allumé.",
 "Farbschema, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Le schéma de couleurs, le mode gants et l'écran ne s'appliquent qu'à cet appareil.",
-"Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Le mode nuit, le mode gants et l'écran ne s'appliquent qu'à cet appareil."
+"Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Le mode nuit, le mode gants et l'écran ne s'appliquent qu'à cet appareil.",
+"Handschuhmodus: grössere Knöpfe ein- oder ausschalten": "Mode gants : activer ou désactiver les boutons plus grands",
+"🧤 Handschuhmodus": "🧤 Mode gants",
+"🌙 Nachtmodus": "🌙 Mode nuit"
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -4338,6 +4344,9 @@
 "Bildschirm während eines Einsatzes wach halten": "Mantenere lo schermo acceso durante un intervento",
 "Dieser Browser kann den Bildschirm nicht wach halten.": "Questo browser non può mantenere lo schermo acceso.",
 "Farbschema, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Schema di colori, modalità guanti e schermo valgono solo per questo dispositivo.",
-"Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Modalità notte, modalità guanti e schermo valgono solo per questo dispositivo."
+"Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Modalità notte, modalità guanti e schermo valgono solo per questo dispositivo.",
+"Handschuhmodus: grössere Knöpfe ein- oder ausschalten": "Modalità guanti: attivare o disattivare i pulsanti più grandi",
+"🧤 Handschuhmodus": "🧤 Modalità guanti",
+"🌙 Nachtmodus": "🌙 Modalità notte"
 }
 }

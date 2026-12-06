@@ -9,7 +9,7 @@ extension _IncBar on _IncPageState {
         showDragHandle: true,
         isScrollControlled: true,
         builder: (c) => ListenableBuilder(
-            listenable: s,
+            listenable: Listenable.merge([s, Disp.i]),
             builder: (c, _) {
               // ohne Einsatz (homeCats): feste Standorte, persönliche Messstationen und Geodaten-Ebene (Issue #182)
               final cats = s.inc != null
@@ -19,6 +19,12 @@ extension _IncBar on _IncPageState {
                   child: ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * .75),
                       child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
+                        // Handschuh- und Nachtmodus direkt umschalten (Issue #310), wie 🧤 im Fenster «Ansicht» im Web; Auswahl «nachts automatisch» in den Einstellungen
+                        Wrap(spacing: 8, runSpacing: 4, children: [
+                          FilterChip(label: const Text('🧤 Handschuhmodus'), selected: Disp.i.glove, onSelected: (v) => Disp.i.set(glove: v)),
+                          FilterChip(label: const Text('🌙 Nachtmodus'), selected: Disp.i.nightNow, onSelected: (v) => Disp.i.set(night: v ? 'on' : '')),
+                        ]),
+                        const SizedBox(height: 8),
                         Text('Grundkarte', style: Theme.of(c).textTheme.titleSmall),
                         RadioGroup<String>(
                             groupValue: s.base,

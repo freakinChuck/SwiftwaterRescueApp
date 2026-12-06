@@ -237,9 +237,10 @@ body.fc #wtSelf{top:calc(6.9rem + env(safe-area-inset-top))}body.jb #wtSelf{top:
 .mli.cur{font-weight:600}.pls.off,.plsw.off{opacity:.45}
 /* Handschuhmodus (Issue #310): <html data-glove>, gesetzt von i18n.js (sw_glove, Einstellungen → Anzeige). Grössere Kartenknöpfe, Listenzeilen und Kontrollkästchen für nasse Neoprenhandschuhe. */
 :root[data-glove] .fab{width:60px;height:60px;font-size:1.7rem}
-:root[data-glove] #chip,:root[data-glove] #joinBan,:root[data-glove] #sosBar,:root[data-glove] #dmBar,:root[data-glove] #ccBan{left:4.9rem;right:4.9rem}
-:root[data-glove] #wtSelf,:root[data-glove] #followChip{margin-top:1rem}
-:root[data-glove] #fitBtns{bottom:calc(12.4rem + env(safe-area-inset-bottom));gap:.55rem}:root[data-glove] #fitList{gap:.55rem}:root[data-glove] #fitBtns button{font-size:1.05rem;padding:.75rem .9rem;min-height:3.1rem}
+/* Lage der Banner und Knopfleiste nur mit :where() (Spezifität wie #id): Regeln wie body.so #chip (Menü offen) oder body.sosb … gehen vor */
+:where(:root[data-glove]) #chip,:where(:root[data-glove]) #joinBan,:where(:root[data-glove]) #sosBar,:where(:root[data-glove]) #dmBar,:where(:root[data-glove]) #ccBan{left:4.9rem;right:4.9rem}
+:where(:root[data-glove]) #wtSelf,:where(:root[data-glove]) #followChip{margin-top:1rem}
+:where(:root[data-glove]) #fitBtns{bottom:calc(12.4rem + env(safe-area-inset-bottom));gap:.55rem}:root[data-glove] #fitList{gap:.55rem}:root[data-glove] #fitBtns button{font-size:1.05rem;padding:.75rem .9rem;min-height:3.1rem}
 :root[data-glove] .leaflet-control-zoom a{width:50px;height:50px;line-height:50px;font-size:28px}:root[data-glove] .compass{width:50px;height:50px}
 :root[data-glove] #app button,:root[data-glove] #app a.btn,:root[data-glove] #app select,:root[data-glove] .dlg button,:root[data-glove] .dlg select{min-height:2.9rem;min-width:2.9rem}
 :root[data-glove] #app input[type=checkbox],:root[data-glove] .dlg input[type=checkbox]{width:1.7rem;height:1.7rem}

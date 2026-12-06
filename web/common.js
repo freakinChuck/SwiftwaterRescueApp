@@ -52,7 +52,7 @@ const VIEW_ICON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="tr
 const MAP_KIND_G={sat:'Luftbilder',topo:'Karten',street:'Karten',vec:'Karten'};
 function baseRadios(base){const g={};Object.entries(MAP_PROVIDERS).forEach(([k,P])=>(g[MAP_KIND_G[P.kind]||'Karten']=g[MAP_KIND_G[P.kind]||'Karten']||[]).push([k,P]));const two=Object.keys(g).length>1;
   return Object.entries(g).map(([t,l])=>(two?`<div class="vbg">${t}</div>`:'')+l.map(([k,P])=>`<label><input type="radio" name="vbase" value="${k}" ${k===base?'checked':''}> ${esc(P.label)}</label>`).join('')).join('')}
-function viewHtml(base,cats,vis){return'<div class="vh"><b>Ansicht</b>'+(window.THEME?THEME.btn('vthm'):'')+'<button id="bViewX" aria-label="Ansicht schliessen">✕</button></div><h4>Grundkarte</h4>'
+function viewHtml(base,cats,vis){return'<div class="vh"><b>Ansicht</b>'+(window.THEME&&document.getElementById('bMenu')?THEME.gbtn('vglv'):'')+(window.THEME?THEME.btn('vthm'):'')+'<button id="bViewX" aria-label="Ansicht schliessen">✕</button></div><h4>Grundkarte</h4>'
   +baseRadios(base)
   +(cats?'<h4>Auf der Karte</h4><div class="row"><button data-va="1">Alle einblenden</button><button data-va="0">Alle ausblenden</button></div>'+cats.map(([k,t])=>`<label><input type="checkbox" data-vk="${k}" ${vis(k)?'checked':''}> ${t}</label>`).join(''):'')}
 const MAP_PROVIDERS={
