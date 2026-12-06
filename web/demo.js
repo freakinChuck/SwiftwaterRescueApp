@@ -23,7 +23,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
   try{Object.defineProperty(window,'localStorage',{configurable:true,get:()=>store})}catch(e){console.warn('Demo: localStorage nicht umgeleitet',e)}
   const now=()=>Math.floor(Date.now()/1000);
   // ---------- feste Daten ----------
-  let FEAT={area:1,res:1,msg:1,poi:1,ext:1,rd:1,pub:0,rec:1,nav:1,place:1,hydro:1,pinfo:1,geo:0,veh:1,vehp:1,call:0,wtime:0,sos:1,cc:1,sitrep:1,check:0,meteo:0,dman:0,swept:1,photos:1}; // Totmann (#242) nicht simuliert; öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern, Wasserzeit (#241) nicht simuliert
+  let FEAT={area:1,res:1,msg:1,poi:1,ext:1,rd:1,pub:0,rec:1,nav:1,place:1,hydro:1,pinfo:1,geo:0,veh:1,vehp:1,call:0,wtime:0,sos:1,cc:1,sitrep:1,check:0,meteo:0,dman:0,swept:1,photos:1,status:1}; // Totmann (#242) nicht simuliert; öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern, Wasserzeit (#241) nicht simuliert
   let KINDS=[{id:1,name:'Einsatz',color:'#ff4d2e',alarm:'high',alarm_name:'Hoch',mode_up:0,msg_lvl:'normal',end_lvl:'normal',rec:0,air:1,grp_off:[],grp_def:[],persons:0,open_all:0,plans:0,snd:'horn2',can:1,no_grp:0,features:FEAT},
                {id:2,name:'Übung',color:'#1d7fd1',alarm:'normal',alarm_name:'Normal',mode_up:1,msg_lvl:'normal',end_lvl:'normal',rec:1,air:1,grp_off:[],grp_def:[],persons:0,open_all:0,plans:0,snd:'horn2',can:1,no_grp:0,features:FEAT}];
   let ROLES=[{id:1,name:'Einsatzleitung',color:'#d62828',is_lead:1,is_post:0,can_message:1},{id:2,name:'Rettungsboot',color:'#1d7fd1',is_lead:0,is_post:0,can_message:1},
@@ -307,7 +307,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
       me:part()?{...part()}:null,is_lead:isLead(),can_manage:mgr,ai:null,can_flow:act||mgr,flow_area:faOut(i),can_message:act||mgr,can_read_messages:canRead,critical:lvl==='crit',level:lvl,msg_level:K.msg_lvl,end_level:K.end_lvl,
       alarm:i.created_by!==ME_ID,absent:0,my_abs:absNow(),features:featOf(K),air:i.air?1:0,air_inc:i.air?1:0,ex_lead:false,ex_title:null,ex_injects:[],log:act||mgr?logRows(i):null,hydro:hydroInc(i),hydro_rise:hydroRise(i),veh:featOf(K).veh?vehOut(i):null,
       sos:featOf(K).sos?i.sos.filter(x=>x.ended_at==null).map(x=>({...x,name:uname(x.user_id),ack_name:x.ack_by?uname(x.ack_by):null,mine:x.user_id===ME_ID?1:0,to_me:x.user_id!==ME_ID&&act?1:0})):[],
-      sos_cfg:featOf(K).sos?{hold:2,countdown:5,conf:1,radius_km:2,to:'near'}:null,swept:swOut(i,K),photos:phOut(i,K),...mapsOut(),now:t}}
+      sos_cfg:featOf(K).sos?{hold:2,countdown:5,conf:1,radius_km:2,to:'near'}:null,swept:swOut(i,K),photos:phOut(i,K),status:featOf(K).status?stDemo(i,t):null,...mapsOut(),now:t}}
   // Overpass: wie der Server ohne Antwort (502 mit fertiger Abfrage), das Gerät fragt dann direkt (overpassNet in common.js); Ergebnisse bleiben bis zum Neuladen im Speicher
   const OPC=new Map(),opKey=b=>JSON.stringify(b.around||b.bbox||null);
   async function realOverpass(b){if(!REAL_TOK||REAL_TOK==='demo')return null;
@@ -315,6 +315,27 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
       return x.ok||x.status===502||x.status===503?x:null}catch(e){return null}}
   function overpassQ(b){const f=x=>(+x).toFixed(5);let sel;if(b.around){const[r,la,lo]=b.around.map(Number);if(!(r>=100&&r<=30000))fail('Ungültiger Umkreis');sel=`around:${Math.round(r)},${f(la)},${f(lo)}`}
     else if(b.bbox)sel=b.bbox.map(f).join(',');else fail('Umkreis oder Ausschnitt fehlt');return`[out:json][timeout:25];way(${sel})["waterway"~"^(river|stream|canal)$"];out geom;`}
+  // ---------- Statusmeldungen (Issue #306, wie stState im Server, vereinfacht) ----------
+  // Simulierte Einsatzkräfte sind bis zur Ankunft ihrer Anfahrt «Unterwegs» zum PLS (Eintreffzeit = Ankunft), danach «Vor Ort». Der eigene Status
+  // folgt dem eigenen Ziel (Radius 300 m, Luftlinie × 1.4 bei 50 km/h); von Hand gemeldete Status bleiben bis zur nächsten Meldung oder einem neuen Ziel.
+  const ST_L=[['travel','Unterwegs','#f59e0b','travel',0],['base','Am Stützpunkt','#8b5cf6','base',0],['site','Vor Ort','#16a34a','site',1],['task','Im Auftrag','#2563eb',null,0],
+    ['water','Im Wasser','#0891b2','water',0],['pause','Pause','#6b7280',null,0],['relieved','Abgelöst','#475569','relieved',0],['nopos','Kein Standort','#9ca3af','nopos',0],
+    ['lost','Unterwegs / Ziel unbekannt','#ea580c','lost',0]].map(([code,name,color,sys,avail])=>({code,name,color,sys,avail,pick:sys==='lost'||sys==='nopos'?0:1}));
+  const stName=c=>(ST_L.find(x=>x.code===c)||{}).name||c,stPls=i=>{const a=anchor(i);return a?{k:'pls',name:'PLS',lat:a[0],lon:a[1]}:null};
+  function stOne(i,p,t){const rt=route(i,p.user_id),man=p.st&&!['travel','site','nopos'].includes(p.st);
+    if(p.user_id!==ME_ID&&rt&&!p.tgt){const arr=i.t0+rt[rt.length-1][0];if(man)return{st:p.st,at:p.st_at,auto:0,eta:null,eta_src:null,tgt:null,next:null};
+      return t<arr?{st:'travel',at:i.t0+rt[0][0],auto:1,eta:arr,eta_src:'line',tgt:stPls(i),next:null}:{st:'site',at:arr,auto:1,eta:null,eta_src:null,tgt:null,next:null}}
+    if(p.tgt===undefined)p.tgt=['direct','base','logistics'].includes(p.mode)?stPls(i):null; // Ziel der Einrückoption (wie stJoin)
+    const g=p.tgt||null;if(man||p.st==='nopos'||!g)return{st:p.st||(g?'travel':'site'),at:p.st_at||p.loc_at||i.t0,auto:p.st_by?0:1,eta:p.eta||null,eta_src:p.eta?'manual':null,tgt:g,next:null};
+    if(p.lat==null)return{st:'travel',at:p.st_at||i.t0,auto:1,eta:p.eta||null,eta_src:p.eta?'manual':null,tgt:g,next:null};
+    const d=hav(p.lat,p.lon,g.lat,g.lon);if(d<=300){if(p.tgt&&p.tgt.k!=='pls'){p.tgt=null;logev(p.user_id,'status',`${uname(p.user_id)}: Vor Ort (Ziel ${g.name} erreicht, automatisch)`)}return{st:'site',at:p.loc_at,auto:1,eta:null,eta_src:null,tgt:null,next:null}}
+    return{st:'travel',at:p.st_at||i.t0,auto:1,eta:Math.round(t+d*1.4/(50/3.6)),eta_src:'line',tgt:g,next:null}}
+  function stDemo(i,t){const p={};i.parts.filter(x=>x.left_at==null&&x.mode!=='declined').forEach(x=>{p[x.user_id]=stOne(i,x,t)});return{list:ST_L,p,r:{pls:300,post:100,place:100,poi:100},warn:0}}
+  function stSetD(p,code,by,why){p.st=code;p.st_at=now();p.st_by=by;p.eta=null;logev(by,'status',`${uname(p.user_id)}: ${stName(code)}${by!==p.user_id?' (gesetzt von '+uname(by)+')':''}${why?' '+why:''}`)}
+  function stTgtD(i,b){const k=String(b.kind||'');if(k==='none')return null;if(k==='pls'||k==='cc')return stPls(i)||fail('Der Einsatz hat keinen PLS');
+    if(k==='poi'){const q=i.pois.find(x=>x.id===+b.id&&!x.removed)||fail('Markierung nicht gefunden');const c=q.pts&&q.pts[0];if(!c)fail('Markierung ohne Ort');return{k,name:q.name||'Markierung',lat:c[0],lon:c[1]}}
+    if(k==='place'){const q=PLACES.find(x=>x.id===+b.id)||fail('Fester Standort nicht gefunden');return{k,name:q.name,lat:q.lat,lon:q.lon}}
+    if(k==='pt'){if(!isFinite(b.lat)||!isFinite(b.lon))fail('Punkt fehlt');return{k,name:String(b.name||'Kartenpunkt').slice(0,80),lat:+b.lat,lon:+b.lon}}fail('Unbekannte Zielart')}
   const R={
     'login':()=>({token:'demo'}),'logout':()=>{setTimeout(exit,50);return{ok:true}},
     'me':()=>({me:meOut()}),
@@ -332,6 +353,15 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
     'incident/join':b=>{needInc();if(b.mode==='declined'){const p=part();if(!p){I().parts.push({id:I().parts.length+1,incident_id:I().id,user_id:ME_ID,mode:'declined',role_id:null,lat:null,lon:null,loc_at:null,left_at:null});logev(ME_ID,'decline','hat den Einsatz abgelehnt')}return{ok:true}}
       const m=mode(String(b.mode||''));if(!m||!m.active)fail('Ungültige Auswahl');addPart(ME_ID,m.code);return{ok:true}},
     'incident/leave':()=>{needInc();const p=part();if(p&&p.left_at==null&&p.mode!=='declined'){p.left_at=now();p.role_id=null;logev(ME_ID,'leave','hat den Einsatz verlassen');const x=sosOf(ME_ID);if(x)sosEnd(null,x,now(),' (Einsatz verlassen)')}return{ok:true}},
+    // Statusmeldungen (Issue #306)
+    'incident/status':b=>{needInc();const u=b.user_id?+b.user_id:ME_ID;if(u!==ME_ID&&!canManage())fail('Nur die Einsatzleitung');const p=part(u);if(!p||p.left_at!=null||p.mode==='declined')fail('Nicht im Einsatz');
+      if(!ST_L.some(x=>x.code===b.code))fail('Unbekannter Status');stSetD(p,b.code,ME_ID);if(b.eta_min)p.eta=now()+Math.round(+b.eta_min*60);return{ok:true}},
+    'incident/status/target':b=>{needInc();const u=b.user_id?+b.user_id:ME_ID;if(u!==ME_ID&&!canManage())fail('Nur die Einsatzleitung');const p=part(u)||fail('Nicht im Einsatz');const g=stTgtD(I(),b);
+      p.tgt=g;p.st=g?'travel':null;p.st_by=null;p.st_at=now();p.eta=null;logev(ME_ID,'status',`${uname(u)}: ${g?'neues Ziel '+g.name:'Ziel entfernt'}${u!==ME_ID?' (gesetzt von '+uname(ME_ID)+')':''}`);
+      if(g&&u!==ME_ID)addMsg(ME_ID,`Neues Ziel: ${g.name}`,{to:[u]});return{ok:true}},
+    'incident/status/nav':b=>{needInc();const p=part();if(!p||p.left_at!=null)return{ok:true};if(p.lat!=null&&hav(p.lat,p.lon,+b.lat,+b.lon)<=100)return{ok:true};
+      p.tgt={k:'pt',name:String(b.name||'Navigationsziel').slice(0,80),lat:+b.lat,lon:+b.lon};p.st='travel';p.st_by=null;p.st_at=now();p.eta=null;logev(ME_ID,'status',`${uname(ME_ID)}: navigiert zu ${p.tgt.name}`);return{ok:true}},
+    'incident/status/nopos':()=>{needInc();const p=part();if(p&&(!p.st||p.st==='travel')){p.st='nopos';p.st_by=null;p.st_at=now()}return{ok:true}},
     'incident/role':b=>{needInc();const p=part()||fail('Nicht im Einsatz');if(mode(p.mode).lead_rights)fail('Mit dieser Einrückoption gibt es keine Spezialrolle');setRole(ME_ID,b.role_id?+b.role_id:null);return{ok:true}},
     'incident/role/set':b=>{needLead('Nur die Einsatzleitung kann Spezialrollen anderer Personen ändern');const u=+b.user_id,p=part(u);if(!p||p.left_at!=null)fail('Die Person ist nicht im Einsatz');
       if(mode(p.mode).lead_rights)fail('Mit dieser Einrückoption gibt es keine Spezialrolle');const rid=b.role_id?+b.role_id:null;if(rid!==p.role_id){p.role_id=rid;logev(ME_ID,'role',rid?`teilt ${uname(u)} die Rolle ${role(rid).name} zu`:`entfernt die Spezialrolle von ${uname(u)}`)}return{ok:true}},

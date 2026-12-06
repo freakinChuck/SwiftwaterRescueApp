@@ -94,6 +94,7 @@ extension IncPos on IncStore {
     final lvl = await requestLocation();
     if (lvl == locNone) {
       locErr = 'nicht freigegeben (Standort in den Einstellungen der App erlauben)';
+      stNoPos(this); // Statusmeldungen (Issue #306): «Kein Standort»
       return;
     }
     locErr = '';

@@ -108,7 +108,7 @@ function wtLeads($inc) { global $db; $s = $db->prepare("SELECT user_id FROM part
   return array_values(array_filter(array_unique($us), fn($u) => in_array('lead', voiceTok($inc, $u), true))); }
 
 // Beginnen: $p = Teilnahme, $by = wer (NULL = automatisch), $at = Beginn
-function wtStart($inc, $p, $suit, $by, $at) { global $db; $t = wtTemp($inc); $lim = wtLimit($suit, $t[0]);
+function wtStart($inc, $p, $suit, $by, $at, $st = true) { global $db; $t = wtTemp($inc); $lim = wtLimit($suit, $t[0]);
   if ($t[0] === null) { $id = (int)$inc['id']; after(fn() => wtBafu($id)); } // Temperatur noch unbekannt: gleich suchen, der Richtwert folgt über wtApply
   $db->prepare("INSERT INTO water_time(incident_id,part_id,start_at,suit,temp,src,src_txt,lim_s,auto,by_start) VALUES(?,?,?,?,?,?,?,?,?,?)")->execute([(int)$inc['id'], (int)$p['id'], $at, $suit, $t[0], $t[1], $t[2], $lim, $by === null ? 1 : 0, $by]);
   $db->prepare("UPDATE participants SET wt_suit=?,wt_wet=NULL,wt_dry=NULL WHERE id=?")->execute([$suit, (int)$p['id']]);
@@ -116,14 +116,16 @@ function wtStart($inc, $p, $suit, $by, $at) { global $db; $t = wtTemp($inc); $li
   $u = (int)$p['user_id'];
   if ($by === null) logev($inc['id'], $u, 'wtime', "geht ins Wasser (automatisch erkannt; $w)");
   elseif ($by === $u) logev($inc['id'], $u, 'wtime', "geht ins Wasser ($w)");
-  else logev($inc['id'], $by, 'wtime', 'startet die Wasserzeit für ' . wtName($u) . " ($w)"); }
-function wtStop($inc, $w, $by, $at) { global $db; $at = max($at, (int)$w['start_at']); $db->prepare("UPDATE water_time SET end_at=?,by_end=?,end_auto=? WHERE id=? AND end_at IS NULL")->execute([$at, $by, $by === null ? 1 : 0, (int)$w['id']]);
+  else logev($inc['id'], $by, 'wtime', 'startet die Wasserzeit für ' . wtName($u) . " ($w)");
+  if ($st && function_exists('stWater')) stWater($inc, $p['id'], true, $by); } // Status «Im Wasser» (Issue #306)
+function wtStop($inc, $w, $by, $at, $st = true) { global $db; $at = max($at, (int)$w['start_at']); $db->prepare("UPDATE water_time SET end_at=?,by_end=?,end_auto=? WHERE id=? AND end_at IS NULL")->execute([$at, $by, $by === null ? 1 : 0, (int)$w['id']]);
   $s = $db->prepare("SELECT user_id FROM participants WHERE id=?"); $s->execute([(int)$w['part_id']]); $u = (int)$s->fetchColumn(); $s->closeCursor();
   $db->prepare("UPDATE participants SET wt_wet=NULL,wt_dry=NULL WHERE id=?")->execute([(int)$w['part_id']]);
   $d = 'Wasserzeit ' . wtMin($at - (int)$w['start_at']) . ' min, Richtwert ' . wtMin((int)$w['lim_s']) . ' min';
   if ($by === null) logev($inc['id'], $u, 'wtime', "ist zurück an Land (automatisch erkannt; $d)");
   elseif ($by === $u) logev($inc['id'], $u, 'wtime', "ist zurück an Land ($d)");
-  else logev($inc['id'], $by, 'wtime', 'beendet die Wasserzeit von ' . wtName($u) . " ($d)"); }
+  else logev($inc['id'], $by, 'wtime', 'beendet die Wasserzeit von ' . wtName($u) . " ($d)");
+  if ($st && function_exists('stWater')) stWater($inc, $w['part_id'], false, $by); } // zurück zum Status davor (Issue #306)
 // alle laufenden einer Teilnahme bzw. eines Einsatzes beenden (Austritt, entfernt, Einsatzende); Log nur beim Austritt
 function wtClose($incId, $partId = null) { global $db, $now; $q = $db->prepare("SELECT * FROM water_time WHERE incident_id=? AND end_at IS NULL" . ($partId ? ' AND part_id=' . (int)$partId : '')); $q->execute([(int)$incId]);
   foreach ($q->fetchAll() as $w) $db->prepare("UPDATE water_time SET end_at=?,end_auto=1 WHERE id=?")->execute([$now, (int)$w['id']]); }

@@ -88,6 +88,21 @@ Die Auswahl beim Annehmen eines Einsatzes. Je Option: teilt den Standort, Rechte
 
 ![Einrückoptionen](img/admin-einrueckoptionen.jpg)
 
+Für die [Statusmeldungen](#status) hat jede Option ein **Ziel** (PLS, Posten gemäss Einsatzkonzept, fester Standort oder kein Ziel; bei einem festen Standort wählst du ihn), optional ein **Folgeziel** (zum Beispiel erst Stützpunkt, dann PLS) und einen **Anfangsstatus**. «Automatisch» setzt «Unterwegs», ohne Ziel «Vor Ort» und ohne Standortfreigabe «Kein Standort». Eine Person ohne Zuteilung zu einem Posten fährt zum PLS.
+
+### Status {#status}
+
+Verwaltet die Statusmeldungen der Einsatzkräfte (Recht für Einsatzeinstellungen; die Funktion schaltest du je Einsatztyp unter [Funktionen](#funktionen) ein).
+
+![Status](img/admin-status.jpg)
+
+- **Statusliste**: Name, Farbe, Reihenfolge, ob der Status als **verfügbar** zählt, und aktiv oder deaktiviert. Vorgaben sind Unterwegs, Am Stützpunkt, Vor Ort, Im Auftrag, Im Wasser, Pause, Abgelöst, **Kein Standort** und **Unterwegs / Ziel unbekannt**. Systemstatus (mit Kennzeichnung) lassen sich umbenennen und färben, aber nicht löschen; «Kein Standort» und «Ziel unbekannt» setzt nur die App.
+- **Eintreffzeit**: **Umwegfaktor** (Vorgabe 1.4) und **Rückfallgeschwindigkeit** (Vorgabe 50 km/h, gilt, wenn jemand steht). Die App schätzt die Ankunft aus der Luftlinie zum Ziel.
+- **Eigener Routingdienst** (optional): Art (OSRM oder Valhalla) und Adresse. Der Dienst erhält die Standorte der Einsatzkräfte und ihr Ziel; ohne Antwort oder bei leerer Adresse gilt die Luftlinie.
+- **Je Einsatztyp**: **Radius** in Metern, ab dem ein Ziel als erreicht gilt (Vorgabe PLS 300 m, Posten, feste Standorte und Markierungen 100 m), die **Warnung «Unterwegs / Ziel unbekannt»** (wenn sich jemand vor Ort mehr als den doppelten Radius entfernt) und die **angebotenen Status**, die man von Hand wählen kann.
+
+Das Ziel jeder Einsatzgruppe stellst du bei den [Einrückoptionen](#einrueckoptionen) ein.
+
 ### Spezialrollen {#spezialrollen}
 
 Rollen im Einsatz, zum Beispiel Einsatzleitung, Rettungsschwimmer oder Sicherungsposten. Je Rolle: Reihenfolge, Farbe, **Sicherungsposten** (begrenzt das Suchgebiet), darf Nachrichten senden, darf im Funk sprechen.
@@ -289,7 +304,7 @@ Titel, Logo, Felder des Reviews, mitgelieferte Abschnitte, erlaubte Dokumente je
 
 ### Statistik pro Person {#personenstatistik}
 
-Auswertung je Person mit Filter, Diagrammen und CSV, auch mit der Wasserzeit (Summe der Zeiten im Wasser).
+Auswertung je Person mit Filter, Diagrammen und CSV, auch mit der Wasserzeit (Summe der Zeiten im Wasser) sowie der Ø Eintreffzeit und der Zeit vor Ort (Statusmeldungen).
 
 ### Einsicht für Einsatzkräfte {#einsicht}
 

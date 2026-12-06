@@ -264,7 +264,7 @@ extension _IncBar on _IncPageState {
     final i = s.inc, k = i != null ? s.kindOf(i) : null;
     final t = s.offline
         ? 'Offline · zuletzt verbunden ${s.offAt != null ? fmtHM(s.offAt! / 1000) : '?'}'
-        : (i != null ? '${k!.name}: ${js(i['message']).isEmpty ? 'läuft' : js(i['message'])}' : widget.account.label);
+        : (i != null ? '${k!.name}${stOn(s) ? ' (${stSum(s, short: true)})' : ''}: ${js(i['message']).isEmpty ? 'läuft' : js(i['message'])}' : widget.account.label);
     return SafeArea(
         child: Padding(
             padding: const EdgeInsets.all(8),

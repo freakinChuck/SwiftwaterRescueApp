@@ -72,6 +72,7 @@ const _feat = {
   'meteo': 0, // Unwetterwarnungen (Issue #247) brauchen den Server (Quelle MeteoAlarm)
   'swept': 1, // abgesuchte Strecken (Issue #243)
   'photos': 1, // Fotos (Issue #305), Bilder nur im Speicher
+  'status': 1, // Statusmeldungen (Issue #306), vereinfacht (_stOut)
 }; // öffentliche Ansicht und Geodaten-Ebene (#182) brauchen den Server, Direktanruf (#44) keine echten Nummern
 _J _kind(int id, String name, String color, String alarm, String an, int modeUp, int rec) => {
   'id': id,
@@ -948,6 +949,85 @@ class Demo {
     return p != null && p['lat'] != null ? [_d(p['lat']), _d(p['lon'])] : null;
   }
 
+  // ---------- Statusmeldungen (Issue #306, wie stDemo in demo.js) ----------
+  // Simulierte Einsatzkräfte «Unterwegs» zum PLS bis zur Ankunft ihrer Anfahrt, danach «Vor Ort»; der eigene Status folgt dem eigenen Ziel
+  // (Radius 300 m, Luftlinie × 1.4 bei 50 km/h), von Hand gemeldete Status bleiben bis zur nächsten Meldung oder einem neuen Ziel.
+  static final _stL = [
+    ['travel', 'Unterwegs', '#f59e0b', 'travel', 0],
+    ['base', 'Am Stützpunkt', '#8b5cf6', 'base', 0],
+    ['site', 'Vor Ort', '#16a34a', 'site', 1],
+    ['task', 'Im Auftrag', '#2563eb', null, 0],
+    ['water', 'Im Wasser', '#0891b2', 'water', 0],
+    ['pause', 'Pause', '#6b7280', null, 0],
+    ['relieved', 'Abgelöst', '#475569', 'relieved', 0],
+    ['nopos', 'Kein Standort', '#9ca3af', 'nopos', 0],
+    ['lost', 'Unterwegs / Ziel unbekannt', '#ea580c', 'lost', 0],
+  ].map((x) => <String, dynamic>{'code': x[0], 'name': x[1], 'color': x[2], 'sys': x[3], 'avail': x[4], 'pick': x[3] == 'lost' || x[3] == 'nopos' ? 0 : 1}).toList();
+  String _stName(String c) => '${_stL.where((x) => x['code'] == c).firstOrNull?['name'] ?? c}';
+  _J? _stPls(_Inc i) {
+    final a = _anchor(i);
+    return a == null ? null : {'k': 'pls', 'name': 'PLS', 'lat': a[0], 'lon': a[1]};
+  }
+
+  _J _stOne(_Inc i, _J p, int t) {
+    final rt = _route(i, p['user_id'] as int), st = p['st'] as String?, man = st != null && !['travel', 'site', 'nopos'].contains(st);
+    _J o(String s, num? at, {int auto = 1, num? eta, String? src, _J? tgt}) => {'st': s, 'at': at, 'auto': auto, 'eta': eta, 'eta_src': src, 'tgt': tgt, 'next': null};
+    if (p['user_id'] != _meId && rt != null && p['tgt'] == null) {
+      final arr = i.t0 + rt.last[0].round();
+      if (man) return o(st, p['st_at'] as num?, auto: 0);
+      return t < arr ? o('travel', i.t0 + rt.first[0].round(), eta: arr, src: 'line', tgt: _stPls(i)) : o('site', arr);
+    }
+    if (!p.containsKey('tgt')) p['tgt'] = ['direct', 'base', 'logistics'].contains(p['mode']) ? _stPls(i) : null; // Ziel der Einrückoption (wie stJoin)
+    final g = p['tgt'] as _J?, eta = p['eta'] as num?;
+    if (man || st == 'nopos' || g == null) return o(st ?? (g != null ? 'travel' : 'site'), (p['st_at'] ?? p['loc_at'] ?? i.t0) as num, auto: p['st_by'] != null ? 0 : 1, eta: eta, src: eta != null ? 'manual' : null, tgt: g);
+    if (p['lat'] == null) return o('travel', (p['st_at'] ?? i.t0) as num, eta: eta, src: eta != null ? 'manual' : null, tgt: g);
+    final d = _hav(_d(p['lat']), _d(p['lon']), _d(g['lat']), _d(g['lon']));
+    if (d <= 300) {
+      if (g['k'] != 'pls') {
+        p['tgt'] = null;
+        _logev(p['user_id'] as int, 'status', '${_uname(p['user_id'] as int)}: Vor Ort (Ziel ${g['name']} erreicht, automatisch)');
+      }
+      return o('site', p['loc_at'] as num?);
+    }
+    return o('travel', (p['st_at'] ?? i.t0) as num, eta: (t + d * 1.4 / (50 / 3.6)).round(), src: 'line', tgt: g);
+  }
+
+  _J _stOut(_Inc i, int t) => {
+        'list': _stL,
+        'p': {for (final x in i.parts.where((x) => x['left_at'] == null && x['mode'] != 'declined')) '${x['user_id']}': _stOne(i, x, t)},
+        'r': {'pls': 300, 'post': 100, 'place': 100, 'poi': 100},
+        'warn': 0,
+      };
+
+  void _stSetD(_J p, String code, int by) {
+    p['st'] = code;
+    p['st_at'] = _now();
+    p['st_by'] = by;
+    p['eta'] = null;
+    _logev(by, 'status', '${_uname(p['user_id'] as int)}: ${_stName(code)}${by != p['user_id'] ? ' (gesetzt von ${_uname(by)})' : ''}');
+  }
+
+  _J? _stTgtD(_Inc i, _J b) {
+    final k = '${b['kind'] ?? ''}';
+    if (k == 'none') return null;
+    if (k == 'pls' || k == 'cc') return _stPls(i) ?? _fail('Der Einsatz hat keinen PLS');
+    if (k == 'poi') {
+      final q = i.pois.where((x) => '${x['id']}' == '${b['id']}' && x['removed'] == null).firstOrNull ?? _fail('Markierung nicht gefunden');
+      final c = q['pts'] is List && (q['pts'] as List).isNotEmpty ? (q['pts'] as List).first as List : _fail('Markierung ohne Ort');
+      return {'k': k, 'name': '${q['name'] ?? ''}'.isEmpty ? 'Markierung' : '${q['name']}', 'lat': _d(c[0]), 'lon': _d(c[1])};
+    }
+    if (k == 'place') {
+      final q = _ps.where((x) => '${x['id']}' == '${b['id']}').firstOrNull ?? _fail('Fester Standort nicht gefunden');
+      return {'k': k, 'name': q['name'], 'lat': _d(q['lat']), 'lon': _d(q['lon'])};
+    }
+    if (k == 'pt') {
+      if (!_fin(b['lat']) || !_fin(b['lon'])) _fail('Punkt fehlt');
+      final n = '${b['name'] ?? ''}';
+      return {'k': k, 'name': n.isEmpty ? 'Kartenpunkt' : (n.length > 80 ? n.substring(0, 80) : n), 'lat': _d(b['lat']), 'lon': _d(b['lon'])};
+    }
+    _fail('Unbekannte Zielart');
+  }
+
   List<List<double>>? _route(_Inc i, int uid) {
     if (i.script == 'bsp') return _bspRoute[uid];
     final g = _genRoute[uid];
@@ -1563,6 +1643,7 @@ class Demo {
       'sos_cfg': _featOf(_kindOf(i))['sos'] == 1 ? {'hold': 2, 'countdown': 5, 'conf': 1, 'radius_km': 2, 'to': 'near'} : null,
       'swept': _swOut(i),
       'photos': _phOut(i),
+      'status': _featOf(_kindOf(i))['status'] == 1 ? _stOut(i, t) : null,
       'now': t,
     };
   }
@@ -1705,6 +1786,53 @@ class Demo {
           p['role_id'] = null;
           _logev(_meId, 'leave', 'hat den Einsatz verlassen');
           _sosEnd(null, _sosOf(_meId), t, ' (Einsatz verlassen)');
+        }
+        return {'ok': true};
+      // Statusmeldungen (Issue #306)
+      case 'incident/status':
+        _needInc();
+        final u = _fin(b['user_id']) ? _d(b['user_id']).toInt() : _meId;
+        if (u != _meId && !_canManage()) _fail('Nur die Einsatzleitung', 403);
+        final p = _part(u);
+        if (p == null || p['left_at'] != null || p['mode'] == 'declined') _fail('Nicht im Einsatz');
+        if (!_stL.any((x) => x['code'] == b['code'])) _fail('Unbekannter Status');
+        _stSetD(p, '${b['code']}', _meId);
+        if (_fin(b['eta_min'])) p['eta'] = t + (_d(b['eta_min']) * 60).round();
+        return {'ok': true};
+      case 'incident/status/target':
+        final i = _needInc();
+        final u = _fin(b['user_id']) ? _d(b['user_id']).toInt() : _meId;
+        if (u != _meId && !_canManage()) _fail('Nur die Einsatzleitung', 403);
+        final p = _part(u) ?? _fail('Nicht im Einsatz');
+        final g = _stTgtD(i, b);
+        p['tgt'] = g;
+        p['st'] = g != null ? 'travel' : null;
+        p['st_by'] = null;
+        p['st_at'] = t;
+        p['eta'] = null;
+        _logev(_meId, 'status', '${_uname(u)}: ${g != null ? 'neues Ziel ${g['name']}' : 'Ziel entfernt'}${u != _meId ? ' (gesetzt von ${_uname(_meId)})' : ''}');
+        if (g != null && u != _meId) _addMsg(_meId, 'Neues Ziel: ${g['name']}', to: [u]);
+        return {'ok': true};
+      case 'incident/status/nav':
+        _needInc();
+        final p = _part();
+        if (p == null || p['left_at'] != null || !_fin(b['lat']) || !_fin(b['lon'])) return {'ok': true};
+        if (p['lat'] != null && _hav(_d(p['lat']), _d(p['lon']), _d(b['lat']), _d(b['lon'])) <= 100) return {'ok': true};
+        final n = '${b['name'] ?? ''}';
+        p['tgt'] = {'k': 'pt', 'name': n.isEmpty ? 'Navigationsziel' : (n.length > 80 ? n.substring(0, 80) : n), 'lat': _d(b['lat']), 'lon': _d(b['lon'])};
+        p['st'] = 'travel';
+        p['st_by'] = null;
+        p['st_at'] = t;
+        p['eta'] = null;
+        _logev(_meId, 'status', '${_uname(_meId)}: navigiert zu ${(p['tgt'] as _J)['name']}');
+        return {'ok': true};
+      case 'incident/status/nopos':
+        _needInc();
+        final p = _part();
+        if (p != null && (p['st'] == null || p['st'] == 'travel')) {
+          p['st'] = 'nopos';
+          p['st_by'] = null;
+          p['st_at'] = t;
         }
         return {'ok': true};
       case 'incident/role':

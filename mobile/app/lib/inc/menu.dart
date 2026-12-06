@@ -24,6 +24,7 @@ import 'skills.dart';
 import 'store.dart';
 import 'util.dart';
 import 'voice.dart';
+import 'status.dart';
 import 'wtime.dart';
 import '../i18n.dart';
 
@@ -644,6 +645,7 @@ class _IncMenuState extends State<IncMenu> {
             child: const Text('Einsatz verlassen')),
       ]));
     }
+    if (stOn(s)) out.add(StCard(s, map)); // Statusmeldungen (Issue #306)
     final wc = wtCard(c, s); // Wasserzeit (Issue #241)
     if (wc != null) out.add(wc);
     final ck = chkCard(c, s); // Checklisten (Issue #248)

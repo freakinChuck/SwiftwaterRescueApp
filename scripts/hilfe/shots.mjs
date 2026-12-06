@@ -156,7 +156,7 @@ async function seed() {
   return tok;
 }
 // Bereiche der Verwaltung (Schlüssel = Hash), je ein Bild admin-<Schlüssel>.jpg
-const ADMIN = ['benutzer', 'benutzerrollen', 'einsatzgruppen', 'erreichbarkeit', 'einsatztypen', 'einrueckoptionen', 'spezialrollen', 'funktionen', 'standorte', 'karten', 'einsatzlog', 'anonymisierung', 'applog'];
+const ADMIN = ['benutzer', 'benutzerrollen', 'einsatzgruppen', 'erreichbarkeit', 'einsatztypen', 'einrueckoptionen', 'status', 'spezialrollen', 'funktionen', 'standorte', 'karten', 'einsatzlog', 'anonymisierung', 'applog'];
 async function admin(b) {
   if (!need([...ADMIN.map(k => 'admin-' + k), 'meine'])) return;
   const tok = await seed();

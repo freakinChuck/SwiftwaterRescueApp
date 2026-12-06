@@ -80,6 +80,7 @@ function draw(){const pf=$('#prefs');if(pf&&!pf.hidden)prefsDraw(); // Seite «E
     h+=mcard('Mein Einsatz',mkv([['Einrückoption',esc(modeOf(m.mode).name)+(leadMode(m.mode)?' <span class="mut">(Rechte der Einsatzleitung, keine Spezialrolle)</span>':'')],['Standort',esc(sh?locStatus||'Standort wird ermittelt …':'wird bei dieser Einrückoption nicht geteilt')]])
       +(leadMode(m.mode)?'':`<label class="mut">Meine Spezialrolle${roleSel('rs',m.role_id,'id="rs" aria-label="Meine Spezialrolle"')}</label>`)
       +`<div class="mbtns">${sh?`<button id="bMan">${manual?'GPS-Standort verwenden':'Standort manuell setzen (Test)'}</button>`:''}<button id="bLv">Einsatz verlassen</button></div>`)}
+  h+=stCard(); // Statusmeldungen (Issue #306)
   h+=wtCard(); // Wasserzeit (Issue #241)
   h+=chkCard(); // Checklisten (Issue #248)
   if(st.can_flow)h+=mcard(feat('area')?'Fliessgeschwindigkeit &amp; Suchgebiet':'Fliessgeschwindigkeit',`${faSt()?'':`<div class="mrow"><label class="mut">${faRs().length?'Grundgeschwindigkeit':'Fliessgeschwindigkeit'} (${spdIn()})<input id="fl" type="number" step="0.1" min="0" value="${spdTo(i.flow_ms)}"></label><button id="bFl">${feat('area')?'Setzen &amp; berechnen':'Setzen'}</button></div>`}${flowAreaHtml(i)}${feat('hydro')?flowPredHtml(i):''}<div class="mut">${esc(areaInfo)} Zeit seit Alarm: ${Math.round(secs/60)} min.</div>`);
@@ -106,7 +107,7 @@ function draw(){const pf=$('#prefs');if(pf&&!pf.hidden)prefsDraw(); // Seite «E
   s.innerHTML=head+incSwitch()+`<div class="mtabs" role="tablist" aria-label="Bereiche des Menüs">${tabs.map(([k,l])=>`<button role="tab" data-mt="${k}" aria-selected="${k===menuTab}" aria-controls="mtp-${k}">${l}</button>`).join('')}</div>`
     +tabs.map(([k])=>`<div class="mtab" id="mtp-${k}" role="tabpanel" ${k===menuTab?'':'hidden'}>${P[k]||''}</div>`).join('')+footInfo();
   s.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{menuTab=b.dataset.mt;s.querySelectorAll('[data-mt]').forEach(x=>x.setAttribute('aria-selected',x===b));s.querySelectorAll('.mtab').forEach(p=>p.hidden=p.id!=='mtp-'+menuTab);s.scrollTop=0});
-  bindPush();bindTools();bindMarks();bindHydro(s);bindMeteo(s);vxLeadBind();docExtBind();bindStartMore(s);bindJoint(s);wtBind(s);chkBind(s);if($('#bAiSit'))$('#bAiSit').onclick=()=>{const r=aiSitR.id===i.id?aiSitR.r:null;aiSitR.r=null;toggleSheet(false);aiPanel({title:'Lagezusammenfassung',req:{fn:'sit',id:i.id},pre:r,chat:aiCh})};if($('#bAiQ'))$('#bAiQ').onclick=()=>{toggleSheet(false);aiPanel({title:'Frage zum Einsatz',req:{fn:'sit',id:i.id},chatOnly:true})};if($('#bBig'))$('#bBig').onclick=()=>openBigLog('Einsatzlog – '+st.incident.message,()=>st&&st.log,true);
+  bindPush();bindTools();bindMarks();bindHydro(s);bindMeteo(s);vxLeadBind();docExtBind();bindStartMore(s);bindJoint(s);stBind(s);wtBind(s);chkBind(s);if($('#bAiSit'))$('#bAiSit').onclick=()=>{const r=aiSitR.id===i.id?aiSitR.r:null;aiSitR.r=null;toggleSheet(false);aiPanel({title:'Lagezusammenfassung',req:{fn:'sit',id:i.id},pre:r,chat:aiCh})};if($('#bAiQ'))$('#bAiQ').onclick=()=>{toggleSheet(false);aiPanel({title:'Frage zum Einsatz',req:{fn:'sit',id:i.id},chatOnly:true})};if($('#bBig'))$('#bBig').onclick=()=>openBigLog('Einsatzlog – '+st.incident.message,()=>st&&st.log,true);
   s.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>join(b.dataset.m));
   s.querySelectorAll('[data-xr]').forEach(b=>b.onclick=async()=>{const j=st.ex_injects.find(x=>x.id===+b.dataset.xr);
     if(j.ago==null){exRelAt(j);return} // kein vorbereiteter Zeitpunkt: die Übungsleitung gibt ihn jetzt an
@@ -166,7 +167,7 @@ function sendPos(p){lastPos=p;lastSent=Date.now();api('incident/location',{lat:p
 function track(){if(watchId!=null||hb)return;
   if(!navigator.geolocation){locStatus='Dieses Gerät kann den Standort nicht bestimmen (Test: manuell setzen).';return}
   watchId=navigator.geolocation.watchPosition(p=>{if(manual)return;const q={lat:p.coords.latitude,lon:p.coords.longitude};Date.now()-lastSent>3000?sendPos(q):lastPos=q},
-    e=>{locStatus='Standort nicht verfügbar: '+(e.code===1?'Zugriff verweigert. Standortfreigabe im Browser erlauben (HTTPS nötig).':e.message)},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+    e=>{locStatus='Standort nicht verfügbar: '+(e.code===1?'Zugriff verweigert. Standortfreigabe im Browser erlauben (HTTPS nötig).':e.message);if(e.code===1)stNoPos()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
   hb=setInterval(()=>{if(lastPos&&Date.now()-lastSent>10000)sendPos(lastPos)},5000)}
 function stop(){if(watchId!=null&&navigator.geolocation)navigator.geolocation.clearWatch(watchId);watchId=null;clearInterval(hb);hb=null}
 function photo(e){const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),s=Math.min(img.width,img.height);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,96,96);const d=c.toDataURL('image/jpeg',.8);api('me/photo',{photo:d}).then(()=>{me.photo=d;prefsDraw()}).catch(fail)};img.src=URL.createObjectURL(f)}
