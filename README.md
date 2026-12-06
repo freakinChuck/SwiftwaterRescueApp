@@ -80,3 +80,7 @@ In `index.html` oben: `DEFAULT_BASE` ändern oder in `MAP_PROVIDERS` einen Eintr
 ## Impressum, Lizenzen & Datenschutz
 
 `legal.html` ist ohne Anmeldung erreichbar (Link bei der Anmeldung, im Profil, in der öffentlichen Ansicht und in der Verwaltung). Lizenzen, Datenquellen und Aufbewahrungsfristen stellt die Seite aus den aktuellen Einstellungen zusammen. Die Angaben der betreibenden Organisation (Name, Adresse, Kontakt, Hosting, Zusatztexte) erfasst man in der Verwaltung unter «Rechtliches → Impressum & Datenschutz».
+
+## Lizenz
+
+Der Quelltext steht unter der MIT-Lizenz (siehe [LICENSE](LICENSE)). Eingebundene Bibliotheken und Datenquellen haben eigene Lizenzen; die Übersicht steht in `legal.html` (z. B. Leaflet.Rotate unter GPL-3.0).
