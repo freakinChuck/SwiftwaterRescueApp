@@ -158,14 +158,18 @@ extension _IncBar on _IncPageState {
   }
 
   // ---------- Kartenknöpfe ----------
+  /// Kartenknopf: klein, im Handschuhmodus (Issue #310) normal gross
+  Widget _fabOf({required Object heroTag, required String? tooltip, required Color backgroundColor, required VoidCallback onPressed, required Widget child}) => Disp.i.glove
+      ? FloatingActionButton(heroTag: heroTag, tooltip: tooltip, backgroundColor: backgroundColor, foregroundColor: Colors.white, onPressed: onPressed, child: child)
+      : FloatingActionButton.small(heroTag: heroTag, tooltip: tooltip, backgroundColor: backgroundColor, foregroundColor: Colors.white, onPressed: onPressed, child: child);
+
   Widget _fab(String tip, Widget icon, VoidCallback onTap, {int? count, Color? countCol, bool active = false}) => Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Stack(clipBehavior: Clip.none, children: [
-        FloatingActionButton.small(
+        _fabOf(
             heroTag: tip,
             tooltip: trn(tip),
             backgroundColor: active ? const Color(0xFF1D7FD1) : appBlue,
-            foregroundColor: Colors.white,
             onPressed: onTap,
             child: icon),
         if (count != null && count > 0)
@@ -260,7 +264,7 @@ extension _IncBar on _IncPageState {
             padding: const EdgeInsets.all(8),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Column(children: [
-                FloatingActionButton.small(heroTag: 'menu', tooltip: trn('Menü'), backgroundColor: appBlue, foregroundColor: Colors.white, onPressed: () => _sk.currentState?.openDrawer(), child: const Icon(Icons.menu)),
+                _fabOf(heroTag: 'menu', tooltip: trn('Menü'), backgroundColor: appBlue, onPressed: () => _sk.currentState?.openDrawer(), child: const Icon(Icons.menu)),
                 if (s.demo) Padding(padding: const EdgeInsets.only(top: 6), child: DemoBadge(onChanged: _demoChanged)), // Demo-Modus (Issue #74)
                 if (sosMay(s)) Padding(padding: const EdgeInsets.only(top: 8), child: SosButton(s: s)), // Notruf (Issue #240)
               ]),
@@ -291,7 +295,7 @@ extension _IncBar on _IncPageState {
                 ?wtSelfChip(s), // eigene Wasserzeit (Issue #241)
               ])),
               const SizedBox(width: 8),
-              FloatingActionButton.small(heroTag: 'view', tooltip: trn('Ansicht'), backgroundColor: appBlue, foregroundColor: Colors.white, onPressed: _viewBox, child: const Icon(Icons.layers)),
+              _fabOf(heroTag: 'view', tooltip: trn('Ansicht'), backgroundColor: appBlue, onPressed: _viewBox, child: const Icon(Icons.layers)),
             ])));
   }
 

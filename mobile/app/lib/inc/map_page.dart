@@ -10,6 +10,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../disp.dart';
 import '../accounts.dart';
 import '../demo.dart';
 import '../demo_ui.dart';
@@ -148,6 +149,7 @@ class _IncPageState extends State<IncPage> implements MapCtl {
     });
     s.addListener(_onStore);
     s.vx.addListener(_onVx); // Funk (Issue #113): Sprechtaste, Leiste, Zähler
+    Disp.i.addListener(_onDisp); // Nachtmodus, Handschuhmodus (Issue #310)
     IncPage.focusReq.addListener(_onFocusReq);
     _onFocusReq();
     s.start();
@@ -161,12 +163,18 @@ class _IncPageState extends State<IncPage> implements MapCtl {
     });
   }
 
+  void _onDisp() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     if (IncPage.openId == widget.account.id) IncPage.openId = null;
     IncPage.focusReq.removeListener(_onFocusReq);
     s.removeListener(_onStore);
     s.vx.removeListener(_onVx);
+    Disp.i.removeListener(_onDisp);
+    Disp.i.sync(inc: false); // Bildschirm darf wieder ausgehen
     _tSub?.cancel();
     _eSub?.cancel();
     headingWatch(false);
@@ -624,6 +632,9 @@ class _IncPageState extends State<IncPage> implements MapCtl {
     final w = MediaQuery.of(context).size.width, narrow = w < 760;
     final pw = _panelWidget(), note = _note();
     final prov = s.prov;
+    // Nachtmodus «nach Sonnenuntergang» am PLS, sonst am eigenen Standort; Bildschirm wach halten, solange ein Einsatz angezeigt wird (Issue #310)
+    final il = s.inc?['lat'], io = s.inc?['lon'], dp = s.devPos;
+    Disp.i.sync(inc: s.inc != null, lat: il is num ? il.toDouble() : dp?.latitude, lon: io is num ? io.toDouble() : dp?.longitude);
     return PopScope(
         canPop: _panel == null && !_picking,
         onPopInvokedWithResult: (did, _) {
@@ -683,7 +694,8 @@ class _IncPageState extends State<IncPage> implements MapCtl {
                         tileBounds: prov.bounds,
                         userAgentPackageName: 'ch.swiftwaterrescue.app',
                         maxNativeZoom: prov.nat,
-                        maxZoom: 19),
+                        maxZoom: 19,
+                        tileBuilder: Disp.i.nightNow ? (c, w, t) => ColorFiltered(colorFilter: Disp.dim, child: w) : null), // Nachtmodus (Issue #310): Karte abgedunkelt
                     ..._layers(context),
                     RichAttributionWidget(attributions: [TextSourceAttribution(prov.attrText), if (_airOn && _air?['src'] is Map) TextSourceAttribution(js(jm(_air!['src'])['name']))]),
                   ]),

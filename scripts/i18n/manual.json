@@ -1435,7 +1435,16 @@
 "Dunkel": "Dark",
 "Hell": "Light",
 "Zum dunklen Farbschema wechseln": "Switch to the dark colour scheme",
-"Zum hellen Farbschema wechseln": "Switch to the light colour scheme"
+"Zum hellen Farbschema wechseln": "Switch to the light colour scheme",
+"Nacht (rot)": "Night (red)",
+"Nachtmodus (rot)": "Night mode (red)",
+"Immer": "Always",
+"Nachts automatisch rot (ab Sonnenuntergang)": "Automatically red at night (from sunset)",
+"Handschuhmodus: grössere Knöpfe und Listenzeilen": "Glove mode: larger buttons and list rows",
+"Bildschirm während eines Einsatzes wach halten": "Keep the screen awake during an incident",
+"Dieser Browser kann den Bildschirm nicht wach halten.": "This browser cannot keep the screen awake.",
+"Farbschema, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Colour scheme, glove mode and screen apply to this device only.",
+"Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Night mode, glove mode and screen apply to this device only."
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -2873,7 +2882,16 @@
 "Dunkel": "Sombre",
 "Hell": "Clair",
 "Zum dunklen Farbschema wechseln": "Passer au thème sombre",
-"Zum hellen Farbschema wechseln": "Passer au thème clair"
+"Zum hellen Farbschema wechseln": "Passer au thème clair",
+"Nacht (rot)": "Nuit (rouge)",
+"Nachtmodus (rot)": "Mode nuit (rouge)",
+"Immer": "Toujours",
+"Nachts automatisch rot (ab Sonnenuntergang)": "Rouge automatique la nuit (dès le coucher du soleil)",
+"Handschuhmodus: grössere Knöpfe und Listenzeilen": "Mode gants : boutons et lignes de liste plus grands",
+"Bildschirm während eines Einsatzes wach halten": "Garder l'écran allumé pendant une intervention",
+"Dieser Browser kann den Bildschirm nicht wach halten.": "Ce navigateur ne peut pas garder l'écran allumé.",
+"Farbschema, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Le schéma de couleurs, le mode gants et l'écran ne s'appliquent qu'à cet appareil.",
+"Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Le mode nuit, le mode gants et l'écran ne s'appliquent qu'à cet appareil."
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -4311,6 +4329,15 @@
 "Dunkel": "Scuro",
 "Hell": "Chiaro",
 "Zum dunklen Farbschema wechseln": "Passa allo schema scuro",
-"Zum hellen Farbschema wechseln": "Passa allo schema chiaro"
+"Zum hellen Farbschema wechseln": "Passa allo schema chiaro",
+"Nacht (rot)": "Notte (rosso)",
+"Nachtmodus (rot)": "Modalità notte (rosso)",
+"Immer": "Sempre",
+"Nachts automatisch rot (ab Sonnenuntergang)": "Rosso automatico di notte (dal tramonto)",
+"Handschuhmodus: grössere Knöpfe und Listenzeilen": "Modalità guanti: pulsanti e righe dell'elenco più grandi",
+"Bildschirm während eines Einsatzes wach halten": "Mantenere lo schermo acceso durante un intervento",
+"Dieser Browser kann den Bildschirm nicht wach halten.": "Questo browser non può mantenere lo schermo acceso.",
+"Farbschema, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Schema di colori, modalità guanti e schermo valgono solo per questo dispositivo.",
+"Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.": "Modalità notte, modalità guanti e schermo valgono solo per questo dispositivo."
 }
 }

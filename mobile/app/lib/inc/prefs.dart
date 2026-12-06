@@ -14,6 +14,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../beacon.dart';
+import '../disp.dart';
 import '../notify.dart';
 import '../push.dart';
 import '../sounds.dart';
@@ -811,6 +812,30 @@ class _PrefsPageState extends State<PrefsPage> {
               ...langs.entries.map((e) => DropdownMenuItem(value: e.key, child: m.Text(e.value))),
             ],
             onChanged: (v) => langSet(v ?? '')),
+      const SizedBox(height: 8),
+      // Nachtmodus und Handschuhbedienung (Issue #310), je Gerät (disp.dart)
+      DropdownButtonFormField<String>(
+          key: ValueKey('nm${Disp.i.night}'),
+          isExpanded: true,
+          initialValue: const ['', 'on', 'sun'].contains(Disp.i.night) ? Disp.i.night : '',
+          decoration: InputDecoration(labelText: trn('Nachtmodus (rot)')),
+          items: const [
+            DropdownMenuItem(value: '', child: Text('Aus')),
+            DropdownMenuItem(value: 'on', child: Text('Immer')),
+            DropdownMenuItem(value: 'sun', child: Text('Nachts automatisch rot (ab Sonnenuntergang)', overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: (v) => Disp.i.set(night: v ?? '').then((_) => mounted ? setState(() {}) : null)),
+      SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: Disp.i.glove,
+          title: const Text('Handschuhmodus: grössere Knöpfe und Listenzeilen'),
+          onChanged: (v) => Disp.i.set(glove: v).then((_) => mounted ? setState(() {}) : null)),
+      SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: Disp.i.wake,
+          title: const Text('Bildschirm während eines Einsatzes wach halten'),
+          subtitle: const Text('Nachtmodus, Handschuhmodus und Bildschirm gelten nur für dieses Gerät.'),
+          onChanged: (v) => Disp.i.set(wake: v).then((_) => mounted ? setState(() {}) : null)),
       const SizedBox(height: 8),
       DropdownButtonFormField<String>(
           key: ValueKey('cs$cs'),
