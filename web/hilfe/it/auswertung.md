@@ -12,6 +12,8 @@ Per ogni intervento ci sono, se l'amministrazione lo permette:
 - **Replay**: la registrazione sulla mappa,
 - **AAR**: l'after action review rilasciato, come vista, Word o PDF.
 
+Se le tue app non sono raggiungibili o lo sono solo in parte (per esempio notifiche disattivate, ottimizzazione della batteria, test silenzioso non arrivato), in alto compare un **avviso** con i motivi e il rimando all'[allarme di prova personale](#profil/alarmierung). Se esiste un allarme di prova regolare, vi compare anche la prossima data. Se nessuna app è connessa, compare un avviso giallo «Nessuna app connessa»: installa l'app sul dispositivo con cui vuoi essere allarmato e accedi. I browser non vengono seguiti.
+
 A seconda dell'impostazione le altre persone compaiono in forma anonima («Soccorritore 3»), tu sempre con il tuo nome. Dopo un'anonimizzazione registro e replay sono completamente anonimi.
 
 ## Liste di controllo aperte {#checklisten}

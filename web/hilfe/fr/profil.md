@@ -31,6 +31,8 @@ Ensuite, chaque connexion (navigateur et application) demande le code. Un code f
 
 > Sans push sur l'appareil, l'alarme de test n'arrive que tant que l'app est ouverte. C'est exactement ce que montre le test.
 
+L'administration peut en plus déclencher régulièrement une **alarme d'exercice** pour tous ; elle apparaît comme une alarme de test avec le titre « Alarme d'exercice ». Si tes apps sont joignables, tu le vois dans « Mes interventions ».
+
 ## Absence {#abwesenheit}
 
 Avec **+ Saisir une absence**, vous vous désinscrivez pour une période (vacances, maladie) ou suspendez votre disponibilité. « Jusqu'au » vide signifie jusqu'à nouvel avis. Pendant une absence :

@@ -12,6 +12,8 @@ Je Einsatz gibt es, soweit die Verwaltung es erlaubt:
 - **Replay**: die Aufzeichnung auf der Karte,
 - **AAR**: das freigegebene After Action Review, als Ansicht, Word oder PDF.
 
+Sind deine Apps nicht oder nur eingeschränkt erreichbar (zum Beispiel Benachrichtigungen aus, Akku-Optimierung, stiller Test nicht angekommen), steht oben ein **Hinweis** mit den Gründen und dem Verweis auf den [persönlichen Testalarm](#profil/alarmierung). Gibt es einen regelmässigen Probealarm, steht dort auch der nächste Termin. Ist keine App angemeldet, steht ein gelber Hinweis «Keine App angemeldet»: Installiere die App auf dem Gerät, mit dem du alarmiert werden willst, und melde dich an. Browser werden nicht verfolgt.
+
 Andere Personen erscheinen je nach Einstellung anonym («Einsatzkraft 3»), du selbst immer mit Namen. Nach einer Anonymisierung sind Log und Replay ganz anonym.
 
 ## Offene Checklisten {#checklisten}

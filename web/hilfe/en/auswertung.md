@@ -12,6 +12,8 @@ For each operation there is, as far as the administration allows:
 - **Replay**: the recording on the map,
 - **AAR**: the released after action review, as a view, Word or PDF.
 
+If your apps are not or only partly reachable (for example notifications off, battery optimisation, silent test not arrived), a **notice** at the top shows the reasons and links to the [personal test alarm](#profil/alarmierung). If there is a regular drill alarm, the next date is shown there too. If no app is signed in, a yellow notice “No app signed in” appears: install the app on the device you want to be alarmed on and sign in. Browsers are not tracked.
+
 Depending on the setting, other persons appear anonymously (“Responder 3”), you yourself always with your name. After anonymisation, log and replay are entirely anonymous.
 
 ## Open checklists {#checklisten}

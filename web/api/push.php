@@ -66,7 +66,7 @@ function pushFlush() { global $db, $pushQ; $q = $pushQ; $pushQ = []; if (!$q) re
   alog('info', 'push', 'Push ausgelöst', ['msgs' => count($q), 'users' => count($ids), 'web_subs' => count($subs), 'app' => fcmOk() ? 1 : 0]); // zeigt, dass überhaupt gesendet wird
   $q = pushLang($q, $ids); // je Person übersetzt (Issue #66)
   $hn = fcmQueue($mh, $q, $ids); // native Apps (Issue #108), im selben curl_multi
-  foreach ($q as [$u, $m]) foreach ($subs as $sub) { if ((int)$sub['user_id'] !== $u) continue;
+  foreach ($q as [$u, $m]) foreach ($subs as $sub) { if ((int)$sub['user_id'] !== $u || !empty($m['ping'])) continue; // stiller Test nur für Apps: Web-Push muss immer etwas anzeigen
     $pu = parse_url($sub['endpoint']); if (!$pu || !in_array($pu['scheme'] ?? '', ['https', 'http'], true)) continue;
     $aud = $pu['scheme'] . '://' . $pu['host'] . (isset($pu['port']) ? ':' . $pu['port'] : ''); $jwt[$aud] = $jwt[$aud] ?? vapidJwt($aud);
     $body = pushEncrypt(json_encode($m, JSON_UNESCAPED_UNICODE), $sub['p256dh'], $sub['auth']); if ($body === null) continue;
@@ -115,7 +115,13 @@ function fcmToken($renew = false) { $c = fcmCfg(); $f = __DIR__ . '/data/fcm_tok
   return $r['access_token']; }
 // Nachricht für ein Gerät: Android nur data (die App zeigt selbst an, auch Vollbild-Alarm), iOS mit alert und Stufe über APNs
 // $snd = Wahl des Geräts je Einsatztyp (push_native.snd); kritisch spielt iOS den Ton aus dem Bundle der App, Android wählt ihn selbst (kind, ksnd)
-function fcmMsg($tok, $pf, $u, $m, $snd = null) { $tag = (string)($m['tag'] ?? 'sw'); $cr = !empty($m['crit']); $sy = !empty($m['stay']); $si = !empty($m['silent']);
+function fcmMsg($tok, $pf, $u, $m, $snd = null) {
+  if (!empty($m['ping'])) { // stiller Test der Erreichbarkeit (Issue #308): nur Daten, nichts anzeigen; iOS als Hintergrund-Push (content-available, vom System gedrosselt)
+    $o = ['token' => $tok, 'data' => ['ping' => (string)$m['ping'], 'srv' => appBase(), 'uid' => (string)$u]];
+    if ($pf !== 'ios') $o['android'] = ['priority' => 'HIGH', 'ttl' => '86400s'];
+    if ($pf !== 'android') $o['apns'] = ['headers' => ['apns-priority' => '5', 'apns-push-type' => 'background'], 'payload' => ['aps' => ['content-available' => 1]]];
+    return ['message' => $o]; }
+  $tag = (string)($m['tag'] ?? 'sw'); $cr = !empty($m['crit']); $sy = !empty($m['stay']); $si = !empty($m['silent']);
   $d = ['t' => (string)($m['t'] ?? ''), 'b' => mb_substr((string)($m['b'] ?? ''), 0, 1000), 'tag' => $tag, 'crit' => $cr ? '1' : '0', 'stay' => $sy ? '1' : '0', 'silent' => $si ? '1' : '0', 'srv' => appBase(), 'uid' => (string)$u];
   if (isset($m['kind'])) { $d['kind'] = (string)$m['kind']; $d['ksnd'] = (string)($m['ksnd'] ?? ''); }
   if (isset($m['end'])) { $d['end'] = (string)$m['end']; $d['rt'] = empty($m['rt']) ? '0' : '1'; } // Einsatzende (Issue #174): Meldungen des Einsatzes schliessen
@@ -138,7 +144,7 @@ function fcmQueue($mh, $q, $ids) { global $db, $cfg;
   if (!$ns) { alog('info', 'push', 'App-Push: kein Gerät der Empfänger für Push angemeldet', ['users' => count($ids)]); return []; }
   if (!($at = fcmToken())) return [];
   $url = 'https://fcm.googleapis.com/v1/projects/' . rawurlencode(fcmCfg()['project_id']) . '/messages:send'; $hn = [];
-  foreach ($q as [$u, $m]) foreach ($ns as $n) { if ((int)$n['user_id'] !== $u) continue;
+  foreach ($q as [$u, $m]) foreach ($ns as $n) { if ((int)$n['user_id'] !== $u || (isset($m['sids']) && !in_array((int)$n['session_id'], (array)$m['sids'], true))) continue; // sids: nur diese Gerätesitzungen (stiller Test, Issue #308)
     $h = curl_init($url);
     curl_setopt_array($h, CURL_CA + [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode(fcmMsg($n['token'], (string)$n['platform'], $u, $m, $n['snd'] ?? null), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION),
       CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_HTTPHEADER => ['Content-Type: application/json; charset=utf-8', 'Authorization: Bearer ' . $at]]);

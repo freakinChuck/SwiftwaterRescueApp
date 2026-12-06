@@ -2,6 +2,7 @@
 // ohne sie läuft die App ohne Push (Android: Vordergrunddienst, iOS: nur bei offener App).
 // Der Server sendet nur, wenn er ein Firebase-Dienstkonto hat (config.php, «fcm»; push/key liefert native=1).
 // Android erhält reine Daten-Nachrichten und zeigt sie selbst an (Alarmstufe, Vollbild); iOS zeigt sie über das System (APNs).
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -13,6 +14,7 @@ import 'accounts.dart';
 import 'api.dart';
 import 'monitor.dart';
 import 'notify.dart';
+import 'reach.dart';
 import 'sounds.dart';
 
 const _apiKey = String.fromEnvironment('FCM_API_KEY');
@@ -57,6 +59,8 @@ String _lvl(Map<String, dynamic> d) => d['crit'] == '1' ? 'crit' : (d['stay'] ==
 
 Future<void> _show(RemoteMessage m) async {
   final d = m.data;
+  if (await reachPing(d)) return; // stiller Test der Erreichbarkeit (Issue #308)
+  unawaited(reachPushSeen());
   final a = await accountFor(d);
   if (a == null || !a.active) return;
   final tag = '${d['tag'] ?? 'sw'}';
@@ -76,6 +80,7 @@ Future<void> _show(RemoteMessage m) async {
 Future<void> pushBackground(RemoteMessage m) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (!await _initFirebase()) return;
+  if (await reachPing(m.data)) return; // stiller Test (Issue #308), iOS als Hintergrund-Push
   if (Platform.isIOS) return; // iOS zeigt die Meldung selbst (aps.alert)
   await _show(m);
 }
@@ -106,6 +111,11 @@ Future<void> initPush(void Function(String accId, String tag) onOpen) async {
 /// Bei jedem Aufruf fragt die App den Server (push/key mit Token), ob das Gerät dort angemeldet ist, und meldet es sonst neu an:
 /// Der Server kann FCM erst später erhalten ('none' gilt nur bis zur nächsten Prüfung) oder das Abo löschen (Sitzung entfernt, Passwort zurückgesetzt, Token abgelehnt).
 Future<void> syncPush({bool force = false}) async {
+  await _syncPush(force);
+  await reachAll(); // Zustand des Geräts für die Erreichbarkeit (Issue #308)
+}
+
+Future<void> _syncPush(bool force) async {
   if (!pushReady) return;
   String? tok;
   try {
