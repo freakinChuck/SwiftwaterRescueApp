@@ -16,7 +16,7 @@ body{line-height:1.5}
 #lgTabs a[aria-current=page]{background:var(--ex);border-color:var(--ex);color:#fff}
 main{max-width:62rem;margin:0 auto;padding:.4rem 1rem calc(2rem + env(safe-area-inset-bottom))}
 main h2{font-size:1.35rem;margin:1rem 0 .4rem}main h3{font-size:1.05rem;margin:1.3rem 0 .3rem}
-main a{color:#7cc4ff}
+main a{color:var(--lk)}
 .lgc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;margin:.6rem 0}
 .lgc dl{display:grid;grid-template-columns:minmax(9rem,max-content) 1fr;gap:.3rem 1rem;margin:0}.lgc dt{color:var(--mut)}.lgc dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .lgw{border-left:4px solid var(--alarm)}
@@ -28,7 +28,7 @@ main a{color:#7cc4ff}
 ul{padding-left:1.2rem;margin:.3rem 0}li{margin:.15rem 0}
 @media(max-width:700px){#lgHead h1{font-size:1rem;flex-basis:10rem}#lgTabs{flex-wrap:nowrap}#lgTabs a{white-space:nowrap;font-size:.9rem;padding:.35rem .7rem}.lgx{display:none}.lgt thead{display:none}.lgt tr{display:block;border-bottom:1px solid var(--line);padding:.4rem 0}.lgt td{display:block;border:0;padding:.1rem 0}.lgt td[data-k]::before{content:attr(data-k) ': ';color:var(--mut)}.lgc dl{grid-template-columns:1fr;gap:0}.lgc dd{margin-bottom:.4rem}}
 </style></head><body>
-<header id="lgHead"><h1>Swiftwater Rescue – Impressum, Lizenzen & Datenschutz</h1><a class="btn" href="./">Zur Einsatz-App</a></header>
+<header id="lgHead"><h1>Swiftwater Rescue – Impressum, Lizenzen & Datenschutz</h1><button type="button" class="thb" data-thm></button><a class="btn" href="./">Zur Einsatz-App</a></header>
 <nav id="lgTabs" aria-label="Abschnitte"><a href="#impressum">Impressum</a><a href="#lizenzen">Lizenzen<span class="lgx"> & Nutzungsbedingungen</span></a><a href="#datenschutz">Datenschutz</a></nav>
 <main id="lgMain"><div class="mut">Wird geladen …</div></main>
 <script src="common.js?v=0"></script>
@@ -199,7 +199,7 @@ function datenschutz(){const c=(D&&D.cfg)||{},an=D?D.anon:[],ks=(D&&D.kinds)||[]
   </tbody></table>
   <p class="mut">Einige dieser Anbieter haben ihren Sitz oder Server ausserhalb der Schweiz (z. B. in der EU oder den USA).</p>
   <h3>Daten auf deinem Gerät</h3>
-  <p>Die App speichert im Browser (localStorage): den Anmeldeschlüssel, den letzten Stand des laufenden Einsatzes samt Nachrichten (damit sie offline startet), quittierte Alarme, gelesene Nachrichten und Anzeige-Einstellungen (Grundkarte, ausgeblendete Kategorien, Filter). Der Service Worker speichert die App-Dateien und zuletzt gesehene Kartenkacheln. Abmelden löscht den Anmeldeschlüssel und den gemerkten Einsatzstand; den Rest löscht das Entfernen der Website-Daten im Browser. Der Demo-Modus speichert seinen Stand nur im Browser-Tab (sessionStorage) und sendet nichts an den Server; er endet mit dem Schliessen des Tabs.</p>
+  <p>Die App speichert im Browser (localStorage): den Anmeldeschlüssel, den letzten Stand des laufenden Einsatzes samt Nachrichten (damit sie offline startet), quittierte Alarme, gelesene Nachrichten und Anzeige-Einstellungen (Grundkarte, ausgeblendete Kategorien, Filter, Farbschema). Der Service Worker speichert die App-Dateien und zuletzt gesehene Kartenkacheln. Abmelden löscht den Anmeldeschlüssel und den gemerkten Einsatzstand; den Rest löscht das Entfernen der Website-Daten im Browser. Der Demo-Modus speichert seinen Stand nur im Browser-Tab (sessionStorage) und sendet nichts an den Server; er endet mit dem Schliessen des Tabs.</p>
   <p>Die nativen Apps für Android und iOS speichern Server-Adresse, Benutzername und Anmeldeschlüssel nur auf dem Gerät. Abmelden oder Entfernen des Kontos in der App löscht sie.</p>
   <h3>Berechtigungen des Geräts</h3>
   <ul><li><b>Standort:</b> nur während eines Einsatzes und nur bei Einrückoptionen mit Standortfreigabe. Ohne Einsatz wird der Standort höchstens im Menü angezeigt, aber nicht gesendet.</li>

@@ -29,7 +29,7 @@ Il pulsante in alto a destra (simbolo dei livelli) apre la finestra **Vista**:
 
 ![Finestra «Vista»](img/ansicht.jpg)
 
-La selezione vale solo per la mappa su questo dispositivo; gli elenchi nelle finestre laterali restano completi. I posti di sicurezza nascosti limitano comunque l'area di ricerca.
+Accanto a ✕, il pulsante ☀️/🌙 passa dallo schema chiaro a quello scuro (vedi «Profilo e impostazioni»). La selezione vale solo per la mappa su questo dispositivo; gli elenchi nelle finestre laterali restano completi. I posti di sicurezza nascosti limitano comunque l'area di ricerca.
 
 ## Inquadratura {#kamerafokus}
 

@@ -627,3 +627,11 @@ Status: alle aufgeführten Anforderungen sind umgesetzt, ausser sie sind mit **o
 - **ER-08** – Datenschutz: Der Gerätezustand ist Personendaten; er ist in Datenauskunft und Löschung enthalten, entfällt mit dem Löschen des Kontos und mit der Abmeldung des Geräts; `legal.html` nennt ihn (#308).
 - **ER-09** – **Grenze:** Der Probealarm wird nicht je Person quittiert; Browser werden nicht verfolgt (#308).
 - **ER-10** – Stiller Test der Partnerorganisationen (#60): Einmal am Tag (ein-/ausschaltbar, Standard ein) prüft der Server die Verbindung zu jeder aktiven Partnerorganisation mit Schlüssel. Rot: ohne Schlüssel oder Verbindung (auch Schlüssel abgelehnt oder Uhrzeit weicht ab); gelb: der Partner hat keinen unserer Einsatztypen zugeordnet (ein Aufgebot käme nicht an) oder wurde noch nicht geprüft; sonst grün. Die Verwaltung sieht die Ampel und kann die Prüfung sofort auslösen (#308).
+
+## 43. Farbschema hell und dunkel (FS)
+
+- **FS-01** – Alle Seiten der Web-Oberfläche (Einsatz-App, Verwaltung, öffentliche Ansicht, Funk-Gastseite, Dokumentseite, Lagebild, Rechtliches, Bedienungsanleitung) gibt es in einem hellen und einem dunklen Farbschema. Text, Felder, Knöpfe, Links und Warnungen bleiben in beiden gut lesbar (#321).
+- **FS-02** – Jede Person wählt das Farbschema je Gerät und Browser: «Automatisch (wie Gerät)» (Standard), «Dunkel» oder «Hell». Die Wahl steht in den Einstellungen der Einsatz-App (Abschnitt «Anzeige») und im Konto-Menü der Verwaltung, gilt für alle Seiten im Browser und wird nicht auf dem Server gespeichert. Ein Knopf ☀️/🌙 wechselt ohne Umweg zwischen hell und dunkel (Fenster «Ansicht», Kopfzeilen der Verwaltung und aller Seiten, Anmeldebildschirm, Einstellungen); zurück zu «Automatisch» nur über die Auswahl (#321).
+- **FS-03** – Bei «Automatisch» folgt die Oberfläche der Geräteeinstellung auch während der Anzeige; die Farbe der Browser-Leiste passt sich an (#321).
+- **FS-04** – Kartensymbole, Kartenbeschriftungen und das Profil der Fliessgeschwindigkeit bleiben in beiden Schemata dunkel, damit sie auf der Karte lesbar bleiben (#321).
+- **FS-05** – **Grenze:** Die native App (Flutter) ist nicht betroffen; ihre WebView-Seiten (Verwaltung, «Meine Einsätze») folgen dem Schema der WebView (#321).

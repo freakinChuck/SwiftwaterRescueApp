@@ -17,7 +17,8 @@ Unter dem Knopf «Anmelden» findest du:
 - **Demo ausprobieren**: die App ohne Konto kennenlernen (siehe unten),
 - **Bedienungsanleitung**: diese Seite,
 - **Impressum, Lizenzen, Datenschutz** der Organisation,
-- die Wahl der **Sprache** («Automatisch» nimmt die Sprache des Geräts).
+- die Wahl der **Sprache** («Automatisch» nimmt die Sprache des Geräts),
+- den Knopf ☀️/🌙 für das **Farbschema** (hell oder dunkel; Standard ist die Einstellung des Geräts).
 
 Passwort vergessen? Die Verwaltung setzt es zurück. Du erhältst wieder ein erstes Passwort und setzt danach ein eigenes.
 

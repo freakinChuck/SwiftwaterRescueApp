@@ -144,7 +144,7 @@ function calFSet(f){try{localStorage.setItem('sw_calf',JSON.stringify(f))}catch(
 const calDay=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()),calAdd=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),calTs=d=>Math.floor(d.getTime()/1000);
 const calHm=ts=>new Date(ts*1000).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
 function calView(a){CALV=true;MY=false;const adm=nav().length>0;
-  a.innerHTML=`<header>${orgHd()}<h1>Swiftwater Rescue – Kalender</h1><span class="mut">${esc(me.name)}</span><a class="btn" href="./">Zur Einsatz-App</a>${me.my_runs!=='off'?'<a class="btn" href="#meine">📋 Meine Einsätze</a>':''}${adm?'<a class="btn" href="#" id="bVw">⚙ Verwaltung</a>':''}<button id="bHlp" title="Bedienungsanleitung zu diesem Bereich" aria-label="Anleitung">?</button>${userMenu()}</header>
+  a.innerHTML=`<header>${orgHd()}<h1>Swiftwater Rescue – Kalender</h1><span class="mut">${esc(me.name)}</span><a class="btn" href="./">Zur Einsatz-App</a>${me.my_runs!=='off'?'<a class="btn" href="#meine">📋 Meine Einsätze</a>':''}${adm?'<a class="btn" href="#" id="bVw">⚙ Verwaltung</a>':''}${window.THEME?THEME.btn():''}<button id="bHlp" title="Bedienungsanleitung zu diesem Bereich" aria-label="Anleitung">?</button>${userMenu()}</header>
     <div id="wrap" class="my"><main><section id="sCal"><h2>Kalender</h2><div class="mut">Wird geladen …</div></section></main></div>${adminFoot()}`;
   userMenuWire();footWire();if(adm)$('#bVw').onclick=e=>{e.preventDefault();location.hash=navItems()[0][0]};
   document.title='Swiftwater Rescue – '+T('Kalender');const t=new Date();CAL.m=new Date(t.getFullYear(),t.getMonth(),1);CAL.sel=calDay(t);calLoad()}

@@ -59,7 +59,7 @@ function rdRender(){const box=$('#rdBox');if(!rd){box.hidden=true;return}box.hid
     :`<div><b>Flussdistanz A → B: ${kmT(r.d)}</b> <span class="mut">(Luftlinie ${kmT(rd.air)})</span></div><div class="mut">${esc(r.dir)}${esc(fcs(rd.a.lat,rd.a.lng,' · A '))}${esc(fcs(rd.b.lat,rd.b.lng,' · B '))}</div>
       <table class="rdt"><tr><td><label>Fliessgeschwindigkeit <input id="rdV" type="number" step="0.1" min="0" value="${spdTo(rdFlow())}" aria-label="Fliessgeschwindigkeit in ${spdIn()}"> ${spdIn()}</label></td><td id="rdT0"></td></tr>${rdAlong()[0]}
       ${rdSpeeds().map(v=>`<tr><td>Fahrt mit ${esc(fmtKmh(v))}</td><td>${durS(r.d/(v/3.6))}</td></tr>`).join('')}</table>${rdAlong()[1]}
-      ${rdPass(r).length?`<div class="mut" style="color:#ffb35c">⚠ Weg passiert: ${rdPass(r).map(f=>esc(f.name)+' ('+esc(placePropsOf(f).filter(p=>p.effect!=='none').map(p=>p.name).join(', '))+')').join(', ')}</div>`:''}
+      ${rdPass(r).length?`<div class="mut wtx">⚠ Weg passiert: ${rdPass(r).map(f=>esc(f.name)+' ('+esc(placePropsOf(f).filter(p=>p.effect!=='none').map(p=>p.name).join(', '))+')').join(', ')}</div>`:''}
       ${r.down?'':`<div class="mut">${r.dir.includes('aufwärts')?'Treibzeit mit der Fliessgeschwindigkeit: von B nach A (flussabwärts).':'Keine durchgehende Fliessrichtung: Treibzeit nur als Richtwert.'}</div>`}<div class="row">${again}${x}</div>`;
   $('#rdX').onclick=rdClose;if($('#rdN'))$('#rdN').onclick=rdOpen;
   const v=$('#rdV');if(v){const upd=()=>{const f=spdFrom(v.value);$('#rdT0').textContent=f>0?durS(r.d/f)+` (${spdIn()==='km/h'?spdR(f,2)+' m/s':spdR(f*3.6,1)+' km/h'})`:'Fliessgeschwindigkeit eingeben'};

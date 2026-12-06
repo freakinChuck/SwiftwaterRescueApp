@@ -17,7 +17,8 @@ Sotto il pulsante «Accedi» trovi:
 - **Prova la demo**: conoscere l'app senza account (vedi sotto),
 - **Istruzioni per l'uso**: questa pagina,
 - **Note legali, licenze, protezione dei dati** dell'organizzazione,
-- la scelta della **lingua** («Automatico» usa la lingua del dispositivo).
+- la scelta della **lingua** («Automatico» usa la lingua del dispositivo),
+- il pulsante ☀️/🌙 per lo **schema di colori** (chiaro o scuro; predefinito è l'impostazione del dispositivo).
 
 Password dimenticata? L'amministrazione la reimposta. Ricevi di nuovo una prima password e poi ne imposti una tua.
 

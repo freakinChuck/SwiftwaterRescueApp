@@ -1429,7 +1429,13 @@
 "· zuletzt erreicht {0}": "· last reached {0}",
 "Gerätezustand (Erreichbarkeit)": "Device state (reachability)",
 "Je App (Android oder iOS, nicht Browser): Bezeichnung, System, Version, ob Benachrichtigungen, Push, Standortfreigabe, kritische Hinweise, Akku-Optimierung und Hintergrundabfrage erlaubt sind, Zeitpunkt der letzten Meldung, des letzten empfangenen Pushs und des letzten stillen Tests samt Quittung. Dient der Verwaltung, vor einem Einsatz Probleme bei der Alarmierung zu erkennen. Keine Standorte.": "Per app (Android or iOS, not browser): name, system, version, whether notifications, push, location access, critical alerts, battery optimisation and background retrieval are allowed, time of the last report, the last push received and the last silent test with acknowledgement. Helps the administration detect alerting problems before an operation. No locations.",
-"Bis zur Abmeldung des Geräts bzw. zum Löschen des Kontos.": "Until the device is signed out or the account is deleted."
+"Bis zur Abmeldung des Geräts bzw. zum Löschen des Kontos.": "Until the device is signed out or the account is deleted.",
+"Farbschema{0}": "Colour scheme{0}",
+"Automatisch (wie Gerät)": "Automatic (like device)",
+"Dunkel": "Dark",
+"Hell": "Light",
+"Zum dunklen Farbschema wechseln": "Switch to the dark colour scheme",
+"Zum hellen Farbschema wechseln": "Switch to the light colour scheme"
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -2861,7 +2867,13 @@
 "· zuletzt erreicht {0}": "· dernière fois joignable {0}",
 "Gerätezustand (Erreichbarkeit)": "État de l'appareil (joignabilité)",
 "Je App (Android oder iOS, nicht Browser): Bezeichnung, System, Version, ob Benachrichtigungen, Push, Standortfreigabe, kritische Hinweise, Akku-Optimierung und Hintergrundabfrage erlaubt sind, Zeitpunkt der letzten Meldung, des letzten empfangenen Pushs und des letzten stillen Tests samt Quittung. Dient der Verwaltung, vor einem Einsatz Probleme bei der Alarmierung zu erkennen. Keine Standorte.": "Par app (Android ou iOS, pas le navigateur) : désignation, système, version, si les notifications, le push, l'accès à la position, les alertes critiques, l'optimisation de la batterie et la récupération en arrière-plan sont autorisés, moment du dernier signalement, du dernier push reçu et du dernier test silencieux avec accusé de réception. Sert à l'administration pour détecter avant une intervention les problèmes d'alarmation. Aucune position.",
-"Bis zur Abmeldung des Geräts bzw. zum Löschen des Kontos.": "Jusqu'à la déconnexion de l'appareil ou la suppression du compte."
+"Bis zur Abmeldung des Geräts bzw. zum Löschen des Kontos.": "Jusqu'à la déconnexion de l'appareil ou la suppression du compte.",
+"Farbschema{0}": "Thème de couleurs{0}",
+"Automatisch (wie Gerät)": "Automatique (comme l'appareil)",
+"Dunkel": "Sombre",
+"Hell": "Clair",
+"Zum dunklen Farbschema wechseln": "Passer au thème sombre",
+"Zum hellen Farbschema wechseln": "Passer au thème clair"
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -4293,6 +4305,12 @@
 "· zuletzt erreicht {0}": "· ultima volta raggiunto {0}",
 "Gerätezustand (Erreichbarkeit)": "Stato del dispositivo (raggiungibilità)",
 "Je App (Android oder iOS, nicht Browser): Bezeichnung, System, Version, ob Benachrichtigungen, Push, Standortfreigabe, kritische Hinweise, Akku-Optimierung und Hintergrundabfrage erlaubt sind, Zeitpunkt der letzten Meldung, des letzten empfangenen Pushs und des letzten stillen Tests samt Quittung. Dient der Verwaltung, vor einem Einsatz Probleme bei der Alarmierung zu erkennen. Keine Standorte.": "Per ogni app (Android o iOS, non il browser): denominazione, sistema, versione, se notifiche, push, accesso alla posizione, avvisi critici, ottimizzazione della batteria e interrogazione in background sono consentiti, momento dell'ultima segnalazione, dell'ultimo push ricevuto e dell'ultimo test silenzioso con conferma. Serve all'amministrazione per riconoscere prima di un intervento problemi di allarme. Nessuna posizione.",
-"Bis zur Abmeldung des Geräts bzw. zum Löschen des Kontos.": "Fino alla disconnessione del dispositivo o all'eliminazione dell'account."
+"Bis zur Abmeldung des Geräts bzw. zum Löschen des Kontos.": "Fino alla disconnessione del dispositivo o all'eliminazione dell'account.",
+"Farbschema{0}": "Schema di colori{0}",
+"Automatisch (wie Gerät)": "Automatico (come il dispositivo)",
+"Dunkel": "Scuro",
+"Hell": "Chiaro",
+"Zum dunklen Farbschema wechseln": "Passa allo schema scuro",
+"Zum hellen Farbschema wechseln": "Passa allo schema chiaro"
 }
 }

@@ -21,6 +21,25 @@ let VER='0';try{const s=document.currentScript;VER=(s&&new URL(s.src).searchPara
 window.LANG=L;window.LOC=LOCS[L];window.LANGS=LANGS;
 try{document.documentElement.lang=L}catch(e){}
 
+/* ---------- Farbschema (Issue #321): Hell oder Dunkel, hier statt in common.js, damit die Seite ohne Flackern im richtigen Schema aufbaut ----------
+   Wahl je Gerät in sw_theme ('' = wie das Gerät, 'dark', 'light'); gesetzt als <html data-theme>, Farben in common.css (:root bzw. :root[data-theme=light]). */
+const THM={'':'Automatisch (wie Gerät)',dark:'Dunkel',light:'Hell'};let mq=null;try{mq=window.matchMedia('(prefers-color-scheme: light)')}catch(e){}
+const thmCur=()=>{const t=get('sw_theme');return t==='dark'||t==='light'?t:''};
+// Knopf ☀️/🌙 (data-thm, Kopfzeilen, Fenster «Ansicht», Anmeldung): wechselt zum anderen Schema und speichert die Wahl; zurück zu «Automatisch» über die Auswahl
+const thmEff=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
+const thmTip=()=>{const s=thmEff()==='light'?'Zum dunklen Farbschema wechseln':'Zum hellen Farbschema wechseln';return typeof window.T==='function'?window.T(s):s};
+const thmIco=()=>thmEff()==='light'?'🌙':'☀️';
+function thmApply(){const t=thmCur()||(mq&&mq.matches?'light':'dark');document.documentElement.dataset.theme=t;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef3f6':'#0f2430';
+  document.querySelectorAll('[data-thm]').forEach(b=>{b.textContent=thmIco();b.title=thmTip();b.setAttribute('aria-label',b.title)});
+  document.querySelectorAll('select[data-thmsel]').forEach(s=>{s.value=thmCur()})}
+thmApply();document.addEventListener('DOMContentLoaded',thmApply);if(mq){try{mq.addEventListener('change',thmApply)}catch(e){try{mq.addListener(thmApply)}catch(x){}}}
+window.addEventListener('storage',e=>{if(e.key==='sw_theme')thmApply()}); // Wechsel in einem anderen Tab
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-thm]');if(!b)return;e.preventDefault();window.THEME.set(thmEff()==='light'?'dark':'light')});
+window.THEME={get:thmCur,set(v){put('sw_theme',v==='dark'||v==='light'?v:null);thmApply()},
+  btn(cls){return `<button type="button" class="thb${cls?' '+cls:''}" data-thm title="${thmTip()}" aria-label="${thmTip()}">${thmIco()}</button>`},
+  select(id){const c=thmCur();return `<select id="${id}" data-nodirty data-thmsel>${Object.keys(THM).map(k=>`<option value="${k}"${k===c?' selected':''}>${THM[k]}</option>`).join('')}</select>`}};
+
 /* ---------- Wörterbuch ---------- */
 let D=new Map(),TP=[],C=new Map(),ready=L==='de';
 const norm=s=>s.replace(/[\s ]+/g,' ').trim();

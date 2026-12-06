@@ -4,7 +4,7 @@ You open the administration with ⚙ in the header of the menu. It works best on
 
 ![Administration, section “Users”](img/admin-benutzer.jpg)
 
-Top right: **To the operations app**, **My operations** and the account menu (change password, log out, legal notice, version).
+Top right: **To the operations app**, **My operations** and the account menu (language, colour scheme 🌓 “Automatic”, “Dark” or “Light” per device; the ☀️/🌙 button in the header switches directly between light and dark, change password, log out, legal notice, version).
 
 All sections have the same structure:
 
