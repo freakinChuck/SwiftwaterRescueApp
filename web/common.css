@@ -163,8 +163,8 @@ button.aib{border-color:#a78bfa88;flex:0 0 auto;width:auto}button.aib.ico{font-s
 /* Demo-Modus (Issue #74): Kennzeichnung links unter dem Menüknopf, Steuerung im Dialog */
 #demoBadge{position:fixed;z-index:1200;top:calc(env(safe-area-inset-top) + 3.7rem);left:.75rem;background:#7b1fa2;color:#fff;border:2px solid #fff;border-radius:999px;padding:.1rem .7rem;font-weight:700;font-size:.75rem;letter-spacing:.08em;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;min-height:0}
 .demoDlg .card{max-width:34rem}
-.pre{white-space:pre-wrap}button.thb{min-width:2.4rem;padding:.3rem .5rem;line-height:1.2;flex:0 0 auto} /* Sonne/Mond: hell/dunkel wechseln (Issue #321) */
-#viewBox .vh .thb{margin-left:auto;margin-right:.4rem}.lglang .lglang{margin:0}.wtx,.mut.wtx{color:var(--wtx)} /* Warnungen im Text (Issue #321) */
+.pre{white-space:pre-wrap}button.thb{min-width:2.4rem;padding-left:.55rem;padding-right:.55rem;flex:0 0 auto;align-self:stretch} /* Sonne/Mond: hell/dunkel wechseln (Issue #321) */
+#viewBox .vh .thb{margin-left:auto;margin-right:.4rem}.lglang .lglang{margin:0}.lglang .thb{padding-top:.2rem;padding-bottom:.2rem}.wtx,.mut.wtx{color:var(--wtx)} /* Warnungen im Text (Issue #321) */
 /* Organisation mit Logo (Issue #123): Logo auf hellem Grund, damit auch dunkle Logos auf dem dunklen Hintergrund gut sichtbar sind */
 .org{display:inline-flex;align-items:center;gap:.45rem;min-width:0;vertical-align:middle}.org img{height:1.9em;max-width:7em;object-fit:contain;background:#fff;border-radius:5px;padding:2px 4px;flex:0 0 auto}
 .orgn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
