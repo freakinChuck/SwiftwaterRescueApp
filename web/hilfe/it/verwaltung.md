@@ -4,7 +4,7 @@ Apri l'amministrazione con ⚙ nell'intestazione del menu. Funziona meglio al co
 
 ![Amministrazione, sezione «Utenti»](img/admin-benutzer.jpg)
 
-In alto a destra: **All'app d'intervento**, **I miei interventi** e il menu dell'account (cambia password, esci, note legali, versione).
+In alto a destra: **All'app d'intervento**, **I miei interventi** e il menu dell'account (lingua, schema di colori 🌓 «Automatico», «Scuro» o «Chiaro» per dispositivo, cambia password, esci, note legali, versione).
 
 Tutte le sezioni hanno la stessa struttura:
 

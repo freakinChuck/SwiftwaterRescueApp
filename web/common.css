@@ -1,10 +1,20 @@
 /* Gemeinsame Stile für Einsatz-App (index.html) und Verwaltung (admin.html) */
-:root{--bg:#0f2430;--panel:#16323f;--line:#2c4f60;--tx:#eaf3f6;--mut:#8fb0bd;--alarm:#ff4d2e;--ok:#35c27a;--ex:#1d7fd1;font-family:"Segoe UI",system-ui,sans-serif}
+:root{--bg:#0f2430;--panel:#16323f;--line:#2c4f60;--tx:#eaf3f6;--mut:#8fb0bd;--alarm:#ff4d2e;--ok:#35c27a;--ex:#1d7fd1;font-family:"Segoe UI",system-ui,sans-serif;
+  --in:#0c1c25;--lk:#8ec5ff;--hov:#ffffff0d;--errtx:#ffb4a6;--fo:#fff;--fl:#0f2430e6;--card:#0c1c2566;--wtx:#ffb35c;color-scheme:dark} /* --in Eingabefelder, --lk Links, --hov Hervorhebung, --errtx Fehlertext, --fo Fokusrahmen, --fl Felder über der Karte */
+/* Helles Farbschema (Issue #321): <html data-theme="light">, gesetzt von i18n.js (Wahl sw_theme bzw. Einstellung des Geräts) */
+:root[data-theme=light]{--bg:#eef3f6;--panel:#fff;--line:#c4d3db;--tx:#10232d;--mut:#4e6976;--alarm:#e0401f;--ok:#1f9d5c;--ex:#1d70c4;
+  --in:#f8fbfc;--lk:#0a5fb4;--hov:#0000000a;--errtx:#b3261e;--fo:#10232d;--fl:#ffffffeb;--card:#f3f7f9;--wtx:#a35400;--btx:var(--tx);color-scheme:light} /* --btx: Knöpfe und Felder erben im hellen Schema keine weisse Schrift farbiger Banner */
+:root[data-theme=light] .leaflet-marker-pane{color:#eaf3f6} /* Beschriftungen der Kartensymbole wie im dunklen Schema */
+:root[data-theme=light] .sk-ok{background:#1c6b3a1a;color:#17663a}:root[data-theme=light] .sk-warn,:root[data-theme=light] .abschip{background:#d9822b1f;color:#8a4b00}:root[data-theme=light] .sk-exp{background:#e0524f1a;color:#a1201d}
+:root[data-theme=light] .dkchip.open{border-color:#a77400;color:#8a5f00}:root[data-theme=light] .dkfav,:root[data-theme=light] .dkra button.dkst.on{color:#c79200}
+:root[data-theme=light] .vehhint{background:#fff1c7}:root[data-theme=light] .dkfb{background:#dbe4ea}:root[data-theme=light] .vxpp .av{background:#d8e5ec}
+:root[data-theme=light] .vxptt{border-color:var(--tx)}:root[data-theme=light] .symgrid button[aria-pressed=true]{border-color:var(--tx)}
+:root[data-theme=light] .flsvg{background:#0f2430} /* Profil der Fliessgeschwindigkeit bleibt dunkel (Farben der Zeichnung) */
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx)}
-button,input,select,textarea{font:inherit;color:inherit;background:#0c1c25;border:1px solid var(--line);border-radius:6px;padding:.6rem .7rem}
-button{cursor:pointer;background:var(--panel)}button.pri{background:var(--alarm);border-color:var(--alarm);font-weight:600}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button,input,select,textarea{font:inherit;color:var(--btx,inherit);background:var(--in);border:1px solid var(--line);border-radius:6px;padding:.6rem .7rem}
+button{cursor:pointer;background:var(--panel)}button.pri{background:var(--alarm);border-color:var(--alarm);color:#fff;font-weight:600}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--fo);outline-offset:2px}
 input[type=checkbox]{width:1.2rem;height:1.2rem;padding:0;flex:0 0 auto!important;accent-color:var(--ex)}
-input[type=color]{padding:.15rem .25rem;height:2.7rem;min-width:3.5rem;cursor:pointer}.mut a:not(.btn){color:#8ec5ff}
+input[type=color]{padding:.15rem .25rem;height:2.7rem;min-width:3.5rem;cursor:pointer}.mut a:not(.btn){color:var(--lk)}
 a.btn{color:inherit;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.6rem .7rem;display:inline-block}
 [hidden]{display:none!important}
 details{border-top:1px solid var(--line);padding:.3rem 0;margin-top:.5rem}summary{cursor:pointer;padding:.4rem 0;font-weight:600}
@@ -16,14 +26,14 @@ details{border-top:1px solid var(--line);padding:.3rem 0;margin-top:.5rem}summar
 .symk img,.symi{display:block;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #0009)}.symk{background:none;border:0}
 .symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:.35rem;max-height:40vh;overflow-y:auto;overscroll-behavior:contain;padding:.1rem}
 .symgrid h5{grid-column:1/-1;margin:.4rem 0 0;font-size:.82rem;color:var(--mut)}
-.symgrid button{display:grid;justify-items:center;gap:.2rem;padding:.35rem .2rem;font-size:.72rem;line-height:1.15;overflow-wrap:anywhere;background:#0c1c25}
+.symgrid button{display:grid;justify-items:center;gap:.2rem;padding:.35rem .2rem;font-size:.72rem;line-height:1.15;overflow-wrap:anywhere;background:var(--in)}
 .symgrid button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--ex)}.symgrid button .ns{font-size:1.5rem;line-height:34px}
-.sylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.35rem}.syi{display:flex;align-items:center;gap:.5rem;border:1px solid var(--line);border-radius:6px;padding:.3rem .5rem;background:#0c1c25;cursor:pointer}.syi.off{opacity:.45}
+.sylist{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.35rem}.syi{display:flex;align-items:center;gap:.5rem;border:1px solid var(--line);border-radius:6px;padding:.3rem .5rem;background:var(--in);cursor:pointer}.syi.off{opacity:.45}
 /* Dialoge (Passwort, Bearbeiten) */
 .dlg{position:fixed;inset:0;z-index:6000;background:#000b;display:grid;place-items:center;padding:1rem}
 .dlg .card{margin:0;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain}
 /* lange Dialoge scrollen im Fenster, Speichern/Abbrechen bleiben unten sichtbar */
-.dlg.ask{z-index:9400;animation:askIn .12s ease-out}.dlg.ask .card{max-width:30rem;gap:.4rem}.askq{margin:0;font-weight:600;font-size:1.05rem;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}.askm{margin:0 0 .4rem;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}button.okb{background:var(--ex);border-color:var(--ex);font-weight:600}@keyframes askIn{from{opacity:0}}
+.dlg.ask{z-index:9400;animation:askIn .12s ease-out}.dlg.ask .card{max-width:30rem;gap:.4rem}.askq{margin:0;font-weight:600;font-size:1.05rem;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}.askm{margin:0 0 .4rem;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}button.okb{background:var(--ex);border-color:var(--ex);color:#fff;font-weight:600}@keyframes askIn{from{opacity:0}}
 .dlg .card>.row:last-child{position:sticky;bottom:calc(-1.2rem - 1px);z-index:1;background:var(--panel);margin:0 0 -1.2rem;padding:.6rem 0 1.2rem;border-top:1px solid var(--line)}
 .dlg label{display:grid;gap:.3rem;grid-template-columns:minmax(0,1fr)}.dlg select{max-width:100%}.dlg label.chk{display:flex;align-items:center;gap:.5rem}
 /* Einsatzlog im Gross-Modus */
@@ -107,7 +117,7 @@ button.aib{border-color:#a78bfa88;flex:0 0 auto;width:auto}button.aib.ico{font-s
 .vehk .sg{display:flex;align-items:center;gap:3px;background:var(--c,#335c67);color:#fff;padding:1px 5px;font-size:15px;line-height:20px;border-radius:6px}
 .vehk .a{font-weight:700;font-size:11px;letter-spacing:.02em}
 .vehk.old{opacity:.5}
-.vehrow{display:grid;grid-template-columns:1.6rem minmax(0,1fr);column-gap:.5rem;row-gap:.25rem;align-items:start;padding:.4rem 0;border-top:1px solid #ffffff14}
+.vehrow{display:grid;grid-template-columns:1.6rem minmax(0,1fr);column-gap:.5rem;row-gap:.25rem;align-items:start;padding:.4rem 0;border-top:1px solid var(--line)}
 .vehrow.kid{padding-left:1.4rem}
 .vehrow .s{font-size:1.2rem;text-align:center;line-height:1.4}
 .vehrow .nm{min-width:0;overflow-wrap:anywhere}
@@ -116,13 +126,13 @@ button.aib{border-color:#a78bfa88;flex:0 0 auto;width:auto}button.aib.ico{font-s
 .vehrow small{display:block;opacity:.75}
 .vehhint{background:#5a4300;border-radius:6px;padding:.35rem .5rem;margin:.3rem 0;font-size:.85rem}
 /* Funk & Konferenz (Issue #113): Durchsagen, Sprechtaste, Live-Konferenz; gemeinsam für die Einsatz-App (index.html) und die Gastseite (funk.html) */
-.vxw{display:inline-flex;align-items:center;gap:2px;height:22px;flex:0 1 auto;overflow:hidden}.vxw i{display:block;width:3px;border-radius:2px;background:#4b6f80}.vxw.on i{background:#8ec5ff}
+.vxw{display:inline-flex;align-items:center;gap:2px;height:22px;flex:0 1 auto;overflow:hidden}.vxw i{display:block;width:3px;border-radius:2px;background:#4b6f80}.vxw.on i{background:var(--lk)}
 .vxtabs{display:flex;gap:.35rem;padding:.45rem .7rem;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.vxtabs::-webkit-scrollbar{display:none}
 .vxtabs button{border-radius:16px;padding:.25rem .65rem;font-size:.82rem;white-space:nowrap;flex:0 0 auto}.vxtabs button[aria-selected=true]{background:var(--ex);border-color:var(--ex);color:#fff}
 .vxtabs .n{display:inline-block;margin-left:.3rem;background:var(--alarm);color:#fff;border-radius:9px;padding:0 .35em;font-size:.7rem;font-weight:700}
 .vxit{padding:.5rem 0;border-bottom:1px solid var(--line)}.vxit .h{display:flex;gap:.4rem;align-items:baseline;font-size:.85rem}.vxit .h b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vxit .p{display:flex;align-items:center;gap:.5rem;margin-top:.3rem}.vxit .p button{width:36px;height:36px;border-radius:50%;padding:0;flex:0 0 auto}
-.vxit .tr{font-size:.85rem;margin-top:.3rem;color:#d7e6ec;white-space:pre-wrap}.vxit .tr small,.vxit small{color:var(--mut)}.vxit.new{border-left:3px solid var(--alarm);padding-left:.45rem}
+.vxit .tr{font-size:.85rem;margin-top:.3rem;color:var(--tx);white-space:pre-wrap}.vxit .tr small,.vxit small{color:var(--mut)}.vxit.new{border-left:3px solid var(--alarm);padding-left:.45rem}
 .vxdot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.3rem;vertical-align:middle;background:#4b6f80;flex:0 0 auto}
 .vxfoot{border-top:1px solid var(--line);padding:.55rem .7rem calc(.55rem + env(safe-area-inset-bottom));display:flex;align-items:center;gap:.65rem;font-size:.85rem}
 .vxptt{width:60px;height:60px;border-radius:50%;font-size:1.5rem;padding:0;border:2px solid #fff;flex:0 0 auto;background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -131,7 +141,7 @@ button.aib{border-color:#a78bfa88;flex:0 0 auto;width:auto}button.aib.ico{font-s
 .vxpp{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--line)}.vxpp .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.8rem;background:#24485a;flex:0 0 auto;border:2px solid #4b6f80}
 .vxpp .av.sp{box-shadow:0 0 0 3px var(--ok)}.vxpp .nm{flex:1;min-width:0;font-size:.9rem}.vxpp .nm small{display:block;color:var(--mut);font-size:.78rem}
 .vxlive{display:inline-block;background:var(--ok);color:#06210f;font-weight:700;border-radius:4px;padding:0 .35rem;font-size:.75rem;margin-right:.3rem}
-.vxbar{position:fixed;left:.7rem;right:.7rem;top:calc(4.2rem + env(safe-area-inset-top));z-index:1070;background:#16323ff2;border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:8px;padding:.5rem .7rem;display:flex;align-items:center;gap:.6rem;box-shadow:0 2px 10px #000a;max-width:520px;margin:0 auto}
+.vxbar{position:fixed;left:.7rem;right:.7rem;top:calc(4.2rem + env(safe-area-inset-top));z-index:1070;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ex);border-radius:8px;padding:.5rem .7rem;display:flex;align-items:center;gap:.6rem;box-shadow:0 2px 10px #000a;max-width:520px;margin:0 auto}
 .vxbar{pointer-events:none}.vxbar button{pointer-events:auto}.vxbar.rec{border-left-color:var(--alarm)}.vxbar .who{flex:1;min-width:0}.vxbar .who b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vxbar .who span{font-size:.8rem;color:var(--mut)}
 .vpl{margin-left:.35rem;padding:.05rem .45rem}
 /* Funk-Fenster: Register Live-Konferenz | Durchsagen, je mit eigener Kanalwahl; wer spricht, leuchtet grün; Einsatzleitung schaltet stumm */
@@ -141,8 +151,8 @@ button.aib{border-color:#a78bfa88;flex:0 0 auto;width:auto}button.aib.ico{font-s
 .vxseg .n{display:inline-block;background:var(--alarm);color:#fff;border-radius:9px;padding:0 .35em;font-size:.7rem;font-weight:700}
 .vxsub{display:flex;align-items:flex-end;gap:.6rem;padding:.45rem .7rem;border-bottom:1px solid var(--line);flex:0 0 auto}.vxsub>label:first-child{flex:1;min-width:0;font-size:.75rem;color:var(--mut);margin:0}.vxsub select{width:100%;margin-top:.15rem}.vxsub .vxsw{padding-bottom:.45rem}
 .vxst{padding:.4rem .7rem;border-bottom:1px solid var(--line);font-size:.85rem;display:flex;gap:.35rem;align-items:center;flex:0 0 auto}
-.vxok{color:var(--ok)}.vxmu{color:#ffb4a6}.vxpp.spk{background:#35c27a1f;border-radius:6px}.vxpp .av.sp{animation:vxpulse 1s ease-in-out infinite}@keyframes vxpulse{50%{box-shadow:0 0 0 6px #35c27a55}}
-.vxspk{font-size:1.1rem}.vxmb{padding:.2rem .5rem;font-size:.78rem;flex:0 0 auto;margin:0}.vxmb.on{border-color:var(--alarm);color:#ffb4a6}
+.vxok{color:var(--ok)}.vxmu{color:var(--errtx)}.vxpp.spk{background:#35c27a1f;border-radius:6px}.vxpp .av.sp{animation:vxpulse 1s ease-in-out infinite}@keyframes vxpulse{50%{box-shadow:0 0 0 6px #35c27a55}}
+.vxspk{font-size:1.1rem}.vxmb{padding:.2rem .5rem;font-size:.78rem;flex:0 0 auto;margin:0}.vxmb.on{border-color:var(--alarm);color:var(--errtx)}
 .vxptt.live{border-color:var(--ok)}.vxptt.live.open{background:#1f6b45;box-shadow:0 0 0 6px #35c27a33}
 /* Versionen (Issue #175): Hinweis «Neue Version verfügbar», «Was ist neu» */
 #verNew{position:fixed;left:50%;top:calc(.6rem + env(safe-area-inset-top));transform:translateX(-50%);z-index:9600;display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;width:max-content;max-width:calc(100vw - 2rem);padding:.5rem .7rem;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--ex);border-radius:6px;box-shadow:0 2px 10px #000b}
@@ -153,12 +163,12 @@ button.aib{border-color:#a78bfa88;flex:0 0 auto;width:auto}button.aib.ico{font-s
 /* Demo-Modus (Issue #74): Kennzeichnung links unter dem Menüknopf, Steuerung im Dialog */
 #demoBadge{position:fixed;z-index:1200;top:calc(env(safe-area-inset-top) + 3.7rem);left:.75rem;background:#7b1fa2;color:#fff;border:2px solid #fff;border-radius:999px;padding:.1rem .7rem;font-weight:700;font-size:.75rem;letter-spacing:.08em;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;min-height:0}
 .demoDlg .card{max-width:34rem}
-.pre{white-space:pre-wrap}
+.pre{white-space:pre-wrap}.wtx,.mut.wtx{color:var(--wtx)} /* Warnungen im Text (Issue #321) */
 /* Organisation mit Logo (Issue #123): Logo auf hellem Grund, damit auch dunkle Logos auf dem dunklen Hintergrund gut sichtbar sind */
 .org{display:inline-flex;align-items:center;gap:.45rem;min-width:0;vertical-align:middle}.org img{height:1.9em;max-width:7em;object-fit:contain;background:#fff;border-radius:5px;padding:2px 4px;flex:0 0 auto}
 .orgn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .org.orgbig{display:flex;flex-direction:column;gap:.5rem;text-align:center}.org.orgbig img{height:auto;max-height:110px;max-width:240px;padding:6px 10px;border-radius:8px}.org.orgbig .orgn{white-space:normal;font-weight:600;font-size:1.05rem}
-.legalf{font-size:.8rem;color:var(--mut)}.legalf a{color:#8ec5ff}
+.legalf{font-size:.8rem;color:var(--mut)}.legalf a{color:var(--lk)}
 /* Bedienungsanleitung (Issue #37): Knopf ? zur passenden Stelle */
 button.hlp{font-weight:700;min-width:2rem;padding:.3rem .55rem}
 /* Regelmässige Einsatzzeiten (Issue #180) */
@@ -171,13 +181,13 @@ button.hlp{font-weight:700;min-width:2rem;padding:.3rem .55rem}
 .calg .wh{min-height:0;cursor:default;text-align:center;font-size:.8rem;color:var(--mut);padding:.25rem;background:var(--panel)}
 .calg .o{opacity:.45}.calg .td .dn{background:var(--ex);color:#fff;border-radius:999px;padding:0 .4rem}.calg .sel{outline:2px solid var(--ex);outline-offset:-2px}
 .calg .dn{font-size:.8rem;font-weight:600;display:inline-block;margin-bottom:.15rem}
-.cev{display:block;font-size:.74rem;line-height:1.25;padding:.05rem .3rem;margin:.08rem 0;border-radius:4px;border-left:4px solid;background:#ffffff10;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cev{display:block;font-size:.74rem;line-height:1.25;padding:.05rem .3rem;margin:.08rem 0;border-radius:4px;border-left:4px solid;background:var(--hov);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cev.more{border:0;background:none;color:var(--mut)}
 .calday{margin-top:.8rem}.calday .cli{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.45rem .6rem;border-left:5px solid;border-bottom:1px solid var(--line);background:var(--panel);margin:.2rem 0;border-radius:4px}.calday .cli .t{min-width:7.5rem;color:var(--mut);font-size:.88rem}
 @media(max-width:700px){.calg>div{min-height:3.2rem}.cev{font-size:0;height:.45rem;padding:0;margin:.12rem 0;border-left-width:0;background:var(--c)}.cev.more{display:none}.calbar h3{min-width:0;flex:1 1 100%;order:-1}}
 /* Dokumente (Issue #229): Fenster, Liste, Vollbild-Ansicht (docs.js), Verwaltung */
 .dkbg{display:inline-flex;align-items:center;justify-content:center;min-width:2.6rem;height:2.2rem;padding:0 .3rem;border-radius:6px;color:#fff;font-size:.72rem;font-weight:800}
-.dkr{display:flex;gap:.7rem;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:.6rem .2rem;margin:0;cursor:pointer;color:inherit;font:inherit}.dkr:hover{background:#ffffff0d}.dkr.off{opacity:.5}.dkr>.dkbg{flex:0 0 auto}
+.dkr{display:flex;gap:.7rem;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:.6rem .2rem;margin:0;cursor:pointer;color:inherit;font:inherit}.dkr:hover{background:var(--hov)}.dkr.off{opacity:.5}.dkr>.dkbg{flex:0 0 auto}
 .dki{font-size:1.25rem;line-height:1.3;flex:0 0 1.6rem;text-align:center}.dkn{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}.dkn b{overflow-wrap:anywhere}.dkn small{overflow:hidden;text-overflow:ellipsis}
 .dkfav{color:#f2c94c}.dkchip{display:inline-block;font-size:.72rem;font-weight:600;border:1px solid var(--mut);color:var(--mut);border-radius:10px;padding:0 .45rem;margin-left:.2rem;vertical-align:1px}
 .dkchip.open{border-color:#e8b545;color:#e8b545}.dkchip.over{border-color:var(--alarm);color:var(--alarm)}.dkchip.rev{border-color:#c08bff;color:#c08bff}
@@ -191,7 +201,7 @@ button.hlp{font-weight:700;min-width:2rem;padding:.3rem .55rem}
 .dkack{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:.5rem .9rem;border-bottom:1px solid var(--line);background:#e8b54522}.dkack.over{background:#ff4d2e2e}.dkack.ok{background:#35c27a22}.dkack.fr{background:none}
 .dkbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;position:relative;touch-action:pan-x pan-y}
 .dkmd{max-width:52rem;margin:0 auto;padding:.8rem 1rem 2rem;line-height:1.5}.dkmd img{max-width:100%;height:auto;border-radius:4px}.dkmd table{margin:.6rem 0}.dkmd th{text-align:left;border-bottom:1px solid var(--line);padding:.3rem}
-.dkmd blockquote{margin:.6rem 0;padding:.4rem .8rem;border-left:4px solid var(--ex);background:#1d7fd11a}.dkmd blockquote.w{border-color:var(--alarm);background:#ff4d2e1a}.dkmd a{color:#7cc4ff}
+.dkmd blockquote{margin:.6rem 0;padding:.4rem .8rem;border-left:4px solid var(--ex);background:#1d7fd11a}.dkmd blockquote.w{border-color:var(--alarm);background:#ff4d2e1a}.dkmd a{color:var(--lk)}
 .dkimg{display:block;max-width:100%;margin:0 auto}.dkmed{display:block;max-width:100%;margin:1rem auto}.dktxt{white-space:pre-wrap;padding:.8rem 1rem;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
 .dkpbar{position:sticky;top:0;left:0;z-index:2;display:flex;gap:.4rem;align-items:center;justify-content:center;padding:.35rem;background:var(--panel);border-bottom:1px solid var(--line)}.dkpbar button{padding:.3rem .6rem}.dkpbar input{width:4.5rem;padding:.3rem}
 .dkpages{display:flex;flex-direction:column;gap:.6rem;padding:.6rem;width:max-content;min-width:100%;box-sizing:border-box}.dkpg{background:#fff;box-shadow:0 1px 6px #0008;position:relative;margin:0 auto;min-width:min(100%,20rem)}.dkpg canvas{display:block}.dkzv{min-width:4.2rem}.dkpn{font-size:.75rem;color:var(--mut);text-align:center}
@@ -206,7 +216,7 @@ textarea.mono{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;width
 @media(max-width:760px){.dkdlg{grid-template-columns:1fr}.dkhd{flex-wrap:wrap}.dkbt{width:100%;justify-content:flex-start}}
 /* Zeilen im Fenster «Dokumente» wie im Konzept #229 (Bild 1/2) */
 .dkr .dkn small.dksn{font-style:italic;white-space:normal}.dkchs{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.2rem}.dkchs .dkchip{margin:0}
-.dkchip.on{border-color:var(--ok);color:var(--ok)}.dkchip.pl{border-color:#5aa9ff;color:#5aa9ff}
+.dkchip.on{border-color:var(--ok);color:var(--ok)}.dkchip.pl{border-color:var(--lk);color:var(--lk)}
 .dkra{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:.25rem}.dkra button{margin:0;padding:.3rem .7rem}
 .dkra button.dkst{border:0;background:none;color:var(--mut);font-size:1.2rem;line-height:1;padding:.1rem .3rem;min-height:0}.dkra button.dkst.on{color:#f2c94c}
 .dkfb{background:#3b4b5b;font-size:1.1rem}.dkhint{font-size:.8rem;margin:.6rem .2rem}

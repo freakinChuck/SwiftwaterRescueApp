@@ -21,6 +21,17 @@ let VER='0';try{const s=document.currentScript;VER=(s&&new URL(s.src).searchPara
 window.LANG=L;window.LOC=LOCS[L];window.LANGS=LANGS;
 try{document.documentElement.lang=L}catch(e){}
 
+/* ---------- Farbschema (Issue #321): Hell oder Dunkel, hier statt in common.js, damit die Seite ohne Flackern im richtigen Schema aufbaut ----------
+   Wahl je Gerät in sw_theme ('' = wie das Gerät, 'dark', 'light'); gesetzt als <html data-theme>, Farben in common.css (:root bzw. :root[data-theme=light]). */
+const THM={'':'Automatisch (wie Gerät)',dark:'Dunkel',light:'Hell'};let mq=null;try{mq=window.matchMedia('(prefers-color-scheme: light)')}catch(e){}
+const thmCur=()=>{const t=get('sw_theme');return t==='dark'||t==='light'?t:''};
+function thmApply(){const t=thmCur()||(mq&&mq.matches?'light':'dark');document.documentElement.dataset.theme=t;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef3f6':'#0f2430'}
+thmApply();document.addEventListener('DOMContentLoaded',thmApply);if(mq){try{mq.addEventListener('change',thmApply)}catch(e){try{mq.addListener(thmApply)}catch(x){}}}
+window.addEventListener('storage',e=>{if(e.key==='sw_theme')thmApply()}); // Wechsel in einem anderen Tab
+window.THEME={get:thmCur,set(v){put('sw_theme',v==='dark'||v==='light'?v:null);thmApply()},
+  select(id){const c=thmCur();return `<select id="${id}" data-nodirty>${Object.keys(THM).map(k=>`<option value="${k}"${k===c?' selected':''}>${THM[k]}</option>`).join('')}</select>`}};
+
 /* ---------- Wörterbuch ---------- */
 let D=new Map(),TP=[],C=new Map(),ready=L==='de';
 const norm=s=>s.replace(/[\s ]+/g,' ').trim();

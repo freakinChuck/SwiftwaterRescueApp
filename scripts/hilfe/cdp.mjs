@@ -53,6 +53,7 @@ export async function tab(port) {
       const phone = kind === 'phone';
       await send('Emulation.setDeviceMetricsOverride', phone ? { width: 390, height: 844, deviceScaleFactor: 1.5, mobile: true } : { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
       await send('Emulation.setTouchEmulationEnabled', { enabled: phone });
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }); // Bilder im dunklen Schema (Issue #321, sonst je nach Browser hell)
       if (phone) await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36', acceptLanguage: 'de-CH' });
     },
     async geo(lat, lon) {

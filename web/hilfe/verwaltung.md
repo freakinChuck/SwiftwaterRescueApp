@@ -4,7 +4,7 @@ Die Verwaltung öffnest du mit ⚙ in der Kopfzeile des Menüs. Sie läuft am be
 
 ![Verwaltung, Bereich «Benutzer»](img/admin-benutzer.jpg)
 
-Oben rechts: **Zur Einsatz-App**, **Meine Einsätze** und das Konto-Menü (Passwort ändern, Abmelden, Impressum, Version).
+Oben rechts: **Zur Einsatz-App**, **Meine Einsätze** und das Konto-Menü (Sprache, Farbschema 🌓 «Automatisch», «Dunkel» oder «Hell» je Gerät, Passwort ändern, Abmelden, Impressum, Version).
 
 Alle Bereiche sind gleich aufgebaut:
 

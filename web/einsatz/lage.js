@@ -168,7 +168,7 @@ function viewFlowAll(){const l=$('#viewBox [data-vk="flow"]'),old=$('#vfAll');if
 let hyFlow={};
 const hyFq=(i,pop)=>{const f=hyFlow[i];if(!f)return'';const h=f.h12,up=h&&(h[1]+h[0])/2>(f.d0+f.d1)/2*1.1;
   return pop?`<div class="fq">Fliessgeschwindigkeit: <b>${fpR([f.d0,f.d1])}</b><br><span style="color:#666">Mittel ${fmtSpd(f.v)} (${f.src==='prof'?'Querprofil'+(f.at?' '+esc(f.at):''):f.src==='manual'?'von Hand':'ohne Querprofil'})${h?' · in 12 h '+fpR(h)+(up?' ↑':''):''}</span></div>`
-    :`<div style="font-size:.85rem;margin-top:.15rem">🌊 <b>${fpR([f.d0,f.d1])}</b>${h?` <span class="mut">· in 12 h <span${up?' style="color:#ffd23f"':''}>${fpR(h)}${up?' ↑':''}</span></span>`:''}</div>`};
+    :`<div style="font-size:.85rem;margin-top:.15rem">🌊 <b>${fpR([f.d0,f.d1])}</b>${h?` <span class="mut">· in 12 h <span${up?' class="wtx"':''}>${fpR(h)}${up?' ↑':''}</span></span>`:''}</div>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fltake]');if(!b)return;map.closePopup();api('incident/flow',{flow_ms:+b.dataset.fltake,src:b.dataset.src}).then(()=>{toast('Fliessgeschwindigkeit übernommen','ok');return poll()}).catch(fail)});
 let hydHtml='';
 function renderHyd(){const o=$('#hyd');if(!o)return;const on=panel==='hyd'&&hyBtn();o.hidden=!on;$('#bHyd').setAttribute('aria-expanded',on);if(!on)return;

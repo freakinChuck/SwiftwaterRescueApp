@@ -4,7 +4,7 @@ Vous ouvrez l'administration avec ⚙ dans l'en-tête du menu. Elle fonctionne a
 
 ![Administration, section « Utilisateurs »](img/admin-benutzer.jpg)
 
-En haut à droite : **Vers l'app d'intervention**, **Mes interventions** et le menu du compte (changer le mot de passe, se déconnecter, mentions légales, version).
+En haut à droite : **Vers l'app d'intervention**, **Mes interventions** et le menu du compte (langue, thème de couleurs 🌓 « Automatique », « Sombre » ou « Clair » par appareil, changer le mot de passe, se déconnecter, mentions légales, version).
 
 Toutes les sections ont la même structure :
 
