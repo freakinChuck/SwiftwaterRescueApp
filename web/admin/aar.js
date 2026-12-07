@@ -99,7 +99,12 @@ function aiPlan(p,fp){const can=!p.ended_at;let cur=null,d=null,m=null,lay=null;
   const dist=e=>{const m=Math.round(Math.hypot(e.east_m,e.north_m));if(m<10)return'bei';const c=['N','NO','O','SO','S','SW','W','NW'][Math.round(((Math.atan2(e.east_m,e.north_m)*180/Math.PI+360)%360)/45)%8];
     return`ca. ${m>=1000?(m/1000).toLocaleString(LOC,{maximumFractionDigits:1})+' km':m+' m'} ${c} von`};
   const ok=e=>!!e.ll&&!e.done;
-  const info=e=>[e.kind==='extdel'?`bei «${esc(e.at)}»`:e.ll?`${dist(e)} «${esc(e.at)}»`:'<span class="aierr">ohne Bezugspunkt, nicht übernehmbar</span>',
+  // Lage am Gewässer (aiPlanEls): riv = Fliessdistanz ab dem Bezugspunkt (negativ = flussaufwärts), side = Abstand von der Flussmitte (positiv = rechts in Fliessrichtung)
+  const km=m=>m>=1000?(m/1000).toLocaleString(LOC,{maximumFractionDigits:1})+' km':Math.round(m/10)*10+' m';
+  const sd=e=>Math.abs(e.side||0)>=5?`, ${Math.abs(e.side)} m ${e.side>0?'rechts':'links'} der Flussmitte`:'';
+  const riv=e=>e.riv!=null?`${Math.abs(e.riv)<10?'bei':`ca. ${km(Math.abs(e.riv))} ${e.riv>0?'flussabwärts':'flussaufwärts'} von`} «${esc(e.at)}»${e.water?` (${esc(e.water)})`:''}${sd(e)}${e.short?' <span class="aierr">Gewässernetz endet vorher</span>':''}`
+    :`${dist(e)} «${esc(e.at)}»${e.snap?` · aufs Gewässer${e.water?` «${esc(e.water)}»`:''} gesetzt${sd(e)}`:''}${e.nonet?` <span class="aierr">${e.nonet==='far'?'Bezugspunkt nicht am Gewässer':'Gewässernetz nicht erreichbar'}, Lage nur nach Himmelsrichtung</span>`:''}`;
+  const info=e=>[e.kind==='extdel'?`bei «${esc(e.at)}»`:e.ll?riv(e):'<span class="aierr">ohne Bezugspunkt, nicht übernehmbar</span>',
     e.kind==='seen'?(e.of==='new'?`neuer Rettling «${esc(e.name)}»`:e.of==='unk'?'unbekannter Rettling':`Rettling «${esc(e.of_label)}»`):'',
     e.kind==='ext'&&e.role?esc(e.role):'',e.auto!=null?`automatisch ${e.auto} min nach dem Start`:'Freigabe von Hand',e.ago?`PLS ${e.ago} min vor der Freigabe`:''].filter(Boolean).join(' · ');
   const show=r=>{cur=r;const E=r.els||[];return`${r.text?`<div class="aitx">${aiFmt(r.text)}</div>`:''}${E.length?`<b>Vorgeschlagene Elemente</b><div class="aiels">${E.map((e,i)=>`<label class="aiel"><input type="checkbox" data-aie="${i}" ${ok(e)&&!e.off?'checked':''} ${ok(e)&&can?'':'disabled'}>
