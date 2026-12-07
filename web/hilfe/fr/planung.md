@@ -16,7 +16,7 @@ Dans l'administration sous **Planifications** (droit « Préparer des exercices 
 3. Éventuellement **libération automatique** un certain nombre de minutes après le démarrage.
 4. **Carte** affiche un aperçu de tous les éléments.
 
-Les sites fixes valent pour l'exercice tels que choisis ; vous ajoutez des sites propres à cet exercice avec « + Site ». Avec **✨ Propositions**, l'assistant IA propose des éléments, s'il est configuré.
+Les sites fixes valent pour l'exercice tels que choisis ; vous ajoutez des sites propres à cet exercice avec « + Site ». Avec **✨ Propositions**, l'assistant IA propose des éléments, s'il est configuré. Les propositions sont placées le long du cours d'eau, p. ex. « env. 1,2 km en aval de « point de référence » (Aar), 20 m à droite du milieu du cours d'eau ». Si un point de référence n'est pas au bord d'un cours d'eau ou si le réseau hydrographique est inaccessible, un avertissement rouge s'affiche et le site n'est qu'une approximation ; vérifiez-le sur la carte d'aperçu et corrigez-le si nécessaire.
 
 ## Plan d'exercices et inscription {#uebungsplan}
 

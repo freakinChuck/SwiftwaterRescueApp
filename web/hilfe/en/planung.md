@@ -16,7 +16,7 @@ In the administration under **Planning** (right “Prepare exercises”):
 3. Optionally **automatic release** a certain number of minutes after the start.
 4. **Map** shows a preview of all elements.
 
-Fixed locations apply to the exercise as chosen; you add locations only for this exercise with “+ Location”. With **✨ Suggestions** the AI assistant suggests elements, if set up.
+Fixed locations apply to the exercise as chosen; you add locations only for this exercise with “+ Location”. With **✨ Suggestions** the AI assistant suggests elements, if set up. The suggestions are placed along the watercourse, e.g. “approx. 1.2 km downstream of “reference point” (Aare), 20 m right of the river centre”. If a reference point is not on a watercourse or the river network is unavailable, a red warning appears and the location is only an approximation; check it on the preview map and adjust it if needed.
 
 ## Exercise schedule and registration {#uebungsplan}
 

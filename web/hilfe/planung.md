@@ -16,7 +16,7 @@ In der Verwaltung unter **Planungen** (Recht «Übungen vorbereiten»):
 3. Optional **automatische Freigabe** nach einer bestimmten Zahl Minuten nach dem Start.
 4. **Karte** zeigt eine Vorschau aller Elemente.
 
-Feste Standorte gelten für die Übung wie gewählt; eigene Standorte nur für diese Übung fügst du mit «+ Standort» hinzu. Mit **✨ Vorschläge** macht der AI-Assistent Vorschläge für Elemente, falls eingerichtet.
+Feste Standorte gelten für die Übung wie gewählt; eigene Standorte nur für diese Übung fügst du mit «+ Standort» hinzu. Mit **✨ Vorschläge** macht der AI-Assistent Vorschläge für Elemente, falls eingerichtet. Die Vorschläge werden entlang des Gewässers platziert, z. B. «ca. 1.2 km flussabwärts von «Bezugspunkt» (Aare), 20 m rechts der Flussmitte». Liegt ein Bezugspunkt nicht am Gewässer oder ist das Gewässernetz nicht erreichbar, steht eine rote Warnung dabei und der Standort ist nur eine Näherung; prüfe ihn auf der Vorschaukarte und passe ihn nötigenfalls an.
 
 ## Übungsplan und Anmeldung {#uebungsplan}
 

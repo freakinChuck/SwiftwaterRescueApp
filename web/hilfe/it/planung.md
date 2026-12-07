@@ -16,7 +16,7 @@ Nell'amministrazione sotto **Pianificazioni** (diritto «Preparare esercitazioni
 3. Facoltativamente **rilascio automatico** dopo un certo numero di minuti dall'avvio.
 4. **Mappa** mostra un'anteprima di tutti gli elementi.
 
-I luoghi fissi valgono per l'esercitazione come scelto; luoghi propri solo per questa esercitazione li aggiungi con «+ Luogo». Con **✨ Proposte** l'assistente AI propone elementi, se configurato.
+I luoghi fissi valgono per l'esercitazione come scelto; luoghi propri solo per questa esercitazione li aggiungi con «+ Luogo». Con **✨ Proposte** l'assistente AI propone elementi, se configurato. Le proposte sono collocate lungo il corso d'acqua, p. es. «ca. 1,2 km a valle di «punto di riferimento» (Aare), 20 m a destra del centro del corso d'acqua». Se un punto di riferimento non è sul corso d'acqua o la rete idrica non è raggiungibile, compare un avviso rosso e il luogo è solo un'approssimazione; controllalo sulla mappa di anteprima e correggilo se necessario.
 
 ## Piano delle esercitazioni e iscrizione {#uebungsplan}
 

@@ -1617,7 +1617,18 @@
 "danach": "then",
 "✓ Antwort in {0} ms. Beispiel Bern → Thun: {1} min{2}. Noch nicht gespeichert, falls geändert.": "✓ Response in {0} ms. Example Bern → Thun: {1} min{2}. Not saved yet if changed.",
 "Keine Route in der Antwort": "No route in the response",
-"Keine Adresse angegeben": "No address specified"
+"Keine Adresse angegeben": "No address specified",
+", {0} m {1} der Flussmitte": ", {0} m {1} of the river centre",
+"flussabwärts": "downstream",
+"flussaufwärts": "upstream",
+"Gewässernetz endet vorher": "water network ends before",
+"· aufs Gewässer{0} gesetzt{1}": "· snapped onto the watercourse{0}{1}",
+"{0}, Lage nur nach Himmelsrichtung": "{0}, position by compass direction only",
+"Bezugspunkt nicht am Gewässer": "Reference point not on the watercourse",
+"Gewässernetz nicht erreichbar": "Water network not reachable",
+"rechts": "right",
+"links": "left",
+"bei": "at"
 },
 "fr": {
 "Angemeldet:": "Connecté :",
@@ -3237,7 +3248,18 @@
 "danach": "ensuite",
 "✓ Antwort in {0} ms. Beispiel Bern → Thun: {1} min{2}. Noch nicht gespeichert, falls geändert.": "✓ Réponse en {0} ms. Exemple Berne → Thoune : {1} min{2}. Pas encore enregistré en cas de modification.",
 "Keine Route in der Antwort": "Aucun itinéraire dans la réponse",
-"Keine Adresse angegeben": "Aucune adresse indiquée"
+"Keine Adresse angegeben": "Aucune adresse indiquée",
+", {0} m {1} der Flussmitte": ", {0} m {1} du milieu du cours d'eau",
+"flussabwärts": "en aval",
+"flussaufwärts": "en amont",
+"Gewässernetz endet vorher": "le réseau hydrographique s'arrête avant",
+"· aufs Gewässer{0} gesetzt{1}": "· placé sur le cours d'eau{0}{1}",
+"{0}, Lage nur nach Himmelsrichtung": "{0}, position uniquement selon le point cardinal",
+"Bezugspunkt nicht am Gewässer": "Point de référence pas sur le cours d'eau",
+"Gewässernetz nicht erreichbar": "Réseau hydrographique inaccessible",
+"rechts": "à droite",
+"links": "à gauche",
+"bei": "à"
 },
 "it": {
 "Angemeldet:": "Connesso:",
@@ -4857,6 +4879,17 @@
 "danach": "poi",
 "✓ Antwort in {0} ms. Beispiel Bern → Thun: {1} min{2}. Noch nicht gespeichert, falls geändert.": "✓ Risposta in {0} ms. Esempio Berna → Thun: {1} min{2}. Non ancora salvato in caso di modifica.",
 "Keine Route in der Antwort": "Nessun percorso nella risposta",
-"Keine Adresse angegeben": "Nessun indirizzo indicato"
+"Keine Adresse angegeben": "Nessun indirizzo indicato",
+", {0} m {1} der Flussmitte": ", {0} m {1} del centro del fiume",
+"flussabwärts": "a valle",
+"flussaufwärts": "a monte",
+"Gewässernetz endet vorher": "la rete idrica termina prima",
+"· aufs Gewässer{0} gesetzt{1}": "· posizionato sul corso d'acqua{0}{1}",
+"{0}, Lage nur nach Himmelsrichtung": "{0}, posizione solo secondo il punto cardinale",
+"Bezugspunkt nicht am Gewässer": "Punto di riferimento non sul corso d'acqua",
+"Gewässernetz nicht erreichbar": "Rete idrica non raggiungibile",
+"rechts": "a destra",
+"links": "a sinistra",
+"bei": "presso"
 }
 }

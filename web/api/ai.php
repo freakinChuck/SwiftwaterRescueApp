@@ -148,8 +148,18 @@ function aiPlanEls($L, $refs) { global $db; $R = [];
     $find = fn($r) => $refs[$r] ?? $own[$r] ?? null;
     if ($k === 'extdel') { $of = (string)($e['of'] ?? ''); $t = $find($of); if (!$t || $t['k'] !== 'ext') continue; $o['of'] = $of; $o['ll'] = $t['ll']; $o['at'] = $t['label']; }
     else { $at = (string)($e['at'] ?? ''); $t = $find($at);
-      if ($t && $t['ll']) { $ea = max(-30000, min(30000, (float)($e['east_m'] ?? 0))); $no = max(-30000, min(30000, (float)($e['north_m'] ?? 0)));
-        $la = $t['ll'][0] + $no / 111320; $o['ll'] = [round($la, 6), round($t['ll'][1] + $ea / (111320 * cos(deg2rad($la))), 6)]; $o['at'] = $t['label']; $o['east_m'] = (int)round($ea); $o['north_m'] = (int)round($no); } }
+      if ($t && $t['ll']) { $o['at'] = $t['label']; $sd = is_numeric($e['side_m'] ?? null) ? max(-300, min(300, (float)$e['side_m'])) : 0.0; $rv = $e['river_m'] ?? null;
+        // am Gewässer: Fliessdistanz ab dem Bezugspunkt entlang des Gewässernetzes, dazu Abstand von der Flussmitte
+        if (is_numeric($rv)) { $rv = max(-30000, min(30000, (float)$rv)); $G = aiRivNet($t['ll'][0], $t['ll'][1], abs($rv) + 500); $sn = $G ? aiRivSnap($G, $t['ll'][0], $t['ll'][1]) : null;
+          if ($sn) { [$wi, $s, $dn] = aiRivWalk($G, $sn[0], $sn[1], $rv); $o['ll'] = aiRivSide($G, $wi, $s, $sd); $o['riv'] = (int)round($rv < 0 ? -$dn : $dn); $o['side'] = (int)round($sd);
+            $o['short'] = $dn < abs($rv) - 50 ? 1 : 0; $o['water'] = $G['w'][$wi]['name']; }
+          else $o['nonet'] = $G ? 'far' : 'net'; }
+        if (!$o['ll']) { $ea = max(-30000, min(30000, (float)($e['east_m'] ?? 0))); $no = max(-30000, min(30000, (float)($e['north_m'] ?? 0)));
+          $la = $t['ll'][0] + $no / 111320; $o['ll'] = [round($la, 6), round($t['ll'][1] + $ea / (111320 * cos(deg2rad($la))), 6)];
+          // PLS und Rettlinge liegen im oder am Wasser: nahe am Gewässer auf die Flussmitte (bzw. side_m daneben) ziehen
+          if (in_array($k, ['pls', 'res', 'seen'], true) && ($G = aiRivNet($o['ll'][0], $o['ll'][1], AI_RIV_SNAP)) && ($sn = aiRivSnap($G, $o['ll'][0], $o['ll'][1]))) {
+            $o['ll'] = aiRivSide($G, $sn[0], $sn[1], $sd); $o['snap'] = 1; $o['side'] = (int)round($sd); $o['water'] = $G['w'][$sn[0]]['name']; } }
+        $k0 = cos(deg2rad($t['ll'][0])) * 111320; $o['east_m'] = (int)round(($o['ll'][1] - $t['ll'][1]) * $k0); $o['north_m'] = (int)round(($o['ll'][0] - $t['ll'][0]) * 111320); } }
     if ($k === 'res' || $k === 'ext') $o['name'] = $S($e['name'] ?? '', 80) ?: mb_substr($label, 0, 80);
     if ($k === 'res' || $k === 'seen' || $k === 'ext') $o['descr'] = $S($e['descr'] ?? '', $k === 'ext' ? 500 : 1000);
     if ($k === 'seen') { $of = (string)($e['of'] ?? 'unk'); $t = $find($of);
@@ -160,6 +170,76 @@ function aiPlanEls($L, $refs) { global $db; $R = [];
     $own[$key] = ['ll' => $o['ll'], 'label' => $label, 'k' => $k === 'ext' ? 'ext' : ($k === 'res' || $k === 'seen' && in_array($o['of'] ?? '', ['new', 'unk'], true) ? 'res' : null)];
     $out[] = $o; }
   return $out; }
+// Lage am Gewässer für die Übungsvorbereitung: Gewässernetz wie beim Suchgebiet (waterNet), Wege in Zeichenrichtung = flussabwärts (Konvention in OpenStreetMap).
+// Die AI kennt das Gelände nicht; statt Versatz nach Himmelsrichtung gibt sie Fliessdistanz und Seite an, der Server folgt dem Gewässer (Test scripts/tests/ai_river.php).
+const AI_RIV_SNAP = 300; // m: so weit darf ein Punkt höchstens vom Gewässer entfernt sein
+const AI_RIV_RANK = ['river' => 0, 'canal' => 1, 'stream' => 2];
+// Wege als Linien mit aufsummierter Länge, Knotenverzeichnis für Zusammenflüsse und Gabelungen: ['w' => [{ww, name, p, c, n, bb}], 'at' => {Knoten: [[Weg, Index]]}] oder null
+function aiRivGraph($els) { $W = []; $at = [];
+  foreach (is_array($els) ? $els : [] as $x) { $g = $x['geometry'] ?? null; $nd = $x['nodes'] ?? null; $ww = (string)($x['tags']['waterway'] ?? '');
+    if (!is_array($g) || !is_array($nd) || count($g) < 2 || count($g) !== count($nd) || !isset(AI_RIV_RANK[$ww])) continue;
+    $p = []; $c = []; foreach (array_values($g) as $i => $q) { $p[] = [(float)$q['lat'], (float)$q['lon']]; $c[] = $i ? $c[$i - 1] + hav($p[$i - 1][0], $p[$i - 1][1], $p[$i][0], $p[$i][1]) : 0.0; }
+    $la = array_column($p, 0); $lo = array_column($p, 1); $wi = count($W); $nd = array_values($nd);
+    $W[] = ['ww' => $ww, 'name' => trim((string)($x['tags']['name'] ?? '')), 'p' => $p, 'c' => $c, 'n' => $nd, 'bb' => [min($la), max($la), min($lo), max($lo)]];
+    foreach ($nd as $i => $id) $at[(string)$id][] = [$wi, $i]; }
+  return $W ? ['w' => $W, 'at' => $at] : null; }
+// Gewässernetz um einen Punkt (Umkreis mindestens $need m), je Request zwischengespeichert; null = nicht erreichbar oder leer
+function aiRivNet($la, $lo, $need) { static $N = []; $need = min(30000, max(1000, $need));
+  foreach ($N as [$a, $b, $r, $G]) if (hav($a, $b, $la, $lo) + $need <= $r) return $G;
+  $r = 30000; foreach ([3000, 6000, 12000, 20000] as $x) if ($need <= $x) { $r = $x; break; }
+  try { $G = aiRivGraph(waterNet(['around' => [$r, $la, $lo]])); } catch (Throwable $e) { $G = null; }
+  $N[] = [$la, $lo, $r, $G]; return $G; }
+// nächster Punkt auf dem Gewässer (Bäche erst, wenn sie mehr als 40 m näher sind als ein Fluss oder Kanal): [Weg, Distanz entlang des Wegs, Abstand] oder null
+function aiRivSnap($G, $la, $lo, $max = AI_RIV_SNAP) { $k = cos(deg2rad($la)) * 111320; $dla = $max / 111320; $dlo = $max / $k; $best = null; $bs = INF;
+  foreach ($G['w'] as $wi => $w) { [$a, $b, $c, $d] = $w['bb']; if ($la < $a - $dla || $la > $b + $dla || $lo < $c - $dlo || $lo > $d + $dlo) continue;
+    $pen = $w['ww'] === 'stream' ? 40 : 0; $p = $w['p'];
+    for ($i = 0, $n = count($p) - 1; $i < $n; $i++) { $ax = ($p[$i][1] - $lo) * $k; $ay = ($p[$i][0] - $la) * 111320; $dx = ($p[$i + 1][1] - $p[$i][1]) * $k; $dy = ($p[$i + 1][0] - $p[$i][0]) * 111320;
+      $q = $dx * $dx + $dy * $dy; $t = $q > 0 ? max(0, min(1, -($ax * $dx + $ay * $dy) / $q)) : 0; $dd = hypot($ax + $t * $dx, $ay + $t * $dy);
+      if ($dd <= $max && $dd + $pen < $bs) { $bs = $dd + $pen; $best = [$wi, $w['c'][$i] + $t * ($w['c'][$i + 1] - $w['c'][$i]), $dd]; } } }
+  return $best; }
+// Punkt und Fliessrichtung (Einheitsvektor [Ost, Nord]) an der Stelle $s des Wegs
+function aiRivAt($G, $wi, $s) { $w = $G['w'][$wi]; $c = $w['c']; $p = $w['p']; $n = count($p) - 1; $i = 0; while ($i < $n - 1 && $c[$i + 1] < $s) $i++;
+  $L = $c[$i + 1] - $c[$i]; $t = $L > 0 ? max(0, min(1, ($s - $c[$i]) / $L)) : 0;
+  $la = $p[$i][0] + $t * ($p[$i + 1][0] - $p[$i][0]); $lo = $p[$i][1] + $t * ($p[$i + 1][1] - $p[$i][1]);
+  $e = ($p[$i + 1][1] - $p[$i][1]) * cos(deg2rad($la)); $no = $p[$i + 1][0] - $p[$i][0]; $h = hypot($e, $no) ?: 1.0; return [[$la, $lo], [$e / $h, $no / $h]]; }
+// Punkt $sd m neben der Flussmitte (positiv = rechts in Fliessrichtung), gerundet [lat, lon]
+function aiRivSide($G, $wi, $s, $sd) { [[$la, $lo], [$e, $no]] = aiRivAt($G, $wi, $s); $la2 = $la - $e * $sd / 111320;
+  return [round($la2, 6), round($lo + $no * $sd / (111320 * cos(deg2rad($la))), 6)]; }
+// Fliessdistanz $d ab [Weg, s] gehen (positiv = flussabwärts); an Zusammenflüssen und Gabelungen weiter auf dem Gewässer mit gleichem Namen, sonst dem grössten.
+// Rückgabe [Weg, s, gegangene Meter, Abschnitte [[Weg, von, bis, Distanz bei von]]]; endet das Netz früher, bleibt es dort stehen
+function aiRivWalk($G, $wi, $s, $d) { $down = $d >= 0; $rem = abs($d); $done = 0.0; $seen = [$wi => 1]; $path = [];
+  for ($guard = 0; $guard < 1000; $guard++) { $w = $G['w'][$wi]; $to = $down ? min(end($w['c']), $s + $rem) : max(0.0, $s - $rem);
+    $path[] = [$wi, min($s, $to), max($s, $to), $down ? $done : $done + abs($to - $s)]; $st = abs($to - $s); $done += $st; $rem -= $st; $s = $to; if ($rem <= 0.01) break;
+    $node = (string)($down ? end($w['n']) : $w['n'][0]); $best = null; $bk = null;
+    foreach ($G['at'][$node] ?? [] as [$wj, $ix]) { if (isset($seen[$wj]) || ($down ? $ix >= count($G['w'][$wj]['n']) - 1 : $ix <= 0)) continue;
+      $x = $G['w'][$wj]; $key = [$w['name'] !== '' && $x['name'] === $w['name'] ? 0 : 1, AI_RIV_RANK[$x['ww']]];
+      if ($bk === null || $key < $bk) { $bk = $key; $best = [$wj, $x['c'][$ix]]; } }
+    if (!$best) break; [$wi, $s] = $best; $seen[$wi] = 1; }
+  return [$wi, $s, $done, $path]; }
+function aiKm($m) { return $m >= 1000 ? number_format($m / 1000, 1, '.', '') . ' km' : (int)(round($m / 10) * 10) . ' m'; }
+// Lage der Bezugspunkte am Gewässer für den Prompt (höchstens 60, im Umkreis von 20 km um die Elemente der Übung bzw. alle Bezugspunkte):
+// [{Schlüssel: Text}, [Zeilen mit Fliessdistanzen flussabwärts]] oder null (kein Gewässernetz)
+function aiRivRefs($refs) { $R = array_filter($refs, fn($r) => !empty($r['ll'])); if (!$R) return null;
+  $B = array_filter($R, fn($k) => $k[0] === 'E', ARRAY_FILTER_USE_KEY) ?: $R;
+  $cl = array_sum(array_map(fn($r) => $r['ll'][0], $B)) / count($B); $co = array_sum(array_map(fn($r) => $r['ll'][1], $B)) / count($B);
+  $D = []; foreach ($R as $k => $r) { $d = hav($cl, $co, $r['ll'][0], $r['ll'][1]); if ($d <= 20000) $D[$k] = $d; } asort($D); $D = array_slice($D, 0, 60, true); if (!$D) return null;
+  $G = aiRivNet($cl, $co, max($D) + 3000); if (!$G) return null;
+  $T = []; $S = []; $dirs = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+  foreach ($D as $k => $_) { [$la, $lo] = $R[$k]['ll']; $sn = aiRivSnap($G, $la, $lo); if (!$sn) { $T[$k] = 'kein Gewässer im Umkreis von ' . AI_RIV_SNAP . ' m'; continue; }
+    [$wi, $s, $dd] = $sn; $w = $G['w'][$wi]; [$pt, $dir] = aiRivAt($G, $wi, $s);
+    $a = aiRivWalk($G, $wi, $s, -150); $b = aiRivWalk($G, $wi, $s, 150); [$pa] = aiRivAt($G, $a[0], $a[1]); [$pb] = aiRivAt($G, $b[0], $b[1]);
+    $bear = fmod(atan2(($pb[1] - $pa[1]) * cos(deg2rad($la)), $pb[0] - $pa[0]) * 180 / M_PI + 360, 360);
+    $kx = cos(deg2rad($la)) * 111320; $side = ($lo - $pt[1]) * $kx * $dir[1] - ($la - $pt[0]) * 111320 * $dir[0]; // Skalarprodukt mit «rechts» = [Nord, -Ost]
+    $T[$k] = ['river' => 'am Fluss', 'canal' => 'am Kanal', 'stream' => 'am Bach'][$w['ww']] . ($w['name'] !== '' ? ' «' . $w['name'] . '»' : '')
+      . ($dd < 10 ? ', auf der Flussmitte' : sprintf(', %d m %s der Flussmitte', round($dd), $side > 0 ? 'rechts' : 'links')) . ', fliesst nach ' . $dirs[(int)round($bear / 45) % 8];
+    $S[$k] = [$wi, $s]; }
+  $down = []; $up = [];
+  foreach ($S as $k => [$wi, $s]) { $path = aiRivWalk($G, $wi, $s, 15000)[3]; $L = [];
+    foreach ($S as $k2 => [$wj, $sj]) { if ($k2 === $k) continue;
+      foreach ($path as [$pw, $f, $t, $cum]) if ($pw === $wj && $sj >= $f - 1 && $sj <= $t + 1) { $x = $cum + max(0, $sj - $f); if ($x > 20) $L[$k2] = $x; break; } }
+    asort($L); $down[$k] = $L; foreach ($L as $k2 => $_) $up[$k2] = 1; }
+  $lines = []; foreach ($down as $k => $L) if ($L && !isset($up[$k])) $lines[] = "- ab [$k]: " . implode(', ', array_map(fn($k2, $x) => "[$k2] " . aiKm($x), array_keys(array_slice($L, 0, 15, true)), array_slice($L, 0, 15, true)));
+  return [$T, array_slice($lines, 0, 20)]; }
 // Eingaben der Verwaltung prüfen (ai/cfg/save)
 function aiIn($in) { global $db; $o = aiCfg(); $c = [];
   $c['on'] = (int)!empty($in['on'] ?? $o['on']);
@@ -225,20 +305,28 @@ function aiTask($fn, $in) { global $db, $uid, $now; $q = trim(mb_substr((string)
     $pn = array_column(placeProps(), 'name', 'id');
     foreach ($fp as $r) { $refs['P' . $r['id']] = ['ll' => [(float)$r['lat'], (float)$r['lon']], 'k' => null, 'label' => $r['name']];
       foreach ($r['nav'] as $n => $v) $refs['P' . $r['id'] . 'N' . ($n + 1)] = ['ll' => [$v['lat'], $v['lon']], 'k' => null, 'label' => $r['name'] . ', Navigationspunkt ' . ($v['note'] ?: $n + 1)]; }
-    $pt = implode("\n", array_map(fn($r) => '- [P' . $r['id'] . '] ' . $r['name'] . ($r['descr'] ? ', ' . $r['descr'] : '') . sprintf(', Standort %.5F, %.5F', $r['lat'], $r['lon'])
+    // Lage am Gewässer je Bezugspunkt und Fliessdistanzen dazwischen (aiRivRefs); ohne Gewässernetz wie bisher nur Koordinaten
+    $RV = aiRivRefs($refs); $ri = fn($key) => isset($RV[0][$key]) ? ' (' . $RV[0][$key] . ')' : '';
+    $pt = implode("\n", array_map(fn($r) => '- [P' . $r['id'] . '] ' . $r['name'] . ($r['descr'] ? ', ' . $r['descr'] : '') . sprintf(', Standort %.5F, %.5F', $r['lat'], $r['lon']) . $ri('P' . $r['id'])
       . (($q = array_values(array_intersect_key($pn, array_flip($r['props'])))) ? ', Eigenschaften: ' . implode(', ', $q) : '')
-      . implode('', array_map(fn($v, $n) => sprintf('; [P%dN%d] Navigationspunkt %s %.5F, %.5F', $r['id'], $n + 1, $v['note'] ? '«' . $v['note'] . '»' : '', $v['lat'], $v['lon']), $r['nav'], array_keys($r['nav']))), $fp));
-    $el = array_map(fn($j) => '- [E' . $j['id'] . '] ' . (EX_KINDS[$j['kind']] ?? $j['kind']) . ': ' . $j['label'] . ($j['name'] ? ', Name ' . $j['name'] : '') . ($j['descr'] ? ', ' . $j['descr'] : '') . ($j['lat'] !== null ? sprintf(', Standort %.5F, %.5F', $j['lat'], $j['lon']) : '') . ($j['auto'] !== null ? ', automatisch ' . (int)$j['auto'] . ' min nach dem Start' : ', Freigabe von Hand') . ((int)$j['ago'] ? ', PLS ' . (int)$j['ago'] . ' min vor der Freigabe' : '') . ($j['msg'] ? ', Meldung: ' . $j['msg'] : '') . ($j['released'] !== null ? ' (bereits freigegeben)' : ''), $J);
-    $dt = "Übung (Einsatztyp «{$k['name']}»): {$pl['title']}\nAufgebotsmeldung: " . ($pl['message'] ?: '–') . "\nSpezialrollen: " . (implode(', ', $roles) ?: '–') . "\n\nBisherige Elemente (Arten: " . implode(', ', EX_KINDS) . "):\n" . ($el ? implode("\n", $el) : '– (noch keine)') . "\n\nFeste Standorte:\n" . ($pt ?: '–');
+      . implode('', array_map(fn($v, $n) => sprintf('; [P%dN%d] Navigationspunkt %s %.5F, %.5F', $r['id'], $n + 1, $v['note'] ? '«' . $v['note'] . '»' : '', $v['lat'], $v['lon']) . $ri('P' . $r['id'] . 'N' . ($n + 1)), $r['nav'], array_keys($r['nav']))), $fp));
+    $el = array_map(fn($j) => '- [E' . $j['id'] . '] ' . (EX_KINDS[$j['kind']] ?? $j['kind']) . ': ' . $j['label'] . ($j['name'] ? ', Name ' . $j['name'] : '') . ($j['descr'] ? ', ' . $j['descr'] : '') . ($j['lat'] !== null ? sprintf(', Standort %.5F, %.5F', $j['lat'], $j['lon']) . $ri('E' . $j['id']) : '') . ($j['auto'] !== null ? ', automatisch ' . (int)$j['auto'] . ' min nach dem Start' : ', Freigabe von Hand') . ((int)$j['ago'] ? ', PLS ' . (int)$j['ago'] . ' min vor der Freigabe' : '') . ($j['msg'] ? ', Meldung: ' . $j['msg'] : '') . ($j['released'] !== null ? ' (bereits freigegeben)' : ''), $J);
+    $dt = "Übung (Einsatztyp «{$k['name']}»): {$pl['title']}\nAufgebotsmeldung: " . ($pl['message'] ?: '–') . "\nSpezialrollen: " . (implode(', ', $roles) ?: '–') . "\n\nBisherige Elemente (Arten: " . implode(', ', EX_KINDS) . "):\n" . ($el ? implode("\n", $el) : '– (noch keine)') . "\n\nFeste Standorte:\n" . ($pt ?: '–')
+      . ($RV ? "\n\nFliessdistanzen flussabwärts zwischen den Bezugspunkten (entlang des Gewässernetzes):\n" . ($RV[1] ? implode("\n", $RV[1]) : '– (keine Bezugspunkte am selben Gewässer)') : "\n\nGewässernetz nicht verfügbar: Lage am Gewässer und Fliessrichtung unbekannt.");
     if (!empty($in['chat'])) return ['p' => '', 'data' => $dt, 'ctx' => (string)$k['id'], 'inc' => null, 'c' => null, 'cv' => null, 'role' => null, 'x' => []];
     $p = "Hilf bei der Vorbereitung einer Übung mit Vorschlägen für weitere Elemente. Antworte nur mit einem JSON-Objekt, ohne Text davor oder danach:\n"
       . "{\"text\": \"Hinweise zum Ablauf und zu Lernzielen, höchstens 200 Wörter\", \"elements\": [höchstens 8 neue Elemente in der Reihenfolge des Ablaufs]}\n"
       . "Jedes Element: {\"key\": \"N1\" (eigene Kennung N1, N2 …), \"kind\": \"pls|res|seen|ext|extdel\", \"label\": \"Bezeichnung\", \"name\": \"Name (bei res, ext und seen mit of new)\", \"descr\": \"Beschreibung (res, seen, ext)\", "
-      . "\"at\": \"Bezugspunkt: E… (bestehendes Element), P… (fester Standort) oder N… (früheres neues Element)\", \"east_m\": Meter nach Osten (negativ = Westen), \"north_m\": Meter nach Norden (negativ = Süden), "
+      . "\"at\": \"Bezugspunkt: E… (bestehendes Element), P… (fester Standort) oder N… (früheres neues Element)\", \"river_m\": Fliessdistanz in Metern entlang des Gewässers ab dem Bezugspunkt (positiv = flussabwärts, negativ = flussaufwärts), \"side_m\": Abstand von der Flussmitte in Metern (positiv = rechts, negativ = links in Fliessrichtung; 0 = im Wasser), "
+      . "\"east_m\"/\"north_m\": nur abseits des Gewässers statt river_m: Meter nach Osten bzw. Norden (negativ = Westen bzw. Süden), "
       . "\"of\": \"bei seen: gesichteter Rettling (E…/N… eines Elements res oder seen) oder new (neuer Rettling) oder unk (unbekannter Rettling); bei extdel: die externe Einsatzkraft (E…/N… eines Elements ext), dann ohne at\", "
       . "\"role\": \"Spezialrolle aus der Liste (nur ext)\", \"abbr\": \"Kürzel bis 4 Zeichen (nur ext)\", \"auto\": Minuten nach dem Start für die automatische Freigabe oder null (von Hand), \"ago\": PLS-Zeitpunkt in Minuten vor der Freigabe oder null (nur pls, res, seen), \"msg\": \"Meldung an die Teilnehmenden bei der Freigabe\"}\n"
       . "Arten: pls = PLS des Einsatzes setzen oder verschieben, res = neuer vermisster Rettling mit eigenem PLS, seen = Rettling gesichtet (neuer PLS), ext = externe Einsatzkraft (z. B. Posten einer anderen Organisation), extdel = externe Einsatzkraft abziehen. "
-      . "Standorte immer relativ zu einem Bezugspunkt mit Versatz in Metern, keine Koordinaten und keine erfundenen Ortsnamen. Die Fliessrichtung ist nicht bekannt: leite sie aus den bestehenden Elementen ab, sonst kleine Abstände (bis ca. 1 km). Ohne Bezugspunkt at weglassen.\n\n$dt$wish";
+      . "Standorte immer relativ zu einem Bezugspunkt, keine Koordinaten und keine erfundenen Ortsnamen; ohne Bezugspunkt at weglassen. "
+      . ($RV ? "Am Gewässer immer mit river_m und side_m (der Server folgt dem Gewässernetz, auch über Zusammenflüsse): PLS und Rettlinge (pls, res, seen) liegen im Wasser (side_m 0) oder am Ufer (je nach Breite des Gewässers ca. 10–40 m), "
+          . "Posten (ext) am Ufer oder auf einer Brücke (Bezugspunkt der Brücke, river_m 0). Eine Sichtung liegt flussabwärts vom PLS ihres Rettlings, die Fliessdistanz ist etwa Treibgeschwindigkeit (je nach Gewässer 0.5–2 m/s) mal Zeit seit dem PLS. "
+          . "Nutze die Lage der Bezugspunkte und die Fliessdistanzen oben (z. B. Sichtung zwischen zwei Posten, Posten flussaufwärts vor einer Flusssperre); Bezugspunkte ohne Gewässer nur mit east_m/north_m."
+        : "Die Fliessrichtung ist nicht bekannt: leite sie aus den bestehenden Elementen ab, sonst kleine Abstände (bis ca. 1 km) mit east_m/north_m.") . "\n\n$dt$wish";
     return ['p' => $p, 'data' => $dt, 'ctx' => (string)$k['id'], 'inc' => null, 'c' => null, 'cv' => null, 'role' => null, 'x' => ['key' => 'p' . (int)$pl['id'], 'refs' => $refs]]; }
   if ($fn === 'stats') { need('stats'); $rows = $db->query("SELECT i.id,i.kind_id,i.alarm_at,i.ended_at,(SELECT COUNT(*) FROM participants p WHERE p.incident_id=i.id AND p.mode<>'declined') acc,(SELECT MIN(ts) FROM incident_log l WHERE l.incident_id=i.id AND l.kind='accept') fa,(SELECT MIN(ts) FROM incident_log l WHERE l.incident_id=i.id AND l.kind='area') far,(SELECT COUNT(*) FROM rescuees r WHERE r.incident_id=i.id AND r.removed IS NULL) res,(SELECT COUNT(*) FROM rescuees r WHERE r.incident_id=i.id AND r.removed IS NULL AND r.rescued_at IS NOT NULL) rsd FROM incidents i WHERE i.ended_at IS NOT NULL ORDER BY i.id DESC LIMIT 200")->fetchAll();
     if (!$rows) fail('Es gibt noch keine beendeten Einsätze');
