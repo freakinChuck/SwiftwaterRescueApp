@@ -19,6 +19,7 @@ require __DIR__ . '/aar.php'; // After Action Review und Einsatzfeedback (Issue 
 require __DIR__ . '/ai.php'; // AI-Assistent (Issue #111)
 require __DIR__ . '/dsar.php'; // Datenschutzauszug und endgültiges Löschen (Issue #199, #211)
 require __DIR__ . '/archive.php'; // Einsatzarchiv-Export (Issue #250)
+require __DIR__ . '/master.php'; // Stammdaten exportieren und importieren (Issue #329)
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 // Sicherheits-Header (Issue #271): auch dort, wo .htaccess nicht greift (IIS, Server ohne mod_headers); HSTS nur über HTTPS
@@ -470,6 +471,7 @@ const PERMS = [
   'dsar' => ['Datenschutz', 'Datenschutzauszug je Person erstellen', 'Auskunft über alle gespeicherten Daten einer Person (Auskunftsbegehren nach Datenschutzgesetz) als PDF und als ZIP mit den Daten in maschinenlesbarer Form, mit Namen und Standorten'],
   'purge' => ['System', 'Endgültig löschen', 'Auch löschen, was sonst nur deaktiviert wird oder nicht löschbar ist: beendete Einsätze, Benutzer mit Einsatzdaten, Einrückoptionen, Spezialrollen, Vorlagen externer Einsatzkräfte, Fähigkeiten mit Einträgen, Fahrzeugarten und Fahrzeuge; nur zusammen mit dem Recht des jeweiligen Bereichs, nicht umkehrbar'],
   'reach' => ['Verwaltung', 'Erreichbarkeit der Geräte prüfen', 'Ampel je Person und Gerät (Push, Berechtigungen, stiller Test, zuletzt geöffnet), stillen Test und Probealarm einstellen und auslösen (Issue #308)'],
+  'masterdata' => ['System', 'Stammdaten exportieren und importieren', 'Einsatztypen, Gruppen, Rollen, feste Standorte, Fahrzeuge, Konzepte, Checklisten und Einstellungen wahlweise als Datei exportieren und in ein anderes System übernehmen; übernehmen nur zusammen mit dem Recht des jeweiligen Bereichs (Issue #329)'],
   'dsar_org' => ['Datenschutz', 'Datenexport der Organisation erstellen', 'Alle Daten der Organisation als ZIP (je Tabelle JSON und CSV, auf Wunsch mit Sprachaufnahmen und gesicherten After Action Reviews) und eine Übersicht als PDF; ohne Passwörter, Schlüssel und Zugangstoken'],
 ];
 // Alarmstufen der Einsatztypen (Issue #90), von stark nach schwach: Schlüssel => [Bezeichnung, Erklärung]; Einsatz-App und Service Worker setzen sie um
@@ -1471,6 +1473,7 @@ aarRoute($route); // After Action Review und Einsatzfeedback (Issue #55, #103)
 aiRoute($route); // AI-Assistent (Issue #111)
 dsarRoute($route); // Datenschutzauszug und endgültiges Löschen (Issue #199, #211)
 archRoute($route); // Einsatzarchiv-Export (Issue #250)
+mdRoute($route); // Stammdaten exportieren und importieren (Issue #329)
 switch ($route) {
  case 'me': out(['me' => $me + mapsFor(null) + ['lang_default' => langDefault(), 'langs' => LANGS, 'phone_cfg' => phoneCfg(), 'coord_default' => setting('coord_sys', 'lv95'), 'speed_default' => speedDefault(), 'rd_speeds' => rdSpeeds(), 'kinds' => kindsPub(), 'nav_apps' => navApps(), 'nav_default' => navDefault(), 'symbols' => symActive(), 'sym_free' => symCfg()['free'], 'sym_sets' => array_map(fn($x) => $x[0], SYM_SETS), 'features' => featuresAll(), 'my_runs' => myRuns(), 'groups' => myGroups(), 'absent' => absNow($uid)[$uid] ?? null, 'ai' => aiMe(), 'org' => legalCfg()['org'], 'org_info' => orgInfo(), 'session' => $sid ? 1 : 0, 'version' => verPub(), 'app_min' => appMin(), 'beacon_cfg' => beaconMe(), 'skills' => skillSum($uid), 'docs' => docMe(), 'docs_cfg' => docCfgPub(), 'wt' => wtMe($uid), 'sos_cfg' => sosCfgPub(), 'pw_rules' => pwPub(), 'totp' => totpMe($uid)]]); // skills: Ausbildung (Issue #117), Anzahl abgelaufen/bald/fehlende Pflicht // org: Name der Organisation, damit die native App das Backend benennen kann (Issue #108); session 1 = Gerätesitzung // ai: AI-Assistent je Funktion (Issue #111) // my_runs: Meine Einsätze (Issue #61); coord_sys null = Standard der Verwaltung; rd_speeds für das Werkzeug Flussdistanz; kinds: Einsatztypen für «… starten»; features je Einsatztyp für die Flussdistanz ohne Einsatz
  case 'roles': out(array_map(fn($r) => ints($r, ['id', 'is_lead', 'is_post', 'can_message', 'can_voice', 'sec']), $db->query("SELECT id,name,color,is_lead,is_post,can_message,can_voice,sec FROM roles WHERE active=1 ORDER BY id")->fetchAll())); // sec: Spezialrolle für Sekundäreinsätze (Issue #164)

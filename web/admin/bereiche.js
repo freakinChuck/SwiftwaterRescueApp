@@ -12,5 +12,5 @@ const NAV=[
   ['Rechtliches',[['rechtliches','sLg','Impressum & Datenschutz',loadLegal],['datenschutzauszug','sDs','Datenschutzauszug',loadDsar]]],
   ['Dokumente',[['dokumente','sDk','Ablage',loadDocs],['dokumente-eingang','sDkI','Eingang',loadDocIn],['dokumente-anzeige','sDkV','Anzeige',loadDocView],['dokumente-einstellungen','sDkC','Einstellungen',loadDocCfg]]],
   ['Konnektivität',[['emailalarm','sMail','E-Mail-Alarm',loadMail],['funk','sVx','Funk & Konferenz',loadVoice],['partner','sFed','Partnerorganisationen',loadFed]]],
-  ['System',[['applog','sAL','Applikationslog',loadAppLog],['versionen','sVer','Versionen',loadVer]]],
+  ['System',[['applog','sAL','Applikationslog',loadAppLog],['versionen','sVer','Versionen',loadVer],['stammdaten','sMd','Stammdaten',loadMd]]],
 ];

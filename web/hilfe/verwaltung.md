@@ -407,6 +407,23 @@ Technisches Protokoll von Server und Geräten: Ereignisse, Warnungen und Fehler,
 
 Version des Servers, Mindestversion der Apps und alle angemeldeten Apps je Plattform und Version.
 
+### Stammdaten {#stammdaten}
+
+![Stammdaten exportieren und importieren](img/admin-stammdaten.jpg)
+
+Überträgt die Grundeinrichtung in ein anderes System, etwa von der Test- in die Produktivinstallation. Das Recht **«Stammdaten exportieren und importieren»** genügt für den Bereich; zusätzlich braucht der Import das Recht der jeweiligen Kategorie bzw. Einstellung. Benutzerrollen übertragen nur Administratoren.
+
+**Exportieren:** Die Karte «Exportieren» listet die Kategorien mit der Anzahl Einträge: Einsatzgruppen (ohne Mitglieder), Spezialrollen, Einrückoptionen, Status, Einsatztypen, Benutzerrollen (ohne Zuweisung an Personen), Ausbildung (ohne Einträge der Personen), Vorlagen externer Einsatzkräfte, Feste Standorte, Fahrzeuge, Funkkanäle, Einsatzkonzepte, Checklisten (Vorlagen) und Fliessgeschwindigkeit. Darunter lassen sich einzelne Einstellungen aufklappen und wählen. Passwörter, Schlüssel und andere Geheimnisse werden nie exportiert. **«Datei herunterladen»** speichert `stammdaten-JJJJ-MM-TT.json`.
+
+**Importieren:** Mit «Datei wählen …» die Datei laden und wählen, welche Kategorien und Einstellungen aus der Datei übernommen werden. Der **Modus** bestimmt das Vorgehen:
+
+- **Vorhandene aktualisieren und neue hinzufügen:** Einträge gleicher Bezeichnung (Gross-/Kleinschreibung egal) werden überschrieben, fehlende angelegt.
+- **Nur neue hinzufügen, vorhandene unverändert lassen.**
+
+Es wird nie etwas gelöscht; Systemrollen bleiben unverändert. **«Vorschau»** zeigt je Kategorie, wie viele Einträge neu, aktualisiert oder unverändert wären, ohne etwas zu speichern. **«Importieren»** fragt nochmals nach und führt den Import aus. Verweise (zum Beispiel die aufbietbaren Einsatzgruppen eines Einsatztyps) zeigen danach auf die Einträge gleicher Bezeichnung in diesem System; gibt es im Zielsystem kein Gegenstück, entfällt der Verweis, und ein Hinweis nennt die Anzahl. Neue Einsatztypen erhalten ein eigenes Recht zum Starten. Werden die Benutzerrollen mit übernommen, erhalten sie es wie im Quellsystem; sonst unter «Benutzerrollen» zuteilen.
+
+> Vor einem grossen Import zuerst die Vorschau ansehen. Der Import wird im Applikationslog vermerkt (nur Kategorien, Anzahl und Modus).
+
 ### Endgültig löschen {#endgueltig}
 
 Manches lässt sich normalerweise nur deaktivieren oder gar nicht löschen, damit Einsatzdaten vollständig bleiben. Wer zusätzlich zum Recht des Bereichs das Spezialrecht **«Endgültig löschen»** hat (Benutzerrollen, Gruppe System), sieht dort den Knopf **«Endgültig löschen»**:
