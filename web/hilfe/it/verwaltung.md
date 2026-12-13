@@ -214,6 +214,10 @@ Luoghi, aree e linee che compaiono sulla mappa in ogni intervento, per esempio p
 
 ![Luoghi fissi](img/admin-standorte.jpg)
 
+**Codici:** Con il diritto «Gestire i codici dei luoghi fissi» memorizzi codici presso luoghi permanenti (denominazione, codice, nota). Ogni luogo ha il pulsante «🔑 n codici»; sotto, ogni codice ha **Mostra**, **Modifica** e **Rimuovi**, e **+ Codice** ne aggiunge uno nuovo. Durante la modifica il codice resta invariato se lasci vuoto il campo. I codici sono memorizzati cifrati e non compaiono mai in elenchi o esportazioni (nemmeno nell'esportazione dei dati di base). Le persone con il diritto «Consultare i codici dei luoghi fissi» possono consultarli nel popup del luogo. Il gruppo **🔑 Codici e accessi** mostra il registro degli accessi (le 200 voci più recenti: ora, persona, luogo, codice, azione). Il registro viene eliminato dopo 730 giorni.
+
+> La chiave di cifratura si trova al di fuori del database (impostazione `code_key` in `api/config.php` o file `api/data/codes.key`). Senza di essa i codici sono persi: salvarla separatamente dal database.
+
 ### Riprendi geodati {#geodaten}
 
 Cercare su una mappa oggetti lungo il corso d'acqua da OpenStreetMap (traverse, centrali, ponti, scivoli …) e riprenderli come luoghi fissi. L'app confronta regolarmente i luoghi ripresi con la fonte e segnala le differenze.

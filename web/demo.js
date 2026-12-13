@@ -290,7 +290,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
     return{list:L.map(p=>({...p,name:uname(p.uid)})).sort((a,b)=>b.at-a.at||b.id-a.id),px:1600,q:75,mb:50,used:L.reduce((n,p)=>n+PHM.get(p.id).bytes,0)}};
   const phDemo=b=>{const ok=v=>typeof v==='string'&&/^[A-Za-z0-9+/]+={0,2}$/.test(v)&&v.length>100;if(!ok(b.data))fail('Das Foto fehlt oder ist leer');return'data:image/jpeg;base64,'+b.data};
   function state(qs){const t=now();simRun(t);const i=I(),me=S.me;if(i)swRec(i,t);
-    if(!i)return{incident:null,fb_open:0,chk_open:0,air_home:0,my_abs:absNow(),blocked:0,last_ended:S.last,places:PLACES,place_cats:PLACE_CATS,kinds:KINDS,features:featAll(),ex_plans:[],ex_sched:[],veh:KINDS.some(k=>featOf(k).veh)?vehOut(null):null,...mapsOut(),...placeOut()};
+    if(!i)return{incident:null,fb_open:0,chk_open:0,air_home:0,my_abs:absNow(),blocked:0,last_ended:S.last,places:PLACES,place_cats:PLACE_CATS,place_codes:demoCodes(),kinds:KINDS,features:featAll(),ex_plans:[],ex_sched:[],veh:KINDS.some(k=>featOf(k).veh)?vehOut(null):null,...mapsOut(),...placeOut()};
     const K=kindOf(i),since=+qs.get('since')||0,mgr=canManage(),act=active(),res=i.res.filter(r=>!r.removed).map(r=>({...r,loc_name:r.loc_by?uname(r.loc_by):null,rescued_name:r.rescued_by?uname(r.rescued_by):null}));
     res.forEach(r=>delete r.removed);
     const inc={id:i.id,message:i.message,lat:i.lat,lon:i.lon,alarm_at:i.alarm_at,ended_at:null,flow_ms:i.flow_ms,created_by:i.created_by,is_exercise:K.plans?1:0,record:i.record,recorded:i.recorded,public_anon:1,
@@ -298,7 +298,7 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
     const lvl=K.mode_up&&me.exercise_mode?'crit':K.alarm,canRead=act||mgr;
     ccCheck(i,res);
     return{cc:ccOut(i),incident:inc,pois:i.pois.filter(p=>!p.removed).map(p=>sym({id:p.id,kind:p.kind,name:p.name,color:p.color,pts:p.pts,sym:p.sym,created_by:p.created_by,created:p.created,by_name:uname(p.created_by),cc_id:p.cc_id||null,cc_role:p.cc_role||null,cc_users:null})),
-      rescuees:res,externals:i.ext.filter(e=>!e.removed).map(({removed,manual,...e})=>({...e,by_name:uname(e.created_by)})),places:PLACES,place_cats:PLACE_CATS,...placeOut(),stops:stops(i),
+      rescuees:res,externals:i.ext.filter(e=>!e.removed).map(({removed,manual,...e})=>({...e,by_name:uname(e.created_by)})),places:PLACES,place_cats:PLACE_CATS,place_codes:demoCodes(),...placeOut(),stops:stops(i),
       ext_templates:mgr?EXT_T:[],
       ext_inc_templates:mgr?[...new Map(i.ext.filter(e=>e.manual).reverse().map(e=>[e.name.toLowerCase(),{name:e.name,descr:e.descr,role_id:e.role_id,abbr:e.abbr,color:e.color}])).values()]:[],
       sources:sources(i,res),participants:i.parts.map(p=>({user_id:p.user_id,mode:p.mode,role_id:p.role_id,lat:p.lat,lon:p.lon,loc_at:p.loc_at,left_at:p.left_at,name:uname(p.user_id),photo:p.user_id===ME_ID?me.photo:null,groups:p.user_id===ME_ID?[1]:(SIM[p.user_id]||{}).g||[],...(featOf(K).veh&&featOf(K).vehp?{veh_id:p.veh_id??null}:{})})),
@@ -336,7 +336,10 @@ var DEMO=(()=>{const q=new URLSearchParams(location.search);if(!q.has('demo'))re
     if(k==='poi'){const q=i.pois.find(x=>x.id===+b.id&&!x.removed)||fail('Markierung nicht gefunden');const c=q.pts&&q.pts[0];if(!c)fail('Markierung ohne Ort');return{k,name:q.name||'Markierung',lat:c[0],lon:c[1]}}
     if(k==='place'){const q=PLACES.find(x=>x.id===+b.id)||fail('Fester Standort nicht gefunden');return{k,name:q.name,lat:q.lat,lon:q.lon}}
     if(k==='pt'){if(!isFinite(b.lat)||!isFinite(b.lon))fail('Punkt fehlt');return{k,name:String(b.name||'Kartenpunkt').slice(0,80),lat:+b.lat,lon:+b.lon}}fail('Unbekannte Zielart')}
+  // Codes an festen Standorten (Issue #331): ein Beispiel am ersten Standort, nie ein echter Code
+  const demoCodes=()=>PLACES&&PLACES.length?[{id:1,place_id:PLACES[0].id,label:'Schlüsseltresor',note:'Beispiel im Demo-Modus'}]:[];
   const R={
+    'place/code/show':b=>({id:1,label:'Schlüsseltresor',note:'Im Demo-Modus wird kein echter Code abgerufen.',code:'1234'}),
     'login':()=>({token:'demo'}),'logout':()=>{setTimeout(exit,50);return{ok:true}},
     'me':()=>({me:meOut()}),
     'me/settings':b=>{['exercise_mode','coord_sys','speed_unit','nav_app','place_view','hydro','ai_modes'].forEach(k=>{if(k in b)S.me[k]=k==='coord_sys'||k==='speed_unit'||k==='nav_app'?(b[k]||null):b[k]});return{ok:true}},

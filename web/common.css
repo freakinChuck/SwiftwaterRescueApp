@@ -40,6 +40,7 @@ details{border-top:1px solid var(--line);padding:.3rem 0;margin-top:.5rem}summar
 /* Dialoge (Passwort, Bearbeiten) */
 .dlg{position:fixed;inset:0;z-index:6000;background:#000b;display:grid;place-items:center;padding:1rem}
 .dlg .card{margin:0;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;max-height:calc(100dvh - 2rem);overflow-y:auto;overscroll-behavior:contain}
+.codev{font:700 2rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-align:center;margin:.8rem 0 .4rem;padding:.6rem;border:1px dashed var(--line);border-radius:8px;user-select:all;word-break:break-all}
 /* lange Dialoge scrollen im Fenster, Speichern/Abbrechen bleiben unten sichtbar */
 .dlg.ask{z-index:9400;animation:askIn .12s ease-out}.dlg.ask .card{max-width:30rem;gap:.4rem}.askq{margin:0;font-weight:600;font-size:1.05rem;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}.askm{margin:0 0 .4rem;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}button.okb{background:var(--ex);border-color:var(--ex);color:#fff;font-weight:600}@keyframes askIn{from{opacity:0}}
 .dlg .card>.row:last-child{position:sticky;bottom:calc(-1.2rem - 1px);z-index:1;background:var(--panel);margin:0 0 -1.2rem;padding:.6rem 0 1.2rem;border-top:1px solid var(--line)}

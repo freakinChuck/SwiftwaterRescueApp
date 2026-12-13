@@ -284,6 +284,10 @@ Orte, Bereiche und Linien, die in jedem Einsatz auf der Karte stehen, zum Beispi
 
 ![Feste Standorte](img/admin-standorte.jpg)
 
+**Codes:** Mit dem Recht «Codes der festen Standorte verwalten» legst du an permanenten Standorten Codes ab (Bezeichnung, Code, Bemerkung). Je Standort steht der Knopf «🔑 n Codes»; darunter je Code **Anzeigen**, **Bearbeiten** und **Entfernen**, und **+ Code** fügt einen neuen hinzu. Beim Bearbeiten bleibt der Code unverändert, wenn du das Feld leer lässt. Codes werden verschlüsselt gespeichert und erscheinen nie in Listen oder Exporten (auch nicht im Stammdaten-Export). Abrufen dürfen sie Personen mit dem Recht «Codes der festen Standorte abrufen» im Popup des Standorts. Die Gruppe **🔑 Codes und Zugriffe** zeigt das Zugriffsprotokoll (die neusten 200 Einträge: Zeit, Person, Standort, Code, Vorgang). Das Protokoll wird nach 730 Tagen gelöscht.
+
+> Der Schlüssel der Verschlüsselung liegt ausserhalb der Datenbank (Einstellung `code_key` in `api/config.php` oder Datei `api/data/codes.key`). Ohne ihn sind die Codes verloren: Sichere ihn getrennt von der Datenbank.
+
 ### Geodaten übernehmen {#geodaten}
 
 Objekte am Gewässer aus OpenStreetMap (Wehre, Kraftwerke, Brücken, Slipanlagen …) auf einer Karte suchen und als feste Standorte übernehmen. Die App vergleicht übernommene Standorte regelmässig mit der Quelle und meldet Abweichungen.

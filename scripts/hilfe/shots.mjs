@@ -137,6 +137,9 @@ async function seed() {
     await api('group/save', { name: 'Ufergruppe', members: ids.slice(3) }, tok).catch(e => console.log('   ', e.message));
     for (const [n, a, la, lo] of [['Bootseinwasserung Reusszopf', 'BE', 47.0627, 8.2789], ['Magazin Stützpunkt', 'MAG', 47.0489, 8.3105], ['Treffpunkt Seebrücke', 'TP', 47.0523, 8.3104]])
       await api('place/save', { name: n, abbr: a, lat: la, lon: lo, active: 1 }, tok).catch(e => console.log('   ', e.message));
+    // Code am Magazin (Issue #331)
+    const mag = (await api('places', {}, tok)).find(f => f.abbr === 'MAG');
+    if (mag) await api('place/code/save', { place_id: mag.id, label: 'Schlüsseltresor Tor', code: '4711', note: 'Tresor links neben dem Rolltor' }, tok).catch(e => console.log('   ', e.message));
     // ein beendeter Einsatz für Einsatzlog und «Meine Einsätze»
     const kinds = me.kinds || [];
     const k = kinds.find(x => !x.sec && !x.plans) || kinds[0];

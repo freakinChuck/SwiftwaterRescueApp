@@ -214,6 +214,10 @@ Places, areas and lines that appear on the map in every operation, for example b
 
 ![Fixed locations](img/admin-standorte.jpg)
 
+**Codes:** With the permission «Manage codes of fixed locations» you store codes at permanent locations (name, code, comment). Each location has the button «🔑 n codes»; below it each code has **Show**, **Edit** and **Remove**, and **+ Code** adds a new one. When editing, the code stays unchanged if you leave the field empty. Codes are stored encrypted and never appear in lists or exports (not even in the master data export). People with the permission «Retrieve codes of fixed locations» can retrieve them in the popup of the location. The group **🔑 Codes and access** shows the access log (the latest 200 entries: time, person, location, code, action). The log is deleted after 730 days.
+
+> The encryption key is stored outside the database (setting `code_key` in `api/config.php` or file `api/data/codes.key`). Without it the codes are lost: back it up separately from the database.
+
 ### Take over geodata {#geodaten}
 
 Search for objects at the water from OpenStreetMap (weirs, power plants, bridges, slipways …) on a map and take them over as fixed locations. The app regularly compares taken-over locations with the source and reports differences.

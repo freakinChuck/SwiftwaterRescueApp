@@ -109,7 +109,7 @@ function placeRoute($route) { global $ac, $co, $db, $ef, $f, $ic, $in, $nm, $old
   $pid = $old ? ($old['plan_id'] === null ? null : (int)$old['plan_id']) : (empty($in['plan_id']) ? null : (int)$in['plan_id']);
   if (!$old && !empty($in['src'])) need('geo');
   placeAllowed($pid, !$old && !empty($in['src']));
-  if ($route === 'place/remove') { if (!$old) fail('Standort nicht gefunden', 404); $db->prepare("DELETE FROM places WHERE id=?")->execute([(int)$old['id']]); $db->prepare("DELETE FROM place_nav WHERE place_id=?")->execute([(int)$old['id']]); out(['ok' => true]); }
+  if ($route === 'place/remove') { if (!$old) fail('Standort nicht gefunden', 404); $db->prepare("DELETE FROM places WHERE id=?")->execute([(int)$old['id']]); $db->prepare("DELETE FROM place_nav WHERE place_id=?")->execute([(int)$old['id']]); codeDropPlace($old['id'], $old['name']); out(['ok' => true]); }
   out(['ok' => true, 'id' => placeSave($in, $old, $pid)]);
  case 'place/props': need('cfg_map', 'ex_plan', 'geo'); out(['props' => placeProps(true), 'effects' => PLACE_EFFECTS]); // Eigenschaften fester Standorte (Issue #182), auch deaktivierte
  case 'place/prop/save': need('cfg_map'); // anlegen oder ändern: id, name, icon (kurz, z. B. Emoji), color, effect (PLACE_EFFECTS), active

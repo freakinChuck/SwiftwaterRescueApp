@@ -7,7 +7,7 @@
 // Jeder Auszug steht im Verlauf (Einstellung dsar_hist, höchstens DSAR_HIST) und im Applikationslog, ohne Inhalte.
 const DSAR_HIST = 200;
 const DSAR_SECRET = ['ai_key', 'bg_key', 'mail_in_key', 'mail_in_pass', 'pgapi_key', 'postgis_pass', 'vapid', 'voice_lk_secret', 'voice_tr_key']; // Einstellungen: Wert wird nie ausgegeben
-const DSAR_HIDE = ['users' => ['pass_hash', 'token', 'totp_secret', 'totp_new', 'totp_rec'], 'sessions' => ['token'], 'push_subs' => ['endpoint', 'p256dh', 'auth'], 'push_native' => ['token'], 'voice_guests' => ['token'], 'incidents' => ['public_token'], 'ex_plans' => ['public_token'], 'fed_partners' => ['secret'], 'doc_ext' => ['token']];
+const DSAR_HIDE = ['users' => ['pass_hash', 'token', 'totp_secret', 'totp_new', 'totp_rec'], 'sessions' => ['token'], 'push_subs' => ['endpoint', 'p256dh', 'auth'], 'push_native' => ['token'], 'voice_guests' => ['token'], 'incidents' => ['public_token'], 'ex_plans' => ['public_token'], 'fed_partners' => ['secret'], 'doc_ext' => ['token'], 'place_codes' => ['val']];
 // Tabellen des Datenexports: Tabelle => [Bezeichnung, Sortierung]. Neue Tabellen hier aufnehmen (sonst fehlen sie im Export). Nicht dabei: ai_cache (Zwischenspeicher der AI-Antworten),
 // veh_cand (Zwischenstand des automatischen Verbunds), aar_arch_part (gesicherte PDFs, als eigene Dateien über dsar/file).
 const DSAR_TABLES = ['users' => ['Personen', 'id'], 'uroles' => ['Benutzerrollen', 'id'], 'user_uroles' => ['Zuweisung der Benutzerrollen', 'user_id,urole_id'], 'sessions' => ['Gerätesitzungen', 'id'],
@@ -19,7 +19,7 @@ const DSAR_TABLES = ['users' => ['Personen', 'id'], 'uroles' => ['Benutzerrollen
   'pois' => ['Markierungen, Bereiche und Linien', 'id'], 'inc_hydro' => ['Pegel und Abfluss im Einsatz', 'id'], 'hydro_note' => ['Meldungen zur Fliessgeschwindigkeit', 'id'], 'hydro_curve' => ['Kennlinien der Messstationen', 'station'], 'hydro_reach' => ['Abschnitte der Gewässer', 'id'], 'voice' => ['Durchsagen (Funk)', 'id'], 'voice_channels' => ['Funkkanäle', 'id'],
   'voice_guests' => ['Funk-Links für Externe', 'id'], 'voice_conf' => ['Anwesenheit in der Konferenz', 'incident_id,ident'], 'voice_mute' => ['Stummschaltungen', 'incident_id,channel_id,ident'],
   'ex_plans' => ['Planungen (vorbereitete Übungen)', 'id'], 'ex_injects' => ['Elemente der Planungen', 'id'], 'ex_signups' => ['Anmeldungen zu Übungen', 'id'], 'ext_templates' => ['Vorlagen externe Einsatzkräfte', 'id'],
-  'places' => ['Feste Standorte', 'id'], 'place_cats' => ['Kategorien fester Standorte', 'id'], 'place_props' => ['Eigenschaften fester Standorte', 'id'], 'place_nav' => ['Navigationspunkte', 'id'],
+  'places' => ['Feste Standorte', 'id'], 'place_cats' => ['Kategorien fester Standorte', 'id'], 'place_props' => ['Eigenschaften fester Standorte', 'id'], 'place_nav' => ['Navigationspunkte', 'id'], 'place_codes' => ['Codes an festen Standorten (ohne Code)', 'id'], 'place_code_log' => ['Zugriffe auf Codes', 'id'],
   'veh_kinds' => ['Fahrzeugarten', 'id'], 'vehicles' => ['Fahrzeuge', 'id'], 'vehicle_seen' => ['Sichtungen der Fahrzeuge', 'id'], 'veh_links' => ['Verbund der Fahrzeuge', 'id'],
   'aar' => ['After Action Reviews', 'incident_id'], 'aar_img' => ['Bilder der After Action Reviews', 'id'], 'aar_arch' => ['Gesicherte After Action Reviews', 'incident_id'], 'aar_arch_img' => ['Bilder gesicherter Reviews', 'incident_id,img_id'],
   'fed_partners' => ['Partnerorganisationen', 'id'], 'fed_joint' => ['Gemeinsame Einsätze', 'id'], 'fed_joint_m' => ['Mitglieder gemeinsamer Einsätze', 'id'], 'fed_jmsg' => ['Gemeinsamer Nachrichtenkanal', 'id'], 'sos' => ['Notrufe (SOS)', 'id'], 'dman' => ['Totmann-Meldungen', 'id'], 'swept' => ['Abgesuchte Strecken', 'id'], 'photos' => ['Fotos im Einsatz (Angaben, ohne Bild)', 'id'],
@@ -109,6 +109,7 @@ function dsarUser($id) { global $db;
       'edited' => $rows("SELECT id,title,created,updated,created_by,updated_by FROM docs WHERE created_by=? OR updated_by=" . (int)$id, fn($r) => ['doc' => $r['title'], 'created' => (int)$r['created_by'] === $id ? $t($r['created']) : null, 'updated' => (int)$r['updated_by'] === $id ? $t($r['updated']) : null])],
     'ai' => $rows("SELECT fn, COUNT(*) n, SUM(tokens) tokens, MIN(ts) first, MAX(ts) last FROM ai_usage WHERE user_id=? GROUP BY fn", fn($r) => ['fn' => $r['fn'], 'n' => (int)$r['n'], 'tokens' => (int)$r['tokens'], 'first' => $t($r['first']), 'last' => $t($r['last'])]),
     'vehicles' => $rows("SELECT id,name,seen_at FROM vehicles WHERE seen_uid=?", fn($r) => ['id' => (int)$r['id'], 'name' => $r['name'], 'seen_at' => $t($r['seen_at'])]),
+    'codes' => $rows("SELECT at,place_name,label,act,incident_id FROM place_code_log WHERE user_id=? ORDER BY at DESC LIMIT 5000", fn($r) => ['at' => (int)$r['at'], 'place' => $r['place_name'], 'label' => $r['label'], 'act' => CODE_ACTS[$r['act']] ?? $r['act'], 'incident_id' => $r['incident_id'] === null ? null : (int)$r['incident_id']]), // Issue #331
     'applog' => $rows("SELECT at,lvl,cat,msg,route FROM app_log WHERE user_id=? ORDER BY at DESC LIMIT 5000", fn($r) => ['at' => (int)$r['at'], 'lvl' => $r['lvl'], 'cat' => APPLOG_CATS[$r['cat']] ?? $r['cat'], 'msg' => $r['msg'], 'route' => $r['route']]),
   ]; }
 // Rahmen der Auszüge: Organisation, Logo, Aufbewahrung (Anonymisierung, Applikationslog), wer und wann
@@ -121,7 +122,7 @@ const PURGE_KINDS = ['incident' => ['Einsatz', 'stats'], 'user' => ['Benutzer', 
   'ext_template' => ['Vorlage externe Einsatzkraft', 'cfg_inc'], 'skill' => ['Fähigkeit', 'skills'], 'veh_kind' => ['Fahrzeugart', 'cfg_map'], 'vehicle' => ['Fahrzeug', 'cfg_map'], 'doc' => ['Eintrag der Dokumentenablage', 'docs'], 'doc_folder' => ['Ordner der Dokumentenablage', 'docs'], 'concept' => ['Einsatzkonzept', 'concepts']];
 // Tabellen mit Daten eines Einsatzes (Spalte incident_id); neue Tabellen mit incident_id hier aufnehmen
 const PURGE_INC_TABLES = ['participants', 'incident_log', 'messages', 'track', 'rec_periods', 'air_track', 'rescuees', 'rescuee_marks', 'externals', 'pois', 'inc_hydro',
-  'voice', 'voice_guests', 'voice_conf', 'voice_mute', 'aar', 'aar_img', 'aar_arch', 'aar_arch_img', 'aar_arch_part', 'fb_req', 'fb_ans', 'vehicle_seen', 'veh_links', 'fed_joint', 'doc_ext', 'hydro_note', 'water_time', 'st_log', 'sos', 'dman', 'swept', 'photos', 'inc_concepts', 'check_runs'];
+  'voice', 'voice_guests', 'voice_conf', 'voice_mute', 'aar', 'aar_img', 'aar_arch', 'aar_arch_img', 'aar_arch_part', 'fb_req', 'fb_ans', 'vehicle_seen', 'veh_links', 'fed_joint', 'doc_ext', 'hydro_note', 'water_time', 'st_log', 'sos', 'dman', 'swept', 'photos', 'inc_concepts', 'check_runs', 'place_code_log'];
 function purgeCnt($sql, $p) { global $db; try { $s = $db->prepare($sql); $s->execute($p); return (int)$s->fetchColumn(); } catch (Throwable $e) { return 0; } }
 // Element laden und prüfen; liefert [Name, Folgen (Liste von Sätzen)]
 function purgeInfo($k, $id) {
