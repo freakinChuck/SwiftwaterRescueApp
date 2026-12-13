@@ -62,7 +62,7 @@ jobs:
           # Google Play warnt bei grossen Sprüngen («deutlich höher als dein vorheriger Versionscode»), deshalb kein Datum mehr.
           # Nur iOS (ios_only, aus testflight.yml) nutzt denselben Zähler; «Re-run» behält die Nummer des Laufs.
           b=$(( BUILD_BASE + ${{ github.run_number }} )); echo "build=$b" >> "$GITHUB_OUTPUT"; echo "::notice::Build $b (Android und iOS)"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -84,8 +84,8 @@ jobs:
       BUILD: ${{ needs.check.outputs.build }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -135,14 +135,14 @@ jobs:
           mkdir -p out
           cp build/app/outputs/flutter-apk/app-release.apk "out/swiftwater-rescue-${{ steps.ver.outputs.name }}.apk"
           cp build/app/outputs/bundle/release/app-release.aab "out/swiftwater-rescue-${{ steps.ver.outputs.name }}.aab"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: mobile/app/out/*
           if-no-files-found: error
       - name: Release
         if: startsWith(github.ref, 'refs/tags/mobile-v') || startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: mobile/app/out/*
       # Upload in Google Play nur auf main und bei Release-Tags vX.Y.Z, nur mit Release-Schlüssel und Dienstkonto (wie TestFlight bei iOS)
