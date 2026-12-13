@@ -62,7 +62,7 @@ function drawOthers(){if(!map)return;const O=(st&&st.incident&&st.others)||[],h=
       if(p&&feat('pinfo'))pinfoOpen([p]);else if(feat('nav'))navTo(ll[0],ll[1],t)}))};
     (o.ext||[]).forEach(r=>pk([r.lat,r.lon],chip(r.abbr||ini(r.name),1),r.name+' (extern)','jx'+o.k+':'+r.id));
     (o.ppl||[]).forEach(p=>pk([p.lat,p.lon],chip(ini(p.name)),p.name+(p.role?' ('+p.role+')':''),'j'+o.k+':'+p.id));
+    ((o.veh&&o.veh.list)||[]).forEach(v=>{if(v.lat!=null&&v.carrier_id==null)mk([v.lat,v.lon],chip(v.abbr||ini(v.name),1),v.name+' (Fahrzeug)')});
     (o.places||[]).forEach(p=>{const t=p.name+' (fester Standort)';if(p.pts&&p.pts.length>1)ms.push((p.line?L.polyline(p.pts,{color:p.color||c,weight:3,dashArray:'12 6',opacity:.7}):L.polygon(p.pts,{color:p.color||c,weight:2,dashArray:'12 6',fillOpacity:.05})).bindTooltip(esc(t+' · '+nm)).bindPopup(pop(t)));
-      else if(p.lat!=null)mk([p.lat,p.lon],chip(p.abbr||ini(p.name),1),t)}); // feste Standorte und Fahrzeuge der Partnerorganisationen (Issue #60)
-    ((o.veh&&o.veh.list)||[]).forEach(v=>{if(v.lat!=null&&v.carrier_id==null)mk([v.lat,v.lon],chip(v.abbr||ini(v.name),1),v.name+' (Fahrzeug)')})});
+      else if(p.lat!=null)mk([p.lat,p.lon],chip(p.abbr||ini(p.name),1),t)})}); // feste Standorte der Partnerorganisationen (Issue #60), nach den Fahrzeugen: bei gleicher Höhe liegt der spätere Marker oben
   layers.oth=L.layerGroup(ms).addTo(map)}
