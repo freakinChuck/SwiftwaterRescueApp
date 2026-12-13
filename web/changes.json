@@ -1,6 +1,15 @@
 {
   "versions": [
     {
+      "version": "1.10.0",
+      "date": "2026-12-13",
+      "items": [
+        "AI-Übungsplanung: Standorte entlang des Gewässers (#111)",
+        "Stammdaten exportieren und importieren (#329)",
+        "Sicherer Speicher für Codes an festen Standorten (#331)"
+      ]
+    },
+    {
       "version": "1.9.0",
       "date": "2026-12-06",
       "items": [
