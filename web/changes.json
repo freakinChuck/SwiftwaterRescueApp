@@ -1,6 +1,14 @@
 {
   "versions": [
     {
+      "version": "1.10.1",
+      "date": "2026-12-13",
+      "items": [
+        "Feste Standorte über den Fahrzeugen anzeigen (#333)",
+        "GitHub Actions auf Node.js 24 angehoben (#334)"
+      ]
+    },
+    {
       "version": "1.10.0",
       "date": "2026-12-13",
       "items": [
