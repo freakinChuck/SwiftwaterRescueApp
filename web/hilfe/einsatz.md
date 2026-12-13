@@ -89,6 +89,10 @@ Der Kartenknopf **Markierungen** zeigt drei Gruppen:
 
 Mit den Häkchen blendest du einzelne Einträge oder ganze Gruppen auf der Karte aus; **Zeigen** schiebt die Karte hin. Neue Markierungen, Bereiche und Linien setzt die Einsatzleitung (siehe [Lage zeichnen](#leitung/lage)).
 
+### Codes an festen Standorten {#codes}
+
+Hat ein fester Standort Codes (zum Beispiel für den Schlüsseltresor, das Tor oder die Alarmanlage), steht im Popup des Standorts (in der App im Info-Blatt) der Abschnitt **🔑 Codes (Abruf wird protokolliert)**. Er erscheint nur, wenn dein Konto das Recht «Codes der festen Standorte abrufen» hat. Antippen zeigt den Code gross an; **Kopieren** übernimmt ihn in die Zwischenablage. Das Fenster schliesst sich nach 60 Sekunden von selbst. Jeder Abruf wird mit deinem Namen, der Zeit und dem Einsatz protokolliert. Gib Codes nie weiter, die Verwaltung der Organisation kann die Abrufe einsehen.
+
 ## Fliessgeschwindigkeit {#fliessgeschwindigkeit}
 
 Im Register «Einsatz» setzen alle Teilnehmenden die **Fliessgeschwindigkeit** (in der Einheit aus dem Profil, m/s oder km/h). Daraus berechnet die App die Länge des Suchgebiets. Die Messstationen beim PLS (siehe unten) helfen bei der Einschätzung.

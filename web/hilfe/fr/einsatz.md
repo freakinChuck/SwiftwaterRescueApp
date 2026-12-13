@@ -69,6 +69,10 @@ Le bouton de carte **Marqueurs** affiche trois groupes :
 
 Avec les coches, vous masquez des entrées individuelles ou des groupes entiers sur la carte ; **Afficher** y déplace la carte. Les nouveaux marqueurs, zones et lignes sont placés par la direction d'intervention (voir [Dessiner la situation](#leitung/lage)).
 
+### Codes aux sites fixes {#codes}
+
+Si un site fixe a des codes (par exemple pour la boîte à clés, le portail ou l'alarme), la fenêtre du site (dans l'app : la fiche d'info) affiche la section **🔑 Codes (la consultation est enregistrée)**. Elle n'apparaît que si ton compte a le droit «Consulter les codes des sites fixes». Un appui affiche le code en grand ; **Copier** le place dans le presse-papiers. La fenêtre se ferme d'elle-même après 60 secondes. Chaque consultation est enregistrée avec ton nom, l'heure et l'intervention. Ne transmets jamais les codes : l'administration de l'organisation peut consulter les accès.
+
 ## Vitesse du courant {#fliessgeschwindigkeit}
 
 Dans l'onglet « Intervention », tous les participants définissent la **vitesse du courant** en m/s. L'app en calcule la longueur de la zone de recherche. Les stations de mesure au PLS (voir ci-dessous) aident à l'estimer.

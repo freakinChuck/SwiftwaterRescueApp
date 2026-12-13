@@ -69,6 +69,10 @@ The **Markers** map button shows three groups:
 
 With the ticks you hide individual entries or whole groups on the map; **Show** moves the map there. New markers, areas and lines are set by the operation lead (see [Drawing the situation](#leitung/lage)).
 
+### Codes at fixed locations {#codes}
+
+If a fixed location has codes (for example for the key safe, the gate or the alarm system), the popup of the location (in the app: the info sheet) shows the section **🔑 Codes (retrieval is logged)**. It appears only if your account has the permission «Retrieve codes of fixed locations». Tapping shows the code in large type; **Copy** puts it on the clipboard. The window closes by itself after 60 seconds. Every retrieval is logged with your name, the time and the operation. Never pass codes on; the organisation's administration can see the retrievals.
+
 ## Flow speed {#fliessgeschwindigkeit}
 
 In the “Operation” tab all participants set the **flow speed** in m/s. From it the app calculates the length of the search area. The gauging stations at the PLS (see below) help with the estimate.

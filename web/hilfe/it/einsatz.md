@@ -69,6 +69,10 @@ Il pulsante della mappa **Marcatori** mostra tre gruppi:
 
 Con le spunte nascondi singole voci o interi gruppi sulla mappa; **Mostra** sposta lì la mappa. Nuovi marcatori, aree e linee li imposta la direzione dell'intervento (vedi [Disegnare la situazione](#leitung/lage)).
 
+### Codici presso luoghi fissi {#codes}
+
+Se un luogo fisso ha codici (per esempio per la cassetta portachiavi, il cancello o l'impianto d'allarme), nel popup del luogo (nell'app: la scheda info) compare la sezione **🔑 Codici (la consultazione viene registrata)**. Compare solo se il tuo account ha il diritto «Consultare i codici dei luoghi fissi». Toccando, il codice viene mostrato in grande; **Copia** lo porta negli appunti. La finestra si chiude da sola dopo 60 secondi. Ogni consultazione è registrata con il tuo nome, l'ora e l'intervento. Non trasmettere mai i codici: l'amministrazione dell'organizzazione può vedere le consultazioni.
+
 ## Velocità della corrente {#fliessgeschwindigkeit}
 
 Nella scheda «Intervento» tutti i partecipanti impostano la **velocità della corrente** in m/s. Da essa l'app calcola la lunghezza dell'area di ricerca. Le stazioni di misura al PLS (vedi sotto) aiutano nella stima.

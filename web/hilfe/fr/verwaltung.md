@@ -214,6 +214,10 @@ Lieux, zones et lignes qui figurent sur la carte dans chaque intervention, p. ex
 
 ![Sites fixes](img/admin-standorte.jpg)
 
+**Codes :** Avec le droit «Gérer les codes des sites fixes», tu enregistres des codes aux sites permanents (désignation, code, remarque). Chaque site a le bouton «🔑 n codes» ; en dessous, chaque code propose **Afficher**, **Modifier** et **Supprimer**, et **+ Code** en ajoute un nouveau. Lors de la modification, le code reste inchangé si tu laisses le champ vide. Les codes sont enregistrés chiffrés et n'apparaissent jamais dans les listes ni les exports (pas même dans l'export des données de base). Les personnes ayant le droit «Consulter les codes des sites fixes» peuvent les consulter dans la fenêtre du site. Le groupe **🔑 Codes et accès** affiche le journal des accès (les 200 entrées les plus récentes : heure, personne, site, code, action). Le journal est supprimé après 730 jours.
+
+> La clé de chiffrement se trouve en dehors de la base de données (réglage `code_key` dans `api/config.php` ou fichier `api/data/codes.key`). Sans elle, les codes sont perdus : la sauvegarder séparément de la base de données.
+
 ### Reprendre des géodonnées {#geodaten}
 
 Chercher sur une carte des objets au bord de l'eau issus d'OpenStreetMap (barrages, centrales, ponts, cales de mise à l'eau …) et les reprendre comme sites fixes. L'app compare régulièrement les sites repris avec la source et signale les écarts.

@@ -494,6 +494,12 @@ function ask(text,o={}){return new Promise(res=>{text=String(text==null?'':text)
 function showCopy(title,text){const d=dlg(title,`<input readonly value="${esc(text)}" aria-label="${esc(title)}">`,async()=>{const f=$('input',d);f.select();
   try{await navigator.clipboard.writeText(text)}catch(e){if(!document.execCommand('copy'))throw new Error('Kopieren nicht möglich. Bitte den Text markieren und von Hand kopieren.')}toast('Kopiert.','ok')},'Kopieren','Schliessen');
   const f=$('input',d);f.focus();f.select()}
+/* ---------- Codes an festen Standorten (Issue #331): Abruf beim Server (protokolliert), Anzeige höchstens 60 Sekunden ---------- */
+// id = Code, inc = laufender Einsatz (nur fürs Protokoll); «Kopieren» kopiert und schliesst
+async function codeShow(id,inc){let r;try{r=await api('place/code/show',{id,inc:inc||0})}catch(e){fail(e);return}
+  const d=dlg('🔑 '+r.label,`<div class="codev" translate="no">${esc(r.code)}</div>${r.note?`<div class="mut" translate="no">${esc(r.note)}</div>`:''}<div class="mut" style="font-size:.8rem;margin-top:.4rem">Dein Abruf wurde mit Name und Zeit protokolliert. Das Fenster schliesst sich nach 60 Sekunden.</div>`,
+    async()=>{try{await navigator.clipboard.writeText(r.code)}catch(e){throw new Error('Kopieren nicht möglich. Bitte den Code von Hand abschreiben.')}toast('Kopiert.','ok')},'Kopieren','Schliessen');
+  setTimeout(()=>{if(d.isConnected)d.remove()},60000)}
 /* ---------- Abwesenheiten (Issue #91): abwesend bzw. Einsatzfähigkeit ausgesetzt = nicht aufgeboten, kein Alarm; laufende Einsätze bleiben sichtbar ---------- */
 const ABS_KIND={abs:'Abwesend',sus:'Einsatzfähigkeit ausgesetzt'};
 const absDT=ts=>new Date(ts*1000).toLocaleString(LOC,{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});

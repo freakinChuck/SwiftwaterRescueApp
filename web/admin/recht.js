@@ -62,6 +62,7 @@ function dsUserModel(x,photo){const d=x.data,u=d.user,m=x.meta,B=dsHead(m,'Daten
   sec('Erfasst oder bearbeitet',['Was','Einsatz','Bezeichnung','Zeit'],[1400,1100,1500,1000],d.created.map(c=>[c.what,iL(c.incident_id),c.name||'–',dsT(c.at)]));
   sec('Fahrzeuge (zuletzt von dieser Person gesehen)',['Fahrzeug','Zeit'],[3000,2000],d.vehicles.map(v=>[v.name,dsT(v.seen_at)]));
   sec('Nutzung des AI-Assistenten',['Funktion','Anfragen','Tokens','Erste','Letzte'],[1200,800,800,1100,1100],d.ai.map(a=>[a.fn,String(a.n),String(a.tokens),dsT(a.first),dsT(a.last)]));
+  sec('Zugriffe auf Codes an festen Standorten',['Zeit','Standort','Code','Aktion','Einsatz'],[800,1500,1300,800,800],(d.codes||[]).map(c=>[dsT(c.at),c.place||'–',c.label||'–',c.act,c.incident_id?iL(c.incident_id):'–']));
   sec(`Applikationslog (letzte ${m.applog_days} Tage)`,['Zeit','Stufe','Bereich','Ereignis'],[800,500,900,2800],d.applog.map(l=>[dsT(l.at),l.lvl,l.cat,l.msg]));
   B.push({t:'note',x:`Nicht enthalten: Einsätze, deren Teilnahmen anonymisiert und vom Konto gelöst wurden (Stufe «Teilnahmen vom Konto lösen»), sind dieser Person nicht mehr zugeordnet. Einträge im Applikationslog werden nach ${m.applog_days} Tagen gelöscht. Erstellt am ${dsT(m.at)} von ${m.by}.`});
   return B}
