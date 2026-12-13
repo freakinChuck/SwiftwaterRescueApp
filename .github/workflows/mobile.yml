@@ -89,6 +89,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Gradle-Abhängigkeiten zwischenspeichern (weniger Downloads, keine 429 von Maven Central)
+          cache: gradle
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
